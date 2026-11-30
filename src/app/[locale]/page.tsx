@@ -1,12 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { ArrowRight, Check, CircleDot, Code2, CornerDownRight, HardDrive, Layers, Mail, MessagesSquare } from 'lucide-react'
+import { ArrowRight, Check, CircleDot, CornerDownRight, Mail, MessagesSquare } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { VideoEmbed } from '@/components/VideoEmbed'
 import { VIDEOS } from '@/lib/videos'
 import { getFoundingMemberCount, getLatestRelease, FOUNDING_SPOTS } from '@/lib/landing-data'
-import { appShotBase } from '@/components/landing/AppShot'
+import { appShotSrc } from '@/components/landing/AppShot'
 import { NeuronDiagram } from '@/components/landing/NeuronDiagram'
 import { LoopPlayer } from '@/components/landing/LoopPlayer'
 import { UseCaseSwitcher } from '@/components/landing/UseCaseSwitcher'
@@ -22,9 +22,9 @@ import { TrialButton, DemoButton, MobileCtaPill } from '@/components/landing/Cta
  * HTML – nichts wartet auf JavaScript oder einen Auth-Check. Interaktiv
  * sind nur kleine Inseln (Island, Rundgang, Use-Case-Wahl, Preis-Umschalter).
  *
- * Aufbau: Hero → Neuron-Diagramm → Kreislauf im App-Fenster → Drei Eingänge
- * → Einsteiger-Projekte → Messwerte → Alles in einer App → Demo → Vertrauen
- * → Preis → Coach → Was ist FrameTrain → FAQ → Indigo-Abschluss.
+ * Aufbau: Hero → Neuron-Diagramm → Kreislauf im App-Fenster → Einsteiger-Projekte
+ * → Alles in einer App → KI-Verbindungen → Demo → Vertrauen → Preis → FAQ
+ * → Indigo-Abschluss. Bewusst kurz: lieber wenige Abschnitte, die zählen.
  */
 
 // Version aus GitHub und Founding-Zähler stündlich auffrischen
@@ -32,25 +32,11 @@ export const revalidate = 3600
 
 type Benefit = { title: string; text: string }
 type Step = { key: string; label: string; title: string; text: string; shot: string; alt: string }
-type Cell = { label: string; title: string; text: string }
 type UseCase = { key: string; tag: string; title: string; text: string; stack: string[]; shot: string; alt: string; href?: string }
 type Feature = { title: string; text: string; shot: string; alt: string; badge?: string }
-type Spec = { label: string; value: string; note: string }
 type Platform = { name: string; detail: string; status: string; level: 'ok' | 'exp' }
 type FaqEntry = { question: string; answer: string }
-type Chapter = { title: string; num: string }
-type Reason = { title: string; description: string }
 
-const COACH_HREFS = [
-  '/docs/ai-training-guide/ml-grundlagen',
-  '/docs/ai-training-guide/training-verstehen',
-  '/docs/ai-training-guide/trainingsverlauf',
-  '/docs/ai-training-guide/diagnose',
-  '/docs/ai-training-guide/hyperparameter',
-  '/docs/ai-training-guide/fine-tuning',
-  '/docs/ai-training-guide/dataset-mastery',
-  '/docs/ai-training-guide/fortgeschrittene',
-]
 
 function SectionHead({
   eyebrow,
@@ -93,16 +79,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tHome = await getTranslations('Home')
   const [release, foundingCount] = await Promise.all([getLatestRelease(), getFoundingMemberCount()])
 
-  const benefits = t.raw('hero.benefits') as Benefit[]
   const steps = t.raw('loop.steps') as Step[]
-  const cells = t.raw('io.cells') as Cell[]
   const useCases = t.raw('useCases.items') as UseCase[]
   const features = t.raw('features.items') as Feature[]
-  const specs = t.raw('specs.items') as Spec[]
   const platforms = t.raw('trust.platforms.items') as Platform[]
   const privacy = t.raw('trust.privacy.items') as Benefit[]
-  const chapters = tHome.raw('trainingCoach.chapters') as Chapter[]
-  const reasons = tHome.raw('whyLocal.reasons') as Reason[]
   const faqItems = [...(t.raw('faqExtra') as FaqEntry[]), ...(tHome.raw('faq.items') as FaqEntry[])]
   const pricingCopy = t.raw('pricing') as PricingCopy
   const aiPoints = t.raw('aiConnect.points') as string[]
@@ -115,8 +96,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )
     : null
 
-  const benefitIcons = [Code2, HardDrive, Layers]
-  const bold = (chunks: React.ReactNode) => <strong className="font-semibold text-ink">{chunks}</strong>
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-ink">
@@ -150,7 +129,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
           <p className="ft-label m-0">{t('hero.eyebrow', { version })}</p>
           <h1 className="ft-display-xl mt-6 mb-0 mx-auto max-w-[980px]">
-            {t('hero.titleA')} <span className="text-ink-muted">{t('hero.titleB')}</span>
+            {t('hero.titleA')}
           </h1>
           <p className="ft-lead mt-7 mb-0 mx-auto max-w-[600px]">{t('hero.lead')}</p>
           <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
@@ -159,20 +138,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
           <p className="mt-5 ft-data text-ink-faint">{t('hero.note')}</p>
 
-          <ul className="mt-16 grid gap-6 sm:grid-cols-3 text-left max-w-[900px] mx-auto p-0 list-none">
-            {benefits.map((b, i) => {
-              const Icon = benefitIcons[i] ?? Check
-              return (
-                <li key={b.title} className="flex gap-3.5">
-                  <Icon className="w-5 h-5 mt-[3px] flex-none text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
-                  <div>
-                    <p className="m-0 text-[16px] font-semibold text-ink">{b.title}</p>
-                    <p className="m-0 mt-1 text-[15px] leading-6 text-ink-muted">{b.text}</p>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
         </section>
 
         {/* ── Neuron-Diagramm: das Logo in groß ───────────────── */}
@@ -199,23 +164,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           />
         </section>
 
-        {/* ── Drei Eingänge, ein Ergebnis ──────────────────────── */}
-        <section className="ft-container pb-[72px] md:pb-[104px]">
-          <SectionHead eyebrow={t('io.eyebrow')} titleA={t('io.titleA')} titleB={t('io.titleB')} />
-          <div className="ft-io">
-            {cells.map((c, i) => (
-              <div key={c.label} className={`ft-io__cell ${i === cells.length - 1 ? 'ft-io__cell--output' : ''}`}>
-                <span className={`ft-label flex items-center gap-2.5 ${i === cells.length - 1 ? '!text-output-text' : ''}`}>
-                  <span className="ft-io__node" aria-hidden="true" />
-                  {c.label}
-                </span>
-                <h3 className="ft-heading m-0">{c.title}</h3>
-                <p className="ft-small m-0">{c.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* ── Einsteiger-Projekte ──────────────────────────────── */}
         <section className="border-t border-line">
           <div className="ft-container ft-section">
@@ -227,19 +175,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             />
             <UseCaseSwitcher items={useCases} locale={locale} learnMore={t('useCases.learnMore')} />
           </div>
-        </section>
-
-        {/* ── Messwerte ───────────────────────────────────────── */}
-        <section className="border-y border-line bg-surface" aria-label={t('specs.label')}>
-          <dl className="ft-container py-14 md:py-16 grid gap-10 grid-cols-2 lg:grid-cols-4 m-0">
-            {specs.map((s) => (
-              <div key={s.label}>
-                <dt className="ft-label">{s.label}</dt>
-                <dd className="m-0 mt-3 ft-stat">{s.value}</dd>
-                <dd className="m-0 mt-2 text-[14px] leading-[22px] text-ink-muted">{s.note}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
 
         {/* ── Alles in einer App ───────────────────────────────── */}
@@ -264,8 +199,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   {/* Ausschnitt oben links – dort sitzt in jeder Ansicht das Wesentliche */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`${appShotBase(locale, f.shot)}.webp`}
-                    srcSet={`${appShotBase(locale, f.shot)}.webp 1200w, ${appShotBase(locale, f.shot)}@2x.webp 2400w`}
+                    src={appShotSrc(locale, f.shot)}
+                    srcSet={`${appShotSrc(locale, f.shot)} 1200w, ${appShotSrc(locale, f.shot, true)} 2400w`}
                     sizes="(min-width: 1120px) 900px, 160vw"
                     width={1200}
                     height={772}
@@ -290,6 +225,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section id="ai-connections" className="border-t border-line scroll-mt-24" aria-labelledby="ai-connections-title">
           <div className="ft-container ft-section grid gap-12 lg:grid-cols-[1fr_1fr] items-center">
             <div>
+              {/* Partner-Logos: Vertrauen auf einen Blick. Bewusst „Funktioniert mit“
+                  statt „×“ – eine Integration, keine Partnerschaft. */}
+              <div className="mb-8 flex flex-wrap items-center gap-3">
+                <span className="ft-label mr-1">{t('aiConnect.worksWith')}</span>
+                <span className="ft-partner">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/frametrain-icon-indigo.svg" alt="" width={22} height={22} className="w-[22px] h-[22px]" />
+                  <span className="text-ink-faint" aria-hidden="true">×</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/partners/claude.png" alt="" width={22} height={22} className="w-[22px] h-[22px]" />
+                  <span>Claude</span>
+                </span>
+                <span className="ft-partner">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/frametrain-icon-indigo.svg" alt="" width={22} height={22} className="w-[22px] h-[22px]" />
+                  <span className="text-ink-faint" aria-hidden="true">×</span>
+                  <span className="ft-partner__openai" aria-hidden="true" />
+                  <span>ChatGPT</span>
+                </span>
+              </div>
               <SectionHead
                 id="ai-connections-title"
                 eyebrow={t('aiConnect.eyebrow')}
@@ -359,12 +314,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <VideoEmbed
                 id={VIDEOS.install}
                 title={tHome('howItWorks.videos.installTitle')}
-                poster={`${appShotBase(locale, 'home')}.webp`}
+                poster={appShotSrc(locale, 'home')}
               />
               <VideoEmbed
                 id={VIDEOS.train}
                 title={tHome('howItWorks.videos.trainTitle')}
-                poster={`${appShotBase(locale, 'training')}.webp`}
+                poster={appShotSrc(locale, 'training')}
               />
             </div>
           </div>
@@ -503,71 +458,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           />
           <PricingCard copy={pricingCopy} foundingCount={foundingCount} foundingSpots={FOUNDING_SPOTS} />
           <BusinessCard copy={t.raw('business') as BusinessCopy} />
-        </section>
-
-        {/* ── KI Training Coach ───────────────────────────────── */}
-        <section className="border-t border-line">
-          <div className="ft-container ft-section grid gap-12 lg:grid-cols-[1fr_1fr] items-start">
-            <div>
-              <SectionHead eyebrow={t('coach.eyebrow')} titleA={t('coach.titleA')} titleB={t('coach.titleB')} lead={t('coach.lead')} />
-              <div className="flex flex-wrap items-center gap-5 -mt-4">
-                <Link href="/docs/ai-training-guide" className="ft-btn ft-btn--ghost">
-                  {t('coach.cta')}
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                </Link>
-                <Link href="/guides" className="ft-link text-[15px] font-medium">
-                  {t('coach.guides')}
-                </Link>
-              </div>
-            </div>
-            <ol className="m-0 p-0 list-none border-t border-line">
-              {chapters.map((ch, i) => (
-                <li key={ch.title} className="border-b border-line">
-                  <Link
-                    href={COACH_HREFS[i] ?? '/docs/ai-training-guide'}
-                    className="group flex items-center gap-5 py-4 text-ink-muted hover:text-ink transition-colors duration-150"
-                  >
-                    <span className="ft-label w-6">{ch.num}</span>
-                    <span className="flex-1 text-[17px] font-medium">{ch.title}</span>
-                    <ArrowRight
-                      className="w-4 h-4 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ── Was ist FrameTrain? (SEO-Text) ──────────────────── */}
-        <section id="about" className="border-t border-line bg-surface">
-          <div className="ft-container ft-section grid gap-14 lg:grid-cols-2">
-            <div>
-              <h2 className="ft-display-l m-0">{t('about.titleA')}</h2>
-              <div className="mt-8 flex flex-col gap-5 text-[17px] leading-[29px] text-ink-muted max-w-[62ch]">
-                <p className="m-0">{tHome.rich('whatIs.paragraph1', { b: bold })}</p>
-                <p className="m-0">{tHome.rich('whatIs.paragraph2', { b: bold })}</p>
-                <p className="m-0">{tHome.rich('whatIs.paragraph3', { b: bold })}</p>
-                <p className="m-0">{tHome('whatIs.paragraph4')}</p>
-              </div>
-            </div>
-            <div>
-              <h2 className="ft-display-l m-0">{t('about.whyTitle')}</h2>
-              <ol className="mt-8 p-0 list-none border-t border-line">
-                {reasons.map((r, i) => (
-                  <li key={r.title} className="py-5 border-b border-line flex gap-5">
-                    <span className="ft-label w-6 pt-1">{String(i + 1).padStart(2, '0')}</span>
-                    <div>
-                      <h3 className="m-0 text-[17px] font-semibold text-ink">{r.title}</h3>
-                      <p className="m-0 mt-1.5 text-[15px] leading-6 text-ink-muted">{r.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
         </section>
 
         {/* ── FAQ ─────────────────────────────────────────────── */}

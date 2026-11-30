@@ -16,9 +16,20 @@ export const APP_SHOT_HEIGHT = 772
 
 const AVAILABLE_LOCALES = new Set(['de', 'en'])
 
+/**
+ * Bilder werden 30 Tage gecacht (next.config.js). Nach neuen Screenshots
+ * diesen Stand hochzählen, sonst sehen Besucher noch die alten Dateien.
+ */
+export const APP_SHOT_REV = '20261128'
+
 export function appShotBase(locale: string, slug: string) {
   const dir = AVAILABLE_LOCALES.has(locale) ? locale : 'en'
   return `/images/app/${dir}/${slug}`
+}
+
+/** URL eines App-Screenshots inklusive Versions-Parameter gegen alte Caches. */
+export function appShotSrc(locale: string, slug: string, retina = false) {
+  return `${appShotBase(locale, slug)}${retina ? '@2x' : ''}.webp?v=${APP_SHOT_REV}`
 }
 
 type Props = {
@@ -31,11 +42,10 @@ type Props = {
 }
 
 export function AppShot({ locale, slug, alt, sizes = '(min-width: 1120px) 1056px, 100vw', priority = false, className = '' }: Props) {
-  const base = appShotBase(locale, slug)
   return (
     <img
-      src={`${base}.webp`}
-      srcSet={`${base}.webp 1200w, ${base}@2x.webp 2400w`}
+      src={appShotSrc(locale, slug)}
+      srcSet={`${appShotSrc(locale, slug)} 1200w, ${appShotSrc(locale, slug, true)} 2400w`}
       sizes={sizes}
       width={APP_SHOT_WIDTH}
       height={APP_SHOT_HEIGHT}

@@ -233,6 +233,67 @@
     }
   }
 
+  /* „Funktioniert mit“-Chips im MCP-Abschnitt */
+  .ft-partner {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-raised, var(--surface));
+    font-size: 15px; font-weight: 600; color: var(--ink);
+  }
+  /* OpenAI-Logo als Maske, damit es in hellem und dunklem Theme die Textfarbe trägt */
+  .ft-partner__openai {
+    display: block; width: 22px; height: 22px; background: var(--ink);
+    -webkit-mask: url('/brand/partners/openai.png') center / contain no-repeat;
+    mask: url('/brand/partners/openai.png') center / contain no-repeat;
+  }
+
+  /* Footer: Schriftzug + Neuron-Bahn als Hintergrund hinter den Links */
+  .ft-footer { position: relative; overflow: hidden; isolation: isolate; }
+  .ft-footer-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; }
+  .ft-footer-bg__word {
+    position: absolute; left: 50%; bottom: -0.16em;
+    transform: translateX(-50%);
+    font-size: clamp(120px, 23.5vw, 360px);
+    font-weight: 600; letter-spacing: -0.065em; line-height: 1;
+    white-space: nowrap;
+    color: transparent;
+    background: linear-gradient(180deg, var(--ink) 10%, transparent 92%);
+    -webkit-background-clip: text; background-clip: text;
+    opacity: 0.1;
+  }
+  .ft-footer-bg__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ft-footer-bg__arc { fill: none; stroke: var(--hero-line); stroke-width: 1.4; opacity: 0.5; }
+  .ft-footer-bg__node { position: absolute; left: 88.5%; top: 64%; transform: translate(-50%, -50%); }
+  .ft-footer-bg__dot {
+    display: block; width: 10px; height: 10px; border-radius: 999px; background: var(--output);
+    box-shadow: 0 0 0 6px var(--output-soft), 0 0 28px 6px rgba(254, 133, 0, 0.3);
+  }
+  .ft-footer-bg__status {
+    position: absolute; right: -6px; bottom: calc(100% + 12px);
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; letter-spacing: 0.02em;
+    color: var(--output-text); white-space: nowrap; opacity: 0.85;
+  }
+  /* Handy: Footer ist sehr hoch – Hintergrund nur im unteren Teil, sonst
+     wird die Bahn senkrecht verzerrt */
+  @media (max-width: 767px) {
+    .ft-footer-bg { top: auto; height: 460px; }
+    .ft-footer-bg__node { left: 84%; }
+  }
+  /* Beim Hineinscrollen zeichnet sich die Bahn, dann leuchtet der Knoten auf */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ft-footer-bg__arc {
+        stroke-dasharray: 1; stroke-dashoffset: 1;
+        animation: ft-mark-draw linear both; animation-timeline: view(); animation-range: entry 0% entry 85%;
+      }
+      .ft-footer-bg__node {
+        animation: ft-mark-node linear both; animation-timeline: view(); animation-range: entry 80% entry 100%;
+      }
+    }
+  }
+  @keyframes ft-mark-draw { to { stroke-dashoffset: 0; } }
+  @keyframes ft-mark-node { from { opacity: 0; } to { opacity: 1; } }
+
   .ft-container {
     width: 100%;
     max-width: 1120px;

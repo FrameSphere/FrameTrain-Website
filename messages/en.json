@@ -72,7 +72,8 @@
         "vsCreateMl": "vs. Create ML",
         "vsRoboflow": "vs. Roboflow",
         "lobeAlternative": "Lobe alternatives",
-        "parkingGuide": "Parking detection with AI"
+        "parkingGuide": "Parking detection with AI",
+        "markStatus": "epoch 100/100 · done"
     },
     "Imprint": {
         "metaTitle": "Imprint – FrameTrain",
@@ -7598,43 +7599,6 @@
                 "cta": "Choose Yearly Plan"
             }
         },
-        "whatIs": {
-            "title": "What is FrameTrain?",
-            "paragraph1": "FrameTrain is a <b>desktop app for local machine learning training</b> that lets data scientists, ML engineers, and researchers train AI models directly on their own hardware – with no cloud dependency.",
-            "paragraph2": "With native <b>HuggingFace integration</b>, you get access to thousands of pretrained models that you can efficiently adapt to your own datasets via <b>LoRA fine-tuning</b>. Whether NLP, computer vision, or LLM fine-tuning – FrameTrain supports common <b>PyTorch</b> and Transformers-based workflows.",
-            "paragraph3": "Unlike cloud solutions such as AWS SageMaker, Google Colab, or Paperspace, your data and models <b>never leave your device</b>. That makes FrameTrain the ideal solution for GDPR-compliant ML projects in companies and research environments.",
-            "paragraph4": "GPU acceleration (NVIDIA CUDA, Apple Metal), automatic model checkpointing, and live training-metric monitoring are built in by default."
-        },
-        "whyLocal": {
-            "title": "Why local instead of cloud?",
-            "subtitle": "The advantages of local ML training over cloud services at a glance",
-            "reasons": [
-                {
-                    "title": "Affordable to start",
-                    "description": "Cloud GPU instances cost €0.50 to €10+ per hour. With FrameTrain you pay €4.99/month and train without limits on your own hardware."
-                },
-                {
-                    "title": "Maximum data security",
-                    "description": "Sensitive data – customer information, company data, proprietary datasets – never leaves your machine. GDPR compliance with zero extra effort."
-                },
-                {
-                    "title": "Full GPU control",
-                    "description": "No shared resources, no throttling. You use 100% of your GPU capacity with no artificial limits or queues."
-                },
-                {
-                    "title": "Offline operation",
-                    "description": "No internet required. Train on secured networks, while travelling, or in environments without stable internet access."
-                },
-                {
-                    "title": "No vendor lock-in",
-                    "description": "You're not dependent on AWS, Google, or Microsoft. Your models, your data, your infrastructure – fully under your control."
-                },
-                {
-                    "title": "Faster iteration",
-                    "description": "No dataset uploads, no waiting for instances to spin up. Experiments start in seconds – for faster development cycles."
-                }
-            ]
-        },
         "useCases": {
             "title": "Typical use cases",
             "subtitle": "FrameTrain is used by developers, researchers, and companies worldwide",
@@ -7691,48 +7655,32 @@
             "subtitle": "Everything you need to know about FrameTrain",
             "items": [
                 {
-                    "question": "Can I fine-tune LLMs with FrameTrain?",
-                    "answer": "Yes. FrameTrain supports fine-tuning of Large Language Models (LLMs) via LoRA and QLoRA. You can import models like Llama, Mistral, or Phi directly from HuggingFace and adapt them to your own datasets."
-                },
-                {
-                    "question": "Can I create my own datasets with FrameTrain?",
-                    "answer": "Yes. Since version 1.3.4 FrameTrain includes a Dataset Builder for images, text, audio and video: collect data from folders, the microphone, the web or the AI assistant, label it with the keyboard, confirm suggestions from a trained model, check duplicates and class balance, and export in exactly the format training expects – including a train/val/test split and provenance for every file."
-                },
-                {
-                    "question": "Which GPUs are supported?",
-                    "answer": "FrameTrain runs on all NVIDIA GPUs with CUDA support (from the GTX 10 series onward) as well as on Apple Silicon (M1/M2/M3/M4) via Metal Performance Shaders. Pure CPU-based training is also possible."
+                    "question": "Do I need programming knowledge?",
+                    "answer": "No. Datasets, training and testing all run through the interface. If you're curious, the Synapse Builder shows you the PyTorch code for a network you built yourself."
                 },
                 {
                     "question": "What's the difference compared to Google Colab or AWS SageMaker?",
-                    "answer": "FrameTrain runs entirely locally on your machine. There are no ongoing cloud costs, your data is never uploaded, and you're not dependent on an internet connection. Ideal for sensitive or proprietary datasets."
+                    "answer": "FrameTrain runs on your own computer. There are no hourly prices for cloud GPUs, and your data isn't uploaded anywhere. You only need internet at startup to sign in and to download models."
                 },
                 {
-                    "question": "Do I need programming knowledge?",
-                    "answer": "No. FrameTrain is designed as a graphical application. You configure training parameters through an intuitive interface without writing any code. Advanced users can also use configuration files."
-                },
-                {
-                    "question": "Does FrameTrain support LoRA training?",
-                    "answer": "Yes, LoRA (Low-Rank Adaptation) is fully integrated. You can configure LoRA rank, alpha, and target modules directly in the app, which also enables fine-tuning on GPUs with limited VRAM."
-                },
-                {
-                    "question": "Why does FrameTrain only cost €4.99/month?",
-                    "answer": "FrameTrain is in Early Access. The price is intentionally low so that as many developers and researchers as possible can get access early. The price increases to €9.99 after the first 100 users – sign up now to lock in the lower price permanently."
+                    "question": "Which graphics cards are supported?",
+                    "answer": "NVIDIA cards with CUDA on Windows and Linux, and Apple Silicon (M1 to M4) via Metal. Without a GPU, training also runs on the CPU, just much more slowly."
                 },
                 {
                     "question": "Does FrameTrain run on Apple M1/M2/M3/M4?",
-                    "answer": "Yes. FrameTrain natively supports Apple Silicon via Metal Performance Shaders (MPS). Models are accelerated on the M-chip's GPU without requiring CUDA."
+                    "answer": "Yes. On Apple Silicon, FrameTrain computes on the M chip's GPU, no CUDA needed. Intel Macs are not supported."
                 },
                 {
-                    "question": "Which model formats are supported?",
-                    "answer": "FrameTrain supports PyTorch models (.pt, .bin), SafeTensors, and the GGUF format. Models can be imported directly from the HuggingFace Hub or loaded locally."
+                    "question": "Can I fine-tune LLMs with FrameTrain?",
+                    "answer": "Yes, with LoRA and QLoRA. You load a model such as Llama, Mistral or Phi from Hugging Face and set rank, alpha and target modules right in the app. QLoRA makes this possible on graphics cards with little VRAM, too."
                 },
                 {
                     "question": "Can I use my own datasets?",
-                    "answer": "Yes. You can load your own datasets in CSV, JSON, or JSONL format. FrameTrain also supports datasets directly from the HuggingFace Datasets Hub."
+                    "answer": "Yes. You can load ready-made datasets as CSV, JSON or JSONL, fetch them from Hugging Face, or build them yourself in the Dataset Builder: collect images, texts, audio and video, label them, find duplicates and export with a train/val/test split."
                 },
                 {
-                    "question": "Does FrameTrain support mixed precision and gradient checkpointing?",
-                    "answer": "Yes. FP16 and BF16 mixed-precision training are fully supported, as is gradient checkpointing for memory-efficient training on GPUs with limited VRAM."
+                    "question": "Why does FrameTrain only cost €4.99 a month?",
+                    "answer": "FrameTrain is in Early Access. The first 100 subscribers keep their price for good; after that it costs €9.99 a month."
                 }
             ]
         },
@@ -7889,7 +7837,7 @@
                 "slug": "dataset-builder-image-boxes",
                 "title": "Dataset Builder – label your own datasets",
                 "text": "Since version 1.3.4 you build datasets right inside FrameTrain. The image workbench shows the idea: drag boxes, pick the class with a number key, confirm with Enter. A trained model can make suggestions, the “Uncertain” filter brings the hardest cases forward, and on the right you see which classes still have too few examples. Besides images there are project types for texts, recordings, transcripts and video segments.",
-                "alt": "Dataset Builder image workbench with boxes for tree, sky and person, class list, counters and a class-balance hint",
+                "alt": "Dataset Builder, project “Fruit detector”: photo with boxes for apples, oranges and lemons, plus class list, counters and a class-balance hint",
                 "caption": "Label with the keyboard, with suggestions and class-balance warnings.",
                 "bullets": [
                     "Seven project types for image, text, audio and video",
@@ -8435,27 +8383,14 @@
     "Landing": {
         "hero": {
             "eyebrow": "FrameTrain {version} · macOS, Windows & Linux",
-            "titleA": "Train your own AI model.",
-            "titleB": "No code, right on your computer.",
-            "lead": "FrameTrain is the desktop app where you collect data, label it, train a model and test it – in one interface. Your data and models never leave your machine.",
+            "titleA": "Train the AI model you can't buy anywhere.",
+            "titleB": "",
+            "lead": "You have the photos, texts or recordings. FrameTrain turns them into a model that solves exactly your problem. No code, on your own graphics card, and your data stays with you.",
             "ctaTrial": "Try it free",
             "ctaDemo": "Watch the demo",
             "ctaDashboard": "Go to dashboard",
             "note": "14 days · No payment details · Ends on its own",
-            "benefits": [
-                {
-                    "title": "No code",
-                    "text": "Pick a model, add your data, start training. All from the interface."
-                },
-                {
-                    "title": "Your data stays with you",
-                    "text": "Datasets and training run locally. Nothing is uploaded."
-                },
-                {
-                    "title": "Everything in one app",
-                    "text": "Dataset Builder → Training → Laboratory. No switching tools."
-                }
-            ]
+            "channelTag": "Train your own AI model."
         },
         "neuron": {
             "aria": "Your data, a base model and your GPU flow together into your own model.",
@@ -8480,9 +8415,9 @@
         },
         "loop": {
             "eyebrow": "The loop",
-            "titleA": "From raw material to model.",
-            "titleB": "And back again.",
-            "lead": "Most tools stop at training. FrameTrain sends the mistakes from testing back into your dataset – so every version is better than the last.",
+            "titleA": "Five steps, and the last one leads back to the first.",
+            "titleB": "",
+            "lead": "After training, you test your model on real examples. Whatever it gets wrong goes back into the dataset with one click, so every version gets a bit better.",
             "pause": "Pause the tour",
             "play": "Play the tour",
             "loopBack": "Mistakes from the Laboratory flow back into the Dataset Builder.",
@@ -8491,7 +8426,7 @@
                     "key": "collect",
                     "label": "Collect",
                     "title": "Collect data",
-                    "text": "Images, texts, recordings and videos – from folders, the microphone, web pages or Hugging Face.",
+                    "text": "Images, texts, recordings or videos. From folders, the microphone, web pages or straight from Hugging Face.",
                     "shot": "studio",
                     "alt": "FrameTrain Dataset Builder: overview of text, image, audio and video projects with confirmation progress"
                 },
@@ -8499,15 +8434,15 @@
                     "key": "label",
                     "label": "Label",
                     "title": "Label with suggestions",
-                    "text": "Draw boxes, assign classes, confirm with the keyboard. A model suggests, you decide.",
+                    "text": "Draw a box, pick a class, confirm with the keyboard. Once a first model is trained, it suggests the boxes and you only correct them.",
                     "shot": "studio-boxes",
-                    "alt": "Dataset Builder: image with boxes for tree, sky and person, next to classes, progress and a class-balance hint"
+                    "alt": "Dataset Builder: photo with boxes for apples, oranges and lemons, next to classes, progress and a class-balance hint"
                 },
                 {
                     "key": "train",
                     "label": "Train",
                     "title": "Train without code",
-                    "text": "Pick a model and dataset, apply a template, start. LoRA and QLoRA sit one level deeper when you need them.",
+                    "text": "Pick a model and a dataset, apply a template, go. LoRA and QLoRA sit one level deeper in case you need them.",
                     "shot": "training",
                     "alt": "Training view: SmolLM2-135M-Instruct model, dataset, epochs, batch size and learning rate"
                 },
@@ -8515,7 +8450,7 @@
                     "key": "test",
                     "label": "Test",
                     "title": "Test in the Laboratory",
-                    "text": "Run real examples and mark them right or wrong. You see exactly where your model still misses.",
+                    "text": "Run real examples and mark them right or wrong. Then you see in black and white where your model still misses.",
                     "shot": "lab-pose",
                     "alt": "Laboratory: chairlift in fog, the model reports no objects and missed the lift and tree; next to it the Correct and Wrong buttons"
                 },
@@ -8529,45 +8464,18 @@
                 }
             ]
         },
-        "io": {
-            "eyebrow": "How it works",
-            "titleA": "Three inputs.",
-            "titleB": "One result you own.",
-            "cells": [
-                {
-                    "label": "Input 01",
-                    "title": "Your data",
-                    "text": "From folders, web pages, the microphone or Hugging Face – cleanly labelled in the Dataset Builder."
-                },
-                {
-                    "label": "Input 02",
-                    "title": "A base model",
-                    "text": "An open model from Hugging Face or a local folder: YOLO, DistilBERT, SmolLM2 and many more."
-                },
-                {
-                    "label": "Input 03",
-                    "title": "Your GPU",
-                    "text": "An NVIDIA graphics card or Apple Silicon. No cloud account, no hourly prices."
-                },
-                {
-                    "label": "Output",
-                    "title": "Your model",
-                    "text": "Versioned, testable, exportable – and ready to use through the local API."
-                }
-            ]
-        },
         "useCases": {
             "eyebrow": "What you can build",
-            "titleA": "Three first projects.",
-            "titleB": "No ML degree required.",
-            "lead": "Pick what you want to solve. FrameTrain takes you from the first image to a finished model.",
+            "titleA": "Where most people start",
+            "titleB": "",
+            "lead": "Pick one. Each project takes you from the first example to a model you can actually use.",
             "learnMore": "Learn more",
             "items": [
                 {
                     "key": "vision",
                     "tag": "Vision",
                     "title": "Object detection for a camera or Raspberry Pi",
-                    "text": "Teach a YOLO model to spot your own objects – tools, animals, parts. Label photos in the Dataset Builder, test them in the Laboratory and through the local API.",
+                    "text": "Teach a YOLO model to spot your own things, like tools, parts or the cat at the food bowl. You label in the Dataset Builder and test in the Laboratory and through the local API.",
                     "stack": [
                         "YOLO11",
                         "Images + boxes",
@@ -8581,7 +8489,7 @@
                     "key": "text",
                     "tag": "Text",
                     "title": "Your own text classifier",
-                    "text": "Sort support tickets, emails or reviews into your own categories automatically. Collect examples, assign classes, train DistilBERT.",
+                    "text": "Support tickets, emails or reviews land in your own categories automatically. You collect examples, assign classes and train DistilBERT on them.",
                     "stack": [
                         "DistilBERT",
                         "Text + classes",
@@ -8595,7 +8503,7 @@
                     "key": "chat",
                     "tag": "Language model",
                     "title": "A chatbot that knows your documents",
-                    "text": "Adapt a small language model to your manuals, FAQs or notes with LoRA. Confidential material stays on your machine.",
+                    "text": "A small language model learns your manuals, FAQs or notes with LoRA. Confidential material stays on your machine.",
                     "stack": [
                         "SmolLM2",
                         "LoRA",
@@ -8609,33 +8517,33 @@
         },
         "features": {
             "eyebrow": "Everything in one app",
-            "titleA": "One tool",
-            "titleB": "instead of ten scripts.",
-            "lead": "Every step has its own view – and they all know each other. The dataset knows which model needs it; the Laboratory knows which training a model came from.",
+            "titleA": "One tool instead of ten scripts",
+            "titleB": "",
+            "lead": "Every step has its own view, and the views know each other. The Laboratory knows which training a model came from, and every version remembers its parameters.",
             "cta": "See every screen",
             "items": [
                 {
                     "title": "Analysis & AI coach",
-                    "text": "Loss curves, an overfitting indicator and a coach that explains your curves and suggests new parameters – with your own AI provider if you like.",
+                    "text": "Loss curves, an overfitting indicator and a coach that explains your curves and suggests parameters for the next run. With your own AI provider if you like.",
                     "shot": "coach",
                     "alt": "AI training analysis with a rating, weaknesses and recommended parameters for the next run"
                 },
                 {
                     "title": "Versions",
-                    "text": "Every training run creates a new version with its parameters and metrics. Going back is one click.",
+                    "text": "Every training run creates a new version with its parameters and metrics. Going back to an older one takes a single click.",
                     "shot": "versions",
                     "alt": "Versions overview with models such as yolo-obb, yolo-pose, smolvlm and videomae-tiny"
                 },
                 {
                     "title": "Home with AI briefing",
-                    "text": "What's running, what failed, what was never tested – and the most useful next step.",
+                    "text": "What's running, what went wrong and what was never tested, plus the most useful next step.",
                     "shot": "briefing",
                     "alt": "FrameTrain home screen with recent tests, best results and an AI briefing"
                 },
                 {
                     "title": "Synapse Builder",
                     "badge": "Beta",
-                    "text": "Build your own network architectures as a node graph and train them directly.",
+                    "text": "Plug together your own network architectures as a node graph and train them directly.",
                     "shot": "synapse",
                     "alt": "Synapse Builder with a graph of CSV loader, dense, output and loss nodes and the node library on the left"
                 }
@@ -8643,13 +8551,13 @@
         },
         "aiConnect": {
             "eyebrow": "AI connections · MCP",
-            "titleA": "Tell Claude what to train.",
-            "titleB": "FrameTrain runs it on your GPU.",
-            "lead": "Connect Claude or ChatGPT to FrameTrain. The assistant prepares datasets, starts training and evaluates results – carried out by the app on your computer.",
+            "titleA": "Tell Claude what to train, and FrameTrain runs it on your GPU.",
+            "titleB": "",
+            "lead": "Connect Claude or ChatGPT to FrameTrain. The assistant prepares datasets, starts training runs and evaluates them, and the app carries everything out on your computer.",
             "points": [
-                "Works with Claude (web, desktop, Code) and ChatGPT – one connector URL, sign in with your FrameTrain account.",
-                "Training and data stay local. Only calls and results pass through frame-train.com.",
-                "You confirm deleting or starting training in the app. Every connection can be disconnected at any time."
+                "Works with Claude (web, desktop, Code) and ChatGPT. All you need is the connector URL and your FrameTrain account.",
+                "Training and data stay local. Only the calls and their results pass through frame-train.com.",
+                "You confirm deleting or starting a training run yourself in the app, and every connection can be disconnected at any time."
             ],
             "urlLabel": "Connector URL",
             "cta": "How to connect Claude and ChatGPT",
@@ -8673,42 +8581,18 @@
                     }
                 ],
                 "status": "run-021 · epoch 1/3",
-                "reply": "Fits your RTX 4070 (12 GB). Training is running – I'll report back once the val loss is in."
-            }
-        },
-        "specs": {
-            "label": "At a glance",
-            "items": [
-                {
-                    "label": "Platforms",
-                    "value": "3",
-                    "note": "macOS (Apple Silicon), Windows, Linux"
-                },
-                {
-                    "label": "Project types",
-                    "value": "7",
-                    "note": "in the Dataset Builder"
-                },
-                {
-                    "label": "Memory",
-                    "value": "8 GB",
-                    "note": "16 GB recommended"
-                },
-                {
-                    "label": "Free trial",
-                    "value": "14 days",
-                    "note": "no payment details"
-                }
-            ]
+                "reply": "Fits your RTX 4070 (12 GB). Training is running, I'll report back once the val loss is in."
+            },
+            "worksWith": "Works with"
         },
         "trust": {
             "eyebrow": "Who's behind it",
-            "titleA": "A solo project from Mainz.",
-            "titleB": "Built in public.",
+            "titleA": "Built by one person in Mainz",
+            "titleB": "",
             "founder": {
                 "name": "Karol Paschek",
                 "role": "Builds FrameTrain on his own · Mainz, Germany",
-                "text": "I wanted to adapt a language model to my own sensitive data – and hit a wall of Python scripts, dependencies and config files. FrameTrain is the tool I needed back then: one app that wraps the whole stack and keeps your data on your machine.",
+                "text": "I wanted to adapt a language model to my own, fairly sensitive data. What I got was Python scripts, broken dependencies and config files that looked different after every update. FrameTrain is the program I wished I'd had back then. I build it on my own, and I read your emails myself.",
                 "cta": "More about FrameTrain"
             },
             "platforms": {
@@ -8747,8 +8631,8 @@
                         "text": "The app sends no usage data. Anonymous crash reports only if you agree."
                     },
                     {
-                        "title": "Account and payment are online",
-                        "text": "Login, licence and payment run through frame-train.com and Stripe – GDPR compliant."
+                        "title": "Online only for account and licence",
+                        "text": "When it starts, the app signs in with your account once, so it needs internet for a moment. Training and testing then work offline too. Payment runs through Stripe."
                     }
                 ]
             },
@@ -8761,30 +8645,22 @@
             },
             "support": {
                 "heading": "Support",
-                "text": "Questions, bugs, wishes – you write straight to the developer.",
+                "text": "Questions, bugs, wishes: you write straight to me.",
                 "email": "Send an email",
                 "reddit": "r/FrameTrain"
             }
         },
         "demo": {
             "eyebrow": "Demo",
-            "titleA": "Prefer to watch?",
-            "titleB": "Two short videos.",
-            "lead": "Install first, then train your first model – step by step. The video only loads once you press play."
-        },
-        "coach": {
-            "eyebrow": "Learn for free",
-            "titleA": "The AI Training Coach.",
-            "titleB": "From your first loss to LoRA.",
-            "lead": "Overfitting, loss spikes, the right LoRA rank? The free guide explains training in plain words – with examples from FrameTrain. Every chapter ends where you can try it in the app.",
-            "cta": "Open the coach",
-            "guides": "More guides"
+            "titleA": "Rather watch first?",
+            "titleB": "",
+            "lead": "Two videos: installing and your first training run. They only load once you press play."
         },
         "pricing": {
             "eyebrow": "Price",
-            "titleA": "Everything included. For you or your team.",
-            "titleB": "Try first, decide later.",
-            "lead": "14 days free, no payment details. Afterwards you decide whether to keep going – otherwise the trial simply ends.",
+            "titleA": "Try it first, then decide",
+            "titleB": "",
+            "lead": "14 days with every feature and no payment details. If you don't continue afterwards, the trial simply ends.",
             "monthly": "Monthly",
             "yearly": "Yearly",
             "save": "Save 33%",
@@ -8832,15 +8708,11 @@
         "faqExtra": [
             {
                 "question": "How does the free trial work?",
-                "answer": "You create an account and can use FrameTrain with every feature for 14 days – no payment details needed. After 14 days the trial ends on its own and nothing is charged. If you want to keep going, you subscribe from your dashboard."
+                "answer": "You create an account and use FrameTrain with every feature for 14 days, without payment details. Afterwards the trial ends on its own and nothing is charged. If you want to keep going, you subscribe from your dashboard."
             }
         ],
         "faqTitle": "Frequently asked questions",
         "faqMore": "See all questions",
-        "about": {
-            "titleA": "What is FrameTrain?",
-            "whyTitle": "Why local instead of cloud?"
-        },
         "finalCta": {
             "title": "Train your first model tonight.",
             "lead": "14 days free, no payment details. If it isn't for you, the trial simply ends.",
@@ -8920,7 +8792,7 @@
         "titleB": "Your own object detection, no code.",
         "lead": "Tools in the workshop, birds at the feeder, parts on the line: with FrameTrain you label your photos, train a <b>YOLO model</b> and test it – all in one app, on your own computer.",
         "heroShot": "studio-boxes",
-        "heroShotAlt": "FrameTrain Dataset Builder: image with boxes for tree, sky and person",
+        "heroShotAlt": "FrameTrain Dataset Builder: photo with boxes for apples, oranges and lemons",
         "sections": [
             {
                 "type": "steps",

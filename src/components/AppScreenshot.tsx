@@ -15,6 +15,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { APP_SHOT_REV } from '@/components/landing/AppShot'
+
 export const SCREENSHOT_WIDTH = 1200
 export const SCREENSHOT_HEIGHT = 771
 
@@ -53,13 +55,13 @@ export function AppScreenshot({
           eigene Fensterdekoration schon mit. */}
       <div className="rounded-lg overflow-hidden border border-line bg-surface shadow-window">
         <img
-          src={`${base}.webp`}
+          src={`${base}.webp?v=${APP_SHOT_REV}`}
           // w-Deskriptoren statt 1x/2x: `2x` schaut nur auf die Pixeldichte und
           // ignoriert, wie breit das Bild tatsächlich dargestellt wird. Ein
           // Handy mit 375px Breite hat damit die 2400px-Datei (135 KB) geladen,
           // obwohl der Slot nur ~291 CSS-px breit ist. Mit w + sizes rechnet der
           // Browser Slotbreite × Pixeldichte und nimmt dort die 1200er (46 KB).
-          srcSet={`${base}.webp ${SCREENSHOT_WIDTH}w, ${base}@2x.webp ${SCREENSHOT_WIDTH * 2}w`}
+          srcSet={`${base}.webp?v=${APP_SHOT_REV} ${SCREENSHOT_WIDTH}w, ${base}@2x.webp?v=${APP_SHOT_REV} ${SCREENSHOT_WIDTH * 2}w`}
           sizes={sizes}
           width={SCREENSHOT_WIDTH}
           height={SCREENSHOT_HEIGHT}

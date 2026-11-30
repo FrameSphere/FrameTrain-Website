@@ -47,7 +47,7 @@ export async function ChannelPage({ locale, channel }: { locale: string; channel
           <div>
             <p className="ft-label m-0">{t('eyebrow')}</p>
             <h1 className="ft-display-l mt-5 mb-0 !text-[40px] md:!text-[60px]">
-              {t(`channels.${channel}.title`)} <span className="text-ink-muted">{tL('hero.titleA')}</span>
+              {t(`channels.${channel}.title`)} <span className="text-ink-muted">{tL('hero.channelTag')}</span>
             </h1>
             <p className="ft-lead mt-6 mb-0 max-w-[560px]">{t('lead')}</p>
 

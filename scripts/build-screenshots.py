@@ -22,7 +22,7 @@ WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', '
 # Startseite, Kreislauf, Use Cases, Zielgruppenseiten (AppShot, 1200×772)
 APP = {
     'home': '001_home_dashboard', 'briefing': '002_home_ai_briefing',
-    'studio': '021_studio_projects_overview', 'studio-boxes': '024_studio_image_boxes_project',
+    'studio': '021_studio_projects_overview', 'studio-boxes': '024b_studio_fruit_boxes',
     'studio-classes': '030_studio_text_classes_project', 'training': '037_training_llm_setup',
     'training-lora': '039_training_llm_lora_parameters', 'analysis': '056_analysis_textclassifier_overview',
     'coach': '057_analysis_ai_training_analysis', 'lab-results': '069_laboratory_session_evaluation',
@@ -32,7 +32,7 @@ APP = {
 # /screenshots und Docs (AppScreenshot, 1200×771, Dateinamen bleiben gleich)
 LEGACY = {
     'home': '001_home_dashboard', 'models': '003_models_overview', 'datasets': '013_datasets_overview_yolo',
-    'dataset-builder-image-boxes': '024_studio_image_boxes_project', 'dataset-builder-web': '029_studio_fetch_from_web',
+    'dataset-builder-image-boxes': '024b_studio_fruit_boxes', 'dataset-builder-web': '029_studio_fetch_from_web',
     'dataset-builder-new-project': '022_studio_new_project_boxes', 'dataset-builder-video': '034_studio_video_project',
     'dataset-builder-export-report': '026_studio_export_dialog', 'training': '037_training_llm_setup',
     'training-history': '044_training_history_all', 'analysis-charts': '051_analysis_loss_curve',

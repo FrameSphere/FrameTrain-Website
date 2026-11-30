@@ -6,7 +6,8 @@ import { GITHUB_URL, SOCIAL_PROFILES } from '@/lib/channels'
 
 /**
  * Fußzeile im Design-System „Neuron": ruhig, 1px-Linie oben, Mono-Labels
- * als Spaltenköpfe. Keine Verläufe, keine Kacheln.
+ * als Spaltenköpfe. Dahinter als Hintergrund der große Schriftzug mit der
+ * Neuron-Bahn, die beim Hineinscrollen gezeichnet wird.
  *
  * 44px-Tap-Targets auf dem Handy, ab sm ein kompakteres Raster.
  */
@@ -58,8 +59,22 @@ export function Footer() {
   ]
 
   return (
-    <footer className="border-t border-line mt-16">
-      <div className="ft-container pt-16 pb-10">
+    <footer className="ft-footer border-t border-line mt-16">
+      {/* Hintergrund: Schriftzug, durch den die Neuron-Bahn aus dem Hero läuft und
+          im Output-Knoten endet – die Seite endet wie ein Training. Liegt hinter
+          den Links und fängt keine Klicks ab. */}
+      <div className="ft-footer-bg" aria-hidden="true">
+        <span className="ft-footer-bg__word">FrameTrain</span>
+        <svg className="ft-footer-bg__svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+          <path className="ft-footer-bg__arc" pathLength={1} d="M-20 1010 C 220 1010, 360 560, 590 600 S 820 760, 885 640" />
+        </svg>
+        <span className="ft-footer-bg__node">
+          <span className="ft-footer-bg__dot" />
+          <span className="ft-footer-bg__status">{t('markStatus')}</span>
+        </span>
+      </div>
+
+      <div className="ft-container relative z-[1] pt-16 pb-10 md:pb-24">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5 text-ink">
@@ -134,6 +149,7 @@ export function Footer() {
           <span>{t('madeIn')}</span>
         </div>
       </div>
+
     </footer>
   )
 }
