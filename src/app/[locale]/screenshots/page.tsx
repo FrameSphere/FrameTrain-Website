@@ -62,8 +62,14 @@ export default async function ScreenshotsPage({ params }: Props) {
     description: item.alt,
     representativeOfPage: item.slug === 'training',
     inLanguage: locale === 'en' ? 'en-US' : 'de-DE',
+    // Bild-Lizenzangaben (Google Bildersuche): Sobald `license` gesetzt ist,
+    // erwartet Search Console auch creator, copyrightNotice und acquireLicensePage.
     creditText: 'FrameTrain',
+    creator: { '@type': 'Organization', name: 'FrameSphere', url: siteUrl },
+    copyrightNotice: '© FrameSphere',
     license: `${siteUrl}/${locale}/terms`,
+    // Nutzungsanfragen laufen über die Kontaktangaben im Impressum
+    acquireLicensePage: `${siteUrl}/${locale}/imprint`,
   }))
 
   const jsonLd = {
