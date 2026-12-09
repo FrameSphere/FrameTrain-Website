@@ -28,6 +28,8 @@ FrameTrain is aimed at developers, researchers and privacy-conscious teams who w
 - Visual neural-network builder ("Synapse Builder") for Transformer, CNN and LSTM architectures
 - Dataset management: import, Parquet, train/validation/test splitting
 - Dataset Builder (since app 1.3.4): build trainable image, text, audio and video datasets inside the app — seven project types (object boxes with YOLO export, image/text/audio/video-segment classification, text-to-answer pairs, transcripts); import from folders, CSV/JSONL/TXT, YOLO labels, clipboard and video frames; microphone recording (16 kHz WAV); AI-generated examples; polite web collection from URLs, whole websites or sitemaps (robots.txt respected, per-file URL and license); keyboard labeling with model suggestions, least-confident first; near-duplicate and class-balance checks; grouped train/val/test export with EXPORT_REPORT.md, PROVENANCE.csv and DATA_CARD.md
+- Computer vision without code: label photos, train YOLO object detection, test it in the Laboratory and use it through a local API
+- Connect Claude and ChatGPT via a remote MCP server: the AI assistant can manage datasets, start trainings and test models in the desktop app (with in-app approvals)
 - Live training monitoring with loss curves and AI training analysis / coach
 - Automatic model versioning and comparison of training runs
 - Runs on NVIDIA CUDA and Apple Silicon (M1/M2/M3/M4) via Metal MPS — no CUDA required on Mac
@@ -43,17 +45,24 @@ FrameTrain is aimed at developers, researchers and privacy-conscious teams who w
 - [Hyperparameters](${base}/en/docs/ai-training-guide/hyperparameter): tuning learning rate, batch size and more
 - [Fine-tuning](${base}/en/docs/ai-training-guide/fine-tuning): fine-tuning pretrained models
 - [Dataset mastery](${base}/en/docs/ai-training-guide/dataset-mastery): preparing high-quality datasets
+- [Reading loss curves](${base}/en/docs/ai-training-guide/trainingsverlauf): spot overfitting, underfitting and unstable training
+- [Diagnosing training problems](${base}/en/docs/ai-training-guide/diagnose): fixes for overfitting, learning-rate problems and loss spikes
+- [Advanced techniques](${base}/en/docs/ai-training-guide/fortgeschrittene): mixed precision (bf16/fp16), gradient checkpointing, early stopping, ensembles
+- [Installation](${base}/en/install): installing FrameTrain on macOS, Windows and Linux, incl. security warnings and system requirements
 
 ## Guides
 - [Guides overview](${base}/en/guides)
 - [LoRA fine-tuning](${base}/en/guides/lora-finetuning): step-by-step local LoRA fine-tuning
 - [Local vs. cloud training](${base}/en/guides/local-vs-cloud): when to train locally vs. in the cloud
 - [GPU guide](${base}/en/guides/gpu-guide): choosing hardware for local training
+- [MLX vs. PyTorch on the Mac](${base}/en/guides/mlx-vs-pytorch): memory, ecosystem and LLM fine-tuning on Apple Silicon
 - [Parking space detection with AI](${base}/en/guides/parking-space-detection): train a no-code model that detects free and occupied parking spaces from a camera, locally on a Mac
 - [AI for spelling correction](${base}/en/guides/spelling-correction-ai): fine-tune a small language model with LoRA on sentence pairs, locally
 
 ## Product
 - [Homepage](${base}/en): what FrameTrain is and who it is for
+- [Computer vision / object detection](${base}/en/computer-vision): train a YOLO model on your own objects without code, locally
+- [GDPR-compliant AI training](${base}/en/gdpr): train on sensitive data without uploading it
 - [Apple Silicon](${base}/en/apple-silicon): local AI training on Mac (M1/M2/M3/M4) via Metal MPS, no CUDA
 - [Best AI training software for Mac 2026](${base}/en/best-ai-training-software-mac): FrameTrain, Create ML, Roboflow, Unsloth Studio, MLX LoRA Studio, LLaMA-Factory, Kiln, Axolotl, Orange, KNIME compared by use case
 - [Compare](${base}/en/compare): Unsloth vs. MLX LoRA Studio vs. FrameTrain
@@ -63,12 +72,14 @@ FrameTrain is aimed at developers, researchers and privacy-conscious teams who w
 - [FrameTrain vs. Kiln](${base}/en/compare/kiln): cloud-provider fine-tuning vs. local training
 - [FrameTrain vs. LLaMA-Factory](${base}/en/compare/llama-factory): WebUI for many LLMs vs. guided desktop app
 - [FrameTrain vs. Unsloth Studio](${base}/en/compare/unsloth): LLM-focused studio vs. multi-modality workflow
+- [FrameTrain vs. Google Colab](${base}/en/compare/google-colab): local training vs. cloud notebooks (privacy, session limits, cost)
 - [FrameTrain vs. MLX LoRA Studio](${base}/en/compare/mlx-lora-studio): MLX-based Mac app vs. full cross-platform workflow
 - [Download](${base}/en/download): get FrameTrain for Windows, macOS and Linux
 - [Screenshots](${base}/en/screenshots): real screenshots of the desktop app
 - [FAQ](${base}/en/faq): common questions (Apple Silicon support, LLM fine-tuning, requirements)
 - [Changelog](${base}/en/changelog): release history and new features
 - [About](${base}/en/about): the project, its stack and open-source components
+- [Open Library](${base}/en/library): free community ML training and testing scripts (Hugging Face, PyTorch, LoRA)
 
 ## Facts
 - Category: local AI / machine-learning training desktop application (no-code AI training software for Mac, Windows and Linux)
@@ -77,13 +88,21 @@ FrameTrain is aimed at developers, researchers and privacy-conscious teams who w
 - Platforms: Windows, macOS, Linux
 - Hardware: NVIDIA CUDA GPUs and Apple Silicon (M1/M2/M3/M4, Metal MPS)
 - Core tech: PyTorch, Hugging Face, PEFT/LoRA, QLoRA, BitsAndBytes, Tauri/Rust
-- Pricing: Early Access from €4.99/month (€39.99/year)
+- Pricing: 14-day free trial without payment method; then Early Access €4.99/month or €39.99/year, cancel anytime
+- Made by: independent developer based in Mainz, Germany
 - Privacy: training runs fully local, GDPR-compliant, no cloud required
 - Source: https://github.com/FrameSphere/FrameTrain-App
 - Downloads: https://github.com/FrameSphere/FrameTrain-Releases/releases/latest
 - Community: https://www.reddit.com/r/FrameTrain/
 - Video tutorials: https://www.youtube.com/@FrameTrain
 - Social: https://www.tiktok.com/@frametrainofficial, https://www.instagram.com/frametrainofficial/
+
+## Optional
+- [Extensions](${base}/en/extensions): upcoming add-on marketplace for the desktop app (coming soon)
+- [Support](${base}/en/support): contact and help
+- [Privacy policy](${base}/en/privacy)
+- [Terms](${base}/en/terms)
+- [Imprint](${base}/en/imprint)
 `
 
   return new Response(body, {
