@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
 import { siteUrl, pageAlternates, pageOpenGraph } from '@/lib/seo'
 
 /**
@@ -276,12 +277,44 @@ export function coachChapterJsonLd(locale: string, id: CoachChapterId) {
   }
 }
 
-/** Server-Komponente: rendert das JSON-LD-Script für ein Coach-Kapitel. */
-export function CoachChapterJsonLd({ locale, id }: { locale: string; id: CoachChapterId }) {
+// Messages-Schlüssel der Kapitel (AICoach.chapters.<key>), weicht teils von der URL-ID ab.
+const MESSAGE_KEY: Record<CoachChapterId, string> = {
+  'ml-grundlagen': 'mlGrundlagen',
+  'training-verstehen': 'trainingVerstehen',
+  trainingsverlauf: 'trainingsverlauf',
+  diagnose: 'diagnose',
+  hyperparameter: 'hyperparameter',
+  'fine-tuning': 'fineTuning',
+  'dataset-mastery': 'datasetMastery',
+  fortgeschrittene: 'fortgeschrittene',
+}
+
+type FaqItem = { question: string; answer: string }
+
+/**
+ * Server-Komponente: rendert das JSON-LD-Script für ein Coach-Kapitel.
+ * Hat das Kapitel einen `faq`-Block in den Messages, kommt ein FAQPage-Knoten dazu –
+ * dieselben Fragen, die SubPageLayout sichtbar unter dem Kapitel zeigt.
+ */
+export async function CoachChapterJsonLd({ locale, id }: { locale: string; id: CoachChapterId }) {
+  const data = coachChapterJsonLd(locale, id)
+  const t = await getTranslations({ locale, namespace: 'AICoach' })
+  const faqKey = `chapters.${MESSAGE_KEY[id]}.faq.items`
+  if (t.has(faqKey)) {
+    const items = t.raw(faqKey) as FaqItem[]
+    ;(data['@graph'] as object[]).push({
+      '@type': 'FAQPage',
+      mainEntity: items.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    })
+  }
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(coachChapterJsonLd(locale, id)) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   )
 }

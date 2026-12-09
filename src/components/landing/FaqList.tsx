@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ArrowRight } from 'lucide-react'
+import { Link } from '@/i18n/navigation'
 
-type FaqEntry = { question: string; answer: string }
+/** link: optionaler interner Weiterlesen-Link unter der Antwort (Pfad ohne Locale). */
+type FaqEntry = { question: string; answer: string; link?: { href: string; label: string } }
 
 /**
  * Akkordeon zwischen 1px-Linien. Die Antworten bleiben immer im DOM (SEO
@@ -39,7 +41,16 @@ export function FaqList({ items }: { items: FaqEntry[] }) {
               }`}
             >
               <div className="overflow-hidden">
-                <p className="pb-6 pr-10 m-0 text-[16px] leading-[27px] text-ink-muted max-w-[68ch]">{item.answer}</p>
+                <p className={`${item.link ? 'pb-3' : 'pb-6'} pr-10 m-0 text-[16px] leading-[27px] text-ink-muted max-w-[68ch]`}>{item.answer}</p>
+                {item.link && (
+                  <Link
+                    href={item.link.href}
+                    className="inline-flex items-center gap-1.5 pb-6 text-[15px] text-indigo-text hover:underline"
+                  >
+                    {item.link.label}
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>

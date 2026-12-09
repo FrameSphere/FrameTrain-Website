@@ -3,6 +3,7 @@
 import React from 'react'
 import { Link } from '@/i18n/navigation'
 import { useTranslations } from 'next-intl'
+import { FaqList } from '@/components/landing/FaqList'
 import {
   Brain, BarChart3, TrendingUp, Activity, Settings,
   Layers, Database, Rocket, ChevronRight, CheckCircle2,
@@ -149,6 +150,15 @@ export function SubPageLayout({ currentChapterId, activeSection, setActiveSectio
             </div>
           ))}
         </div>
+
+        {/* Fragen aus Suchanfragen – immer sichtbar, unabhängig vom aktiven Abschnitt.
+            Kapitel ohne `faq` in den Messages rendern hier nichts. */}
+        {t.has(`chapters.${current.key}.faq`) && (
+          <section className="bg-surface border border-line rounded-lg p-8 md:p-12 mt-6">
+            <h2 className="text-2xl font-semibold text-ink mb-6">{t(`chapters.${current.key}.faq.heading`)}</h2>
+            <FaqList items={t.raw(`chapters.${current.key}.faq.items`)} />
+          </section>
+        )}
 
         {/* Prev / Next */}
         <div className="flex justify-between gap-4 mt-6">

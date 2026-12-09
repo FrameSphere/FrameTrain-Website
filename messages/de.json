@@ -4045,6 +4045,35 @@
             "text": "FrameTrain unterstützt alle NVIDIA-GPUs ab GTX 1060 (CUDA) und Apple Silicon M1–M4 (Metal). Ab 4,99€/Monat, jederzeit kündbar.",
             "ctaStart": "Jetzt starten",
             "ctaLora": "LoRA Guide"
+        },
+        "faq": {
+            "heading": "Häufige Fragen zur GPU-Wahl",
+            "items": [
+                {
+                    "question": "RTX 3060 12 GB oder RTX 5060 Ti 16 GB?",
+                    "answer": "Wenn du neu kaufst, nimm die 5060 Ti mit 16 GB. Vier Gigabyte mehr klingen nach wenig, entscheiden aber oft darüber, ob ein 13B-Modell mit QLoRA überhaupt in den Speicher passt. Außerdem ist sie spürbar schneller. Pass beim Kauf auf, dass es wirklich die 16-GB-Version ist, die Karte gibt es auch mit 8 GB. Die 3060 mit 12 GB bleibt ein guter Gebrauchtkauf, wenn das Budget knapp ist und du vor allem 7B-Modelle oder Bildmodelle trainierst."
+                },
+                {
+                    "question": "Gebrauchte RTX 3090 oder neue RTX 4090 bzw. 5090?",
+                    "answer": "Für Sprachmodelle zählt zuerst der Speicher. Eine gebrauchte 3090 hat dieselben 24 GB wie eine 4090 und kostet deutlich weniger. Die 4090 rechnet viel schneller, aber größere Modelle passen auch auf sie nicht. Die 5090 hat 32 GB und ist die schnellste Karte für Endkunden. Der Aufpreis lohnt sich vor allem, wenn dir 24 GB regelmäßig zu knapp werden. Bei einer gebrauchten 3090 solltest du ein Netzteil mit genug Reserve haben, die Karte zieht um die 350 Watt. Lass sie vor dem Kauf eine Weile unter Last laufen und schau auf die Temperaturen."
+                },
+                {
+                    "question": "Lohnt sich eine RTX 5080 fürs ML-Training?",
+                    "answer": "Nur bedingt. Sie ist schnell, hat aber nur 16 GB VRAM, also so viel wie eine 5060 Ti. Beim Fine-Tuning ist fast immer der Speicher der Engpass, nicht die Rechenleistung. Für ähnliches Geld bekommst du gebraucht oft eine 3090 mit 24 GB, und darauf passen größere Modelle."
+                },
+                {
+                    "question": "Welche GPU brauche ich für ein lokales LLM zum Programmieren?",
+                    "answer": "Auch hier entscheidet der VRAM. Ein Coding-Modell mit rund 30 Milliarden Parametern braucht in 4-Bit-Quantisierung etwa 18 bis 20 GB, dazu kommt Platz für den Kontext. Mit 24 GB (3090 oder 4090) bist du gut aufgestellt. Mit 16 GB landest du eher bei Modellen um 14B. Wenn du das Modell zusätzlich auf deinen eigenen Code anpassen willst, plane etwas mehr Luft ein."
+                },
+                {
+                    "question": "Kann ich auf einem Mac mit Apple Silicon KI-Modelle trainieren?",
+                    "answer": "Ja. Bei M-Chips teilen sich CPU und GPU den Arbeitsspeicher. Ein Mac mit 64 GB kann deshalb Modelle laden, für die du bei NVIDIA eine sehr teure Karte bräuchtest. Dafür trainiert er langsamer als eine vergleichbare RTX-Karte. LoRA-Fine-Tuning, Bild- und Textmodelle laufen gut, für sehr lange Trainingsläufe ist eine NVIDIA-GPU angenehmer.",
+                    "link": {
+                        "href": "/apple-silicon",
+                        "label": "KI-Training auf Apple Silicon"
+                    }
+                }
+            ]
         }
     },
     "Library": {
@@ -5339,6 +5368,39 @@
                         "successTitle": "FrameTrain schützt automatisch",
                         "successText": "Gradient Clipping ist in FrameTrain standardmäßig aktiviert (max_grad_norm = 1.0). Das fängt die meisten Explosions-Probleme automatisch ab. Bei NaN-Loss trotzdem: LR reduzieren und Daten auf Ausreißer prüfen."
                     }
+                },
+                "faq": {
+                    "heading": "Fragen, die beim Lesen von Loss-Kurven oft aufkommen",
+                    "items": [
+                        {
+                            "question": "Der Trainings-Loss steigt wieder, der Validation-Loss sinkt weiter. Was ist da los?",
+                            "answer": "Das sieht seltsam aus, ist aber meistens harmlos. Wichtig ist der Validation-Loss: Solange er sinkt, wird dein Modell auf neuen Daten besser. Oft steckt Regularisierung dahinter. Dropout und Data Augmentation laufen nur im Training, das Modell bekommt dort also absichtlich schwerere Aufgaben als bei der Validierung. Ein zweiter häufiger Grund ist der Learning-Rate-Scheduler: Nach dem Warmup oder bei einem Restart ist die Learning Rate kurz höher und rüttelt das Modell durch. Und der Trainings-Loss ist ein Mittelwert über Batches mit unterschiedlicher Schwierigkeit, er schwankt einfach stärker. Ernst wird es erst, wenn der Trainings-Loss über mehrere Epochen klar steigt oder stark springt. Dann ist die Learning Rate fast immer zu hoch: Halbiere sie und mach beim letzten guten Checkpoint weiter."
+                        },
+                        {
+                            "question": "Warum steigt der Trainings-Loss beim Fine-Tuning plötzlich wieder?",
+                            "answer": "Beim Fine-Tuning eines vortrainierten Modells liegt es meistens an der Learning Rate. Das Modell kann schon viel, und eine zu hohe Learning Rate schubst es aus diesem guten Zustand heraus. Typisches Bild: Der Loss fällt in den ersten Schritten und steigt nach dem Warmup wieder. Für LoRA sind 1e-4 bis 2e-4 ein guter Startwert, beim Full Fine-Tuning eher 1e-5 bis 5e-5. Ein zweiter Klassiker sind sortierte Daten, zum Beispiel nach Länge oder Klasse. Dann kommen die schweren Beispiele gebündelt und der Loss klettert. Mit Shuffle ist das Problem weg.",
+                            "link": {
+                                "href": "/docs/ai-training-guide/hyperparameter",
+                                "label": "Mehr zur Learning Rate"
+                            }
+                        },
+                        {
+                            "question": "Trainings-Loss sinkt, Validation-Loss steigt. Ist das Overfitting?",
+                            "answer": "Ja, das ist das typische Bild von Overfitting. Das Modell lernt die Trainingsdaten auswendig und wird dabei auf neuen Daten schlechter. Falls du gerade vor einer Multiple-Choice-Frage sitzt: Underfitting, Vanishing Gradients oder eine zu kleine Learning Rate sehen anders aus. Dein bestes Modell ist der Stand, an dem der Validation-Loss am tiefsten war. Lade diesen Checkpoint. Was danach hilft, hängt von der Ursache ab: mehr oder abwechslungsreichere Daten, Early Stopping, Weight Decay, Dropout oder bei LoRA ein kleinerer Rank.",
+                            "link": {
+                                "href": "/docs/ai-training-guide/diagnose",
+                                "label": "Overfitting beheben"
+                            }
+                        },
+                        {
+                            "question": "Woran merkt Early Stopping, wann Schluss ist?",
+                            "answer": "Fast immer am Validation-Loss. Early Stopping merkt sich den besten Wert und zählt, wie viele Epochen danach keine echte Verbesserung mehr kam. Zwei Einstellungen steuern das: patience legt fest, wie viele Epochen ohne Fortschritt erlaubt sind (meist 2 bis 5), und min_delta, ab welcher Verbesserung etwas überhaupt als Fortschritt zählt (zum Beispiel 0,001). Bei Klassifikation mit wenigen oder unausgeglichenen Daten lohnt es sich, stattdessen den F1-Score auf den Validierungsdaten zu beobachten.",
+                            "link": {
+                                "href": "/docs/ai-training-guide/fortgeschrittene",
+                                "label": "Early Stopping einstellen"
+                            }
+                        }
+                    ]
                 }
             },
             "diagnose": {
@@ -9685,6 +9747,14 @@
             }
         ],
         "faq": [
+            {
+                "question": "Was ist der Unterschied zwischen MLX und MPS?",
+                "answer": "MPS ist kein eigenes Framework. Es ist das Metal-Backend, über das PyTorch die GPU deines Macs nutzt. Du schreibst ganz normalen PyTorch-Code und stellst das Gerät auf „mps“. MLX ist dagegen ein eigenständiges Framework von Apple mit eigener Programmierschnittstelle. Kurz gesagt: MPS ist PyTorch auf dem Mac, MLX ist etwas Eigenes."
+            },
+            {
+                "question": "Kann ich PyTorch-Code mit MLX ausführen?",
+                "answer": "Nicht direkt. Die Syntax von MLX erinnert an NumPy und PyTorch, vorhandene PyTorch-Skripte musst du aber umschreiben. Wenn du bestehenden Code auf dem Mac schneller machen willst, bleib bei PyTorch und nutze MPS."
+            },
             {
                 "question": "Ist MLX schneller als PyTorch?",
                 "answer": "Beim LoRA-Fine-Tuning von Sprachmodellen auf Apple Silicon wird MLX häufig als schneller und speichersparender beschrieben. Wie groß der Unterschied ist, hängt von Modell, Chip und Speicher ab. Für andere Modelltypen ist PyTorch wegen des größeren Ökosystems meist die praktischere Wahl. FrameTrain trainiert deshalb mit PyTorch: eine App für Sprach-, Bild- und Audiomodelle, die auch auf NVIDIA läuft."

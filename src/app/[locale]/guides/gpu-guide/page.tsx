@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer'
 import { Cpu, Zap, Check, ChevronRight, ArrowRight } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { pageAlternates, pageOpenGraph, siteUrl } from '@/lib/seo'
+import { FaqList } from '@/components/landing/FaqList'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -30,6 +31,7 @@ type GpuItem = {
   pros: string[]; cons: string[]; suitable: string[]
 }
 type SummaryItem = { vram: string; desc: string; example: string }
+type FaqEntry = { question: string; answer: string; link?: { href: string; label: string } }
 
 const tierColors: Record<string, string> = {
   green: 'text-success bg-ghost-fill border-success',
@@ -46,6 +48,7 @@ export default async function GpuGuidePage({ params }: Props) {
   const badges = t.raw('badges') as string[]
   const summaryItems = t.raw('quickSummary.items') as SummaryItem[]
   const gpus = t.raw('gpus') as GpuItem[]
+  const faq = t.raw('faq') as { heading: string; items: FaqEntry[] }
 
   const pageUrl = `${siteUrl}/${locale}/guides/gpu-guide`
   const jsonLd = {
@@ -67,6 +70,14 @@ export default async function GpuGuidePage({ params }: Props) {
         author: { '@type': 'Organization', name: 'FrameTrain' },
         publisher: { '@type': 'Organization', name: 'FrameTrain' },
         mainEntityOfPage: pageUrl,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faq.items.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
       },
     ],
   }
@@ -186,6 +197,12 @@ export default async function GpuGuidePage({ params }: Props) {
                 </div>
               </div>
             ))}
+
+            {/* Fragen aus echten Suchanfragen (Bing-Keyword-Report Dez. 2026) */}
+            <div className="bg-surface border border-line rounded-lg p-8">
+              <h2 className="text-2xl font-semibold text-ink mb-6">{faq.heading}</h2>
+              <FaqList items={faq.items} />
+            </div>
 
             {/* CTA */}
             <div className="bg-surface border border-line rounded-lg p-8 border border-line text-center">
