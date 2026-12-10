@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import { Hanken_Grotesk, JetBrains_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { NextIntlClientProvider } from 'next-intl'
-import { getMessages, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
+import { globalClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
 import '../globals.css'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -133,7 +134,9 @@ export default async function RootLayout({ children, params }: Props) {
   // Aktiviert statisches Rendering für diese Locale (next-intl)
   setRequestLocale(locale)
 
-  const messages = await getMessages()
+  // Nur die Texte, die Client-Komponenten auf jeder Seite brauchen. Seiten mit
+  // eigenem Bedarf ergänzen das über <ClientMessages> (src/i18n/client-messages.tsx).
+  const messages = await globalClientMessages(locale)
 
   // Hinweis: Die FAQPage-Structured-Data liegt bewusst NICHT hier im Root-Layout.
   // Ein Layout rendert auf allen Unterrouten mit – die Startseiten-FAQ als

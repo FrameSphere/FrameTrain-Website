@@ -14,6 +14,7 @@ import { PricingCard, type PricingCopy } from '@/components/landing/PricingCard'
 import { BusinessCard, type BusinessCopy } from '@/components/landing/BusinessCard'
 import { FaqList } from '@/components/landing/FaqList'
 import { TrialButton, DemoButton, MobileCtaPill } from '@/components/landing/Ctas'
+import { ClientMessages } from '@/i18n/client-messages'
 
 /*
  * Startseite im Design-System „Neuron" (V2).
@@ -98,6 +99,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
 
   return (
+    <ClientMessages locale={locale} route="/">
     <div className="min-h-screen flex flex-col bg-bg text-ink">
       <script
         type="application/ld+json"
@@ -506,5 +508,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <MobileCtaPill cta={t('mobilePill.cta')} price={t('mobilePill.price')} heroId="hero" endId="final-cta" />
     </div>
+    </ClientMessages>
   )
 }

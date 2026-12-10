@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { utilityMetadata } from '@/lib/seo'
+import { ClientMessages } from '@/i18n/client-messages'
 
 // Die Page ist eine Client-Komponente und kann keine Metadata exportieren –
 // ohne dieses Layout würde sie das Startseiten-Canonical aus dem Root-Layout erben.
@@ -10,6 +11,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return utilityMetadata(locale, 'redeem', '/redeem')
 }
 
-export default function RedeemLayout({ children }: { children: React.ReactNode }) {
-  return children
+export default async function RedeemLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  return (
+    <ClientMessages locale={locale} route="/redeem">
+      {children}
+    </ClientMessages>
+  )
 }

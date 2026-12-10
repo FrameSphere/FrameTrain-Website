@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { coachChapterMetadata, CoachChapterJsonLd } from '@/lib/coach-seo'
+import { ClientMessages } from '@/i18n/client-messages'
 
 const ID = 'dataset-mastery' as const
 
@@ -19,7 +20,7 @@ export default async function Layout({
   return (
     <>
       <CoachChapterJsonLd locale={locale} id={ID} />
-      {children}
+      <ClientMessages locale={locale} route="/docs/ai-training-guide/dataset-mastery">{children}</ClientMessages>
     </>
   )
 }

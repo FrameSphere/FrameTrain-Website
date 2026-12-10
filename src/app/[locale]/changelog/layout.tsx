@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { pageAlternates, pageOpenGraph } from '@/lib/seo'
+import { ClientMessages } from '@/i18n/client-messages'
 
-type Props = { children: React.ReactNode; params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
@@ -20,6 +20,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
 }
 
-export default function ChangelogLayout({ children }: Props) {
-  return children
+export default async function ChangelogLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  return (
+    <ClientMessages locale={locale} route="/changelog">
+      {children}
+    </ClientMessages>
+  )
 }
