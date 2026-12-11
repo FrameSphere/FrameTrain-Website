@@ -27,8 +27,12 @@ export const LATEST_PROTOCOL_VERSION = MCP_PROTOCOL_VERSIONS[0]
 export const SCOPE = 'frametrain'
 export const SCOPES_SUPPORTED = [SCOPE, 'offline_access']
 
-export const ACCESS_TOKEN_TTL_MS = 60 * 60 * 1000 // 1 h
-export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 Tage
+// Zugangs-Token 30 Tage: Das Pruefsystem von OpenAI erneuert Tokens nicht und
+// testete Stunden nach dem Scan -> HTTP 401 bei models_list (Ablehnung 11.12.2026).
+// Sicherheit bleibt: Trennen in App/Dashboard sperrt sofort (Verbindung wird bei
+// jedem Aufruf geprueft), Refresh-Tokens rotieren weiter.
+export const ACCESS_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 Tage
+export const REFRESH_TOKEN_TTL_MS = 90 * 24 * 60 * 60 * 1000 // 90 Tage
 export const AUTH_CODE_TTL_MS = 10 * 60 * 1000 // 10 min
 
 export const DEVICE_ONLINE_MS = 90 * 1000 // lastSeen < 90 s = online

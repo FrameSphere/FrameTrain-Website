@@ -13,7 +13,7 @@ describe('token issuance', () => {
     const store = new MemoryTokenStore()
     const tokens = await issueTokens(store, grant, t0)
     expect(tokens.token_type).toBe('Bearer')
-    expect(tokens.expires_in).toBe(3600)
+    expect(tokens.expires_in).toBe(30 * 24 * 60 * 60)
     expect(tokens.access_token.startsWith('ftat_')).toBe(true)
     expect(tokens.refresh_token.startsWith('ftrt_')).toBe(true)
     const row = store.rows[0]
