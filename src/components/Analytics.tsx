@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 import {
+  CLARITY_ID,
   CONSENT_EVENT,
   GA_ID,
   GOOGLE_ADS_ID,
@@ -14,7 +15,7 @@ import {
 
 // ─── Tag-Loader ────────────────────────────────────────────────────────────────
 //
-// Lädt GA4 / Google Ads / Meta Pixel AUSSCHLIESSLICH dann, wenn
+// Lädt GA4 / Google Ads / Meta Pixel / Microsoft Clarity AUSSCHLIESSLICH dann, wenn
 //   1. die jeweilige NEXT_PUBLIC-Env-Var gesetzt ist  UND
 //   2. der Nutzer im Cookie-Banner zugestimmt hat.
 // Ohne Zustimmung wird kein einziges Drittanbieter-Script angefordert.
@@ -60,6 +61,46 @@ function PageViewTracker({ enabled }: { enabled: boolean }) {
   return null
 }
 
+// ─── Microsoft Clarity ─────────────────────────────────────────────────────────
+//
+// Clarity zeichnet Sitzungen auf (Klicks, Scrollen, DOM) und speichert die
+// volle URL. Auf diesen Seiten stehen Tokens in der URL oder persönliche Daten
+// im DOM – dort wird Clarity weder geladen noch aufgezeichnet.
+// Pfade kommen mit Locale-Präfix (localePrefix: 'always'), z.B. /de/dashboard.
+const CLARITY_EXCLUDED = /^\/[a-z]{2}\/(dashboard|verify-email|payment|oauth|login|register|redeem|email|sso-welcome|cancel)(\/|$)/
+
+function isClarityExcluded(pathname: string | null): boolean {
+  return Boolean(pathname && CLARITY_EXCLUDED.test(pathname))
+}
+
+/**
+ * Wurde Clarity auf einer erlaubten Seite geladen und der Nutzer navigiert
+ * clientseitig auf eine ausgeschlossene Seite, pausiert die Aufzeichnung dort.
+ */
+function ClarityPathGuard({ loaded, granted }: { loaded: boolean; granted: boolean }) {
+  const pathname = usePathname()
+
+  useEffect(() => {
+    if (!loaded) return
+    const clarity = (window as any).clarity
+    if (typeof clarity !== 'function') return
+    // Nach einem Widerruf bleibt Clarity gestoppt, egal wohin navigiert wird.
+    clarity(granted && !isClarityExcluded(pathname) ? 'start' : 'stop')
+  }, [loaded, granted, pathname])
+
+  return null
+}
+
+function useClarityLoaded(granted: boolean, pathname: string | null): boolean {
+  // Einmal geladen bleibt das Script im Dokument; der Guard steuert dann nur
+  // noch Start/Stop. Initial nur laden, wenn die aktuelle Seite erlaubt ist.
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => {
+    if (granted && CLARITY_ID && !isClarityExcluded(pathname)) setLoaded(true)
+  }, [granted, pathname])
+  return loaded
+}
+
 export function Analytics() {
   const granted = useConsentGranted()
 
@@ -67,8 +108,10 @@ export function Analytics() {
   const googleTagId = GA_ID || GOOGLE_ADS_ID
   const loadGoogle = granted && Boolean(googleTagId)
   const loadMeta = granted && Boolean(META_PIXEL_ID)
+  const pathname = usePathname()
+  const loadClarity = useClarityLoaded(granted, pathname)
 
-  if (!loadGoogle && !loadMeta) return null
+  if (!loadGoogle && !loadMeta && !loadClarity) return null
 
   return (
     <>
@@ -107,6 +150,20 @@ export function Analytics() {
           `}
         </Script>
       )}
+
+      {loadClarity && (
+        <Script id="ft-clarity" strategy="afterInteractive">
+          {`
+            (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "${CLARITY_ID}");
+            window.clarity('consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' });
+          `}
+        </Script>
+      )}
+      <ClarityPathGuard loaded={loadClarity} granted={granted} />
 
       <PageViewTracker enabled={granted} />
     </>

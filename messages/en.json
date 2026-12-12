@@ -222,7 +222,7 @@
                 "heading": "11. Cookies, analytics and marketing",
                 "paragraphs": [
                     "We set technically necessary cookies (sign-in, protection of the sign-in process, language choice) without consent (§ 25(2) TDDDG).",
-                    "Google Analytics 4, Google Ads and the Meta Pixel (Google Ireland Ltd., Meta Platforms Ireland Ltd.) only load if you agree in the cookie banner (Art. 6(1)(a) GDPR, § 25(1) TDDDG).",
+                    "Google Analytics 4, Google Ads, the Meta Pixel and Microsoft Clarity (Google Ireland Ltd., Meta Platforms Ireland Ltd., Microsoft Ireland Operations Ltd.) only load if you agree in the cookie banner (Art. 6(1)(a) GDPR, § 25(1) TDDDG).",
                     "With your consent we also report purchases and subscription renewals to these services from our server: amount, currency and a transaction ID; to Meta additionally your email address and Stripe customer ID, both only as SHA-256 hashes; to Google a pseudonymous user ID.",
                     "You can withdraw your consent at any time via “Cookie settings” in the footer. If you are signed in and have a subscription, withdrawal also stops the server-side reports.",
                     "Details are in the cookie policy."
@@ -575,7 +575,7 @@
         },
         "s3": {
             "heading": "3. Analytics & marketing cookies (only with your consent)",
-            "text": "We may use Google Analytics 4, Google Ads and the Meta Pixel to measure how our site is used and which campaigns lead to a purchase. These services are only loaded after you have explicitly consented in the cookie banner (Art. 6(1)(a) GDPR, Section 25(1) TDDDG). As long as you have not consented – or have declined – not a single script from these providers is loaded and no such cookies are set; Google Consent Mode v2 additionally keeps all consent signals at \"denied\" by default. Your choice is stored locally in your browser (localStorage entry \"ft_consent_v1\") – you can change or withdraw it at any time via the \"Cookie settings\" link in the footer. On purchase we transmit the order value, the currency and a transaction ID to these services – no names, no email addresses, no payment details."
+            "text": "We may use Google Analytics 4, Google Ads and the Meta Pixel to measure how our site is used and which campaigns lead to a purchase. With Microsoft Clarity we also record, in anonymised form, how visitors move through the site (clicks, scrolling, mouse movement) to find usability problems; form inputs are masked, and Clarity does not run at all on account, sign-in and payment pages. Clarity sets the cookies _clck and _clsk (up to 1 year and 1 day respectively). These services are only loaded after you have explicitly consented in the cookie banner (Art. 6(1)(a) GDPR, Section 25(1) TDDDG). As long as you have not consented – or have declined – not a single script from these providers is loaded and no such cookies are set; Google Consent Mode v2 additionally keeps all consent signals at \"denied\" by default. Your choice is stored locally in your browser (localStorage entry \"ft_consent_v1\") – you can change or withdraw it at any time via the \"Cookie settings\" link in the footer. On purchase we transmit the order value, the currency and a transaction ID to these services – no names, no email addresses, no payment details."
         },
         "s4": {
             "heading": "4. Managing cookies",
@@ -592,7 +592,7 @@
     },
     "Consent": {
         "heading": "Cookies & analytics",
-        "text": "Strictly necessary cookies are always used. On top of that we would like to measure how our site is used with analytics and marketing services (Google Analytics, Google Ads, Meta). These only load after your consent – declining costs you nothing.",
+        "text": "Strictly necessary cookies are always used. On top of that we would like to measure how our site is used with analytics and marketing services (Google Analytics, Google Ads, Meta, Microsoft Clarity). These only load after your consent – declining costs you nothing.",
         "accept": "Accept",
         "decline": "Decline",
         "revoke": "Withdraw consent",

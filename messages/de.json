@@ -222,7 +222,7 @@
                 "heading": "11. Cookies, Analyse und Marketing",
                 "paragraphs": [
                     "Technisch notwendige Cookies (Login, Schutz des Login-Vorgangs, Sprachauswahl) setzen wir ohne Einwilligung (§ 25 Abs. 2 TDDDG).",
-                    "Google Analytics 4, Google Ads und das Meta-Pixel (Google Ireland Ltd., Meta Platforms Ireland Ltd.) laden nur, wenn du im Cookie-Banner zustimmst (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).",
+                    "Google Analytics 4, Google Ads, das Meta-Pixel und Microsoft Clarity (Google Ireland Ltd., Meta Platforms Ireland Ltd., Microsoft Ireland Operations Ltd.) laden nur, wenn du im Cookie-Banner zustimmst (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).",
                     "Mit deiner Einwilligung melden wir außerdem Käufe und Abo-Verlängerungen serverseitig an diese Dienste. Übermittelt werden Betrag, Währung und eine Transaktionskennung. An Meta zusätzlich deine E-Mail-Adresse und deine Stripe-Kundenkennung, beide nur als SHA-256-Hash; an Google eine pseudonyme Nutzerkennung.",
                     "Du kannst deine Einwilligung jederzeit über „Cookie-Einstellungen“ in der Fußzeile widerrufen. Bist du angemeldet und hast ein Abo, stoppt der Widerruf auch die serverseitigen Meldungen.",
                     "Details findest du in der Cookie-Richtlinie."
@@ -573,7 +573,7 @@
         },
         "s3": {
             "heading": "3. Analyse- & Marketing-Cookies (nur mit deiner Einwilligung)",
-            "text": "Wir können Google Analytics 4, Google Ads und den Meta-Pixel einsetzen, um zu messen, wie unsere Seite genutzt wird und welche Kampagnen zu einem Kauf führen. Diese Dienste werden erst geladen, nachdem du im Cookie-Banner ausdrücklich zugestimmt hast (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Solange du nicht zustimmst oder ablehnst, wird kein einziges Script dieser Anbieter geladen und es werden keine entsprechenden Cookies gesetzt; über Googles Consent Mode v2 stehen zudem alle Einwilligungssignale standardmäßig auf \"denied\". Deine Entscheidung speichern wir lokal in deinem Browser (localStorage-Eintrag \"ft_consent_v1\") – du kannst sie jederzeit über den Link \"Cookie-Einstellungen\" in der Fußzeile ändern oder widerrufen. Beim Kauf übermitteln wir an diese Dienste den Bestellwert, die Währung und eine Transaktions-ID – keine Namen, keine E-Mail-Adressen, keine Zahlungsdaten."
+            "text": "Wir können Google Analytics 4, Google Ads und den Meta-Pixel einsetzen, um zu messen, wie unsere Seite genutzt wird und welche Kampagnen zu einem Kauf führen. Mit Microsoft Clarity zeichnen wir außerdem anonymisiert auf, wie Besucher sich auf der Seite bewegen (Klicks, Scrollen, Mausbewegungen), um Bedienprobleme zu finden; Eingaben in Formularfelder werden dabei maskiert, und auf Konto-, Login- und Zahlungsseiten läuft Clarity gar nicht. Clarity setzt dafür die Cookies _clck und _clsk (bis zu 1 Jahr bzw. 1 Tag). Diese Dienste werden erst geladen, nachdem du im Cookie-Banner ausdrücklich zugestimmt hast (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Solange du nicht zustimmst oder ablehnst, wird kein einziges Script dieser Anbieter geladen und es werden keine entsprechenden Cookies gesetzt; über Googles Consent Mode v2 stehen zudem alle Einwilligungssignale standardmäßig auf \"denied\". Deine Entscheidung speichern wir lokal in deinem Browser (localStorage-Eintrag \"ft_consent_v1\") – du kannst sie jederzeit über den Link \"Cookie-Einstellungen\" in der Fußzeile ändern oder widerrufen. Beim Kauf übermitteln wir an diese Dienste den Bestellwert, die Währung und eine Transaktions-ID – keine Namen, keine E-Mail-Adressen, keine Zahlungsdaten."
         },
         "s4": {
             "heading": "4. Cookies verwalten",
@@ -590,7 +590,7 @@
     },
     "Consent": {
         "heading": "Cookies & Analyse",
-        "text": "Technisch notwendige Cookies setzen wir immer. Zusätzlich möchten wir mit Analyse- und Marketing-Diensten (Google Analytics, Google Ads, Meta) messen, wie unsere Seite genutzt wird. Diese Dienste laden erst nach deiner Zustimmung – Ablehnen hat keine Nachteile.",
+        "text": "Technisch notwendige Cookies setzen wir immer. Zusätzlich möchten wir mit Analyse- und Marketing-Diensten (Google Analytics, Google Ads, Meta, Microsoft Clarity) messen, wie unsere Seite genutzt wird. Diese Dienste laden erst nach deiner Zustimmung – Ablehnen hat keine Nachteile.",
         "accept": "Akzeptieren",
         "decline": "Ablehnen",
         "revoke": "Einwilligung widerrufen",

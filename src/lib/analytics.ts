@@ -29,13 +29,15 @@ export type ConsentStatus = 'granted' | 'denied' | 'unknown'
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID
 export const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
+// Microsoft Clarity – Projekt-ID aus clarity.microsoft.com → Settings → Setup
+export const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID
 // Conversion-Label aus Google Ads (Format: "AbC-D_efGhIjK"). Ohne Label kann
 // Google Ads den Kauf nicht zuordnen — dann wird nur GA4 + Meta gefeuert.
 export const GOOGLE_ADS_PURCHASE_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL
 
 /** Mindestens ein Tag konfiguriert? Ohne das brauchen wir auch keinen Banner. */
 export function hasAnyTag(): boolean {
-  return Boolean(GA_ID || META_PIXEL_ID || GOOGLE_ADS_ID)
+  return Boolean(GA_ID || META_PIXEL_ID || GOOGLE_ADS_ID || CLARITY_ID)
 }
 
 export function readConsent(): ConsentStatus {
@@ -72,6 +74,15 @@ export function writeConsent(status: 'granted' | 'denied') {
       analytics_storage: status === 'granted' ? 'granted' : 'denied',
       personalization_storage: status === 'granted' ? 'granted' : 'denied',
     })
+  }
+
+  // Microsoft Clarity: Consent-Signal weiterreichen. Bei "denied" löscht
+  // Clarity seine Cookies und zeichnet nicht mehr auf.
+  const clarity = (window as any).clarity
+  if (typeof clarity === 'function') {
+    const v = status === 'granted' ? 'granted' : 'denied'
+    clarity('consentv2', { ad_Storage: v, analytics_Storage: v })
+    if (status !== 'granted') clarity('stop')
   }
 
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: { status } }))
