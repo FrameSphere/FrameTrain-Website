@@ -86,8 +86,15 @@ export function MobileCtaPill({ cta, price, heroId, endId }: { cta: string; pric
     return () => observers.forEach((o) => o.disconnect())
   }, [heroId, endId])
 
+  const visible = !isAuthenticated && pastHero && !atEnd
+
+  // Der Hilfe-Button (SupportChat) rückt darüber, solange die Pille steht
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-ft-pill-visible', visible)
+    return () => document.documentElement.removeAttribute('data-ft-pill-visible')
+  }, [visible])
+
   if (isAuthenticated) return null
-  const visible = pastHero && !atEnd
 
   return (
     <div

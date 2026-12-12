@@ -530,6 +530,10 @@
 }
 
 html[data-ft-menu-open] .ft-mobile-pill { display: none; }
+/* Sticky-Pille (unter md) sichtbar → Hilfe-Button darüber, statt sie zu verdecken */
+@media (max-width: 767px) {
+  html[data-ft-pill-visible]:not([data-ft-menu-open]) .ft-support-launcher { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ft-dot--live { animation: none; }

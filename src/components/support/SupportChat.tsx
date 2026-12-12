@@ -115,7 +115,7 @@ export function SupportChat() {
       }}
       aria-expanded={open}
       aria-controls="ft-support-panel"
-      className={`${open ? 'hidden sm:inline-flex' : 'inline-flex'} fixed bottom-5 right-5 z-[90] items-center gap-2 h-11 px-4 rounded-full bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge font-medium text-sm transition duration-200 ease-out`}
+      className={`${open ? 'hidden sm:inline-flex' : 'inline-flex'} ft-support-launcher fixed bottom-5 right-5 z-[90] items-center gap-2 h-11 px-4 rounded-full bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge font-medium text-sm transition-[background-color,bottom] duration-200 ease-out`}
     >
       {open ? <X className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
       <span>{open ? t('close') : t('launcher')}</span>

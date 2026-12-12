@@ -252,7 +252,7 @@ export function Header() {
       >
         <nav
           aria-label="FrameTrain"
-          className="ft-glass pointer-events-auto rounded-island max-w-full overflow-hidden"
+          className="ft-glass pointer-events-auto rounded-island w-full max-w-[560px] lg:w-auto lg:max-w-full overflow-hidden"
         >
           <div
             className={`flex items-center transition-[padding,gap] duration-300 ease-out motion-reduce:transition-none ${
@@ -290,6 +290,9 @@ export function Header() {
             </div>
 
             <span className="hidden lg:block w-px h-5 bg-glass-edge mx-1" aria-hidden="true" />
+
+            {/* Unter lg: Logo links, Status + Menü rechts */}
+            <span className="flex-1 lg:hidden" aria-hidden="true" />
 
             {!loading && chip}
 

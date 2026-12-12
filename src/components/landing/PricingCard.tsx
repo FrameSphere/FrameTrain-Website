@@ -86,7 +86,7 @@ export function PricingCard({ copy, foundingCount, foundingSpots }: Props) {
 
           <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3">
             {isAuthenticated ? (
-              <Link href={`/payment?plan=${plan}`} className="ft-btn ft-btn--primary">
+              <Link href={`/payment?plan=${plan}`} className="ft-btn ft-btn--accent">
                 {copy.subscribeDirect}
               </Link>
             ) : (
@@ -94,11 +94,14 @@ export function PricingCard({ copy, foundingCount, foundingSpots }: Props) {
                 <Link
                   href="/register"
                   onClick={() => trackEvent('trial_click', { from: 'pricing', plan })}
-                  className="ft-btn ft-btn--accent"
+                  className="ft-btn ft-btn--primary"
                 >
                   {copy.cta}
                 </Link>
-                <Link href={`/payment?plan=${plan}`} className="ft-link text-[15px] font-medium sm:ml-2">
+                <Link
+                  href={`/payment?plan=${plan}`}
+                  className="ft-btn ft-btn--accent"
+                >
                   {copy.subscribeDirect}
                 </Link>
               </>
