@@ -98,6 +98,21 @@ export function writeConsent(status: 'granted' | 'denied') {
 }
 
 /**
+ * Anonyme Banner-Statistik (src/app/api/consent-stats): nur ein Tageszähler,
+ * kein Cookie, keine ID. Fehler werden verschluckt.
+ */
+export function reportConsentStat(event: 'shown' | 'granted' | 'denied') {
+  try {
+    fetch('/api/consent-stats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {}
+}
+
+/**
  * Widerruf muss so einfach sein wie die Einwilligung (Art. 7 Abs. 3 DSGVO).
  * Öffnet den Banner erneut; die Entscheidung trifft dann wieder der Nutzer.
  * Ein Widerruf setzt den Consent-Mode über writeConsent('denied') zurück auf

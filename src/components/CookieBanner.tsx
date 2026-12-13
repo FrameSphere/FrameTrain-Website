@@ -9,6 +9,7 @@ import {
   CONSENT_REOPEN_EVENT,
   hasAnyTag,
   readConsent,
+  reportConsentStat,
   writeConsent,
 } from '@/lib/analytics'
 
@@ -33,7 +34,12 @@ export function CookieBanner() {
   useEffect(() => {
     if (!hasAnyTag()) return
     setCurrent(readConsent())
-    if (readConsent() === 'unknown') setVisible(true)
+    if (readConsent() === 'unknown') {
+      setVisible(true)
+      // Einmal pro geladenem Tab: Der Banner liegt im Layout und bleibt bei
+      // clientseitiger Navigation gemountet.
+      reportConsentStat('shown')
+    }
 
     const onChange = () => {
       setCurrent(readConsent())
@@ -60,6 +66,9 @@ export function CookieBanner() {
     // hängt die Tags ab, sodass sie beim nächsten Seitenaufruf nicht mehr
     // geladen werden.
     writeConsent(status)
+    // Nur Erstentscheidungen zählen; Änderungen über „Cookie-Einstellungen“
+    // würden die Quote gegenüber „Angezeigt“ verfälschen.
+    if (!reopened) reportConsentStat(status)
     setReopened(false)
     setVisible(false)
   }

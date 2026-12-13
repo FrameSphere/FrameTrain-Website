@@ -458,3 +458,14 @@ model TeamActivity {
   @@index([teamId, createdAt])
   @@map("team_activities")
 }
+
+// Anonyme Tagessummen zum Cookie-Banner (src/app/api/consent-stats).
+// Keine Nutzer-, IP- oder Geräte-Bezüge – nur Zähler pro Tag.
+model ConsentStat {
+  day     DateTime @id @db.Date
+  shown   Int      @default(0)
+  granted Int      @default(0)
+  denied  Int      @default(0)
+
+  @@map("consent_stats")
+}
