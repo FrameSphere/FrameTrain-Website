@@ -29,6 +29,8 @@ export const RPC = {
 export interface McpHandlers {
   listTools(): Promise<Omit<ManifestTool, '_meta'>[]>
   callTool(name: string, args: Record<string, unknown>): Promise<CallToolResult>
+  /** Abweichende Server-Anleitung fuer diesen Client (z. B. Claude ohne ausgeblendete Werkzeuge). */
+  instructions?: string
 }
 
 export const SERVER_INSTRUCTIONS =
@@ -51,6 +53,23 @@ export const SERVER_INSTRUCTIONS =
   'pictures (studio_view_samples), takes corrections (studio_set_annotation) and exports a training dataset ' +
   '(studio_export). This works for images with boxes, image, audio and video classification, audio with ' +
   'transcripts, and text classification or text pairs.'
+
+/** Anleitung fuer Claude: ohne Verweise auf datasets_import_url und Dev Train (dort ausgeblendet). */
+export const SCOPED_SERVER_INSTRUCTIONS = SERVER_INSTRUCTIONS
+  .replace(
+    '(include or max_rows for Hugging Face, max_files for URL imports)',
+    '(include or max_rows for Hugging Face)',
+  )
+  .replace(
+    /Good small starting sources: .*? which only downloads the parquet files it needs\. /,
+    'For a sample of a large Hugging Face dataset use datasets_download_hf with max_rows, which only downloads ' +
+      'the parquet files it needs. ',
+  )
+  .replace(
+    'from Hugging Face (datasets_hf_files, datasets_download_hf), from https URLs including partial reads of ' +
+      'large ZIP archives (datasets_import_url), or from local files',
+    'from Hugging Face (datasets_hf_files, datasets_download_hf) or from local files',
+  )
 
 function rpcError(id: JsonRpcId, code: number, message: string, data?: unknown): JsonRpcResponse {
   return { jsonrpc: '2.0', id, error: data === undefined ? { code, message } : { code, message, data } }
@@ -109,7 +128,7 @@ export async function dispatchJsonRpc(msg: unknown, handlers: McpHandlers): Prom
             protocolVersion: negotiateProtocolVersion(params.protocolVersion),
             capabilities: { tools: { listChanged: false } },
             serverInfo: SERVER_INFO,
-            instructions: SERVER_INSTRUCTIONS,
+            instructions: handlers.instructions ?? SERVER_INSTRUCTIONS,
           },
         }
       case 'ping':

@@ -7,12 +7,12 @@ import {
   SUBSCRIPTION_TEXT,
 } from '@/lib/mcp/config'
 import { bearerToken, corsJson, unauthorized, withCors } from '@/lib/mcp/http'
-import { dispatchJsonRpc, RPC, type McpHandlers } from '@/lib/mcp/jsonrpc'
+import { dispatchJsonRpc, RPC, type McpHandlers, SCOPED_SERVER_INSTRUCTIONS } from '@/lib/mcp/jsonrpc'
 import { normalizeResource, verifyAccessToken } from '@/lib/mcp/tokens'
 import { prismaTokenStore } from '@/lib/mcp/tokens-prisma'
 import { deviceManifest, isOnline, latestDevice } from '@/lib/mcp/devices'
 import { FALLBACK_STATUS_TEXT, FALLBACK_TOOLS } from '@/lib/mcp/fallback'
-import { isRemoteHidden, publicTool, textResult } from '@/lib/mcp/types'
+import { hiddenToolsFor, isClaudeClient, isRemoteHidden, publicTool, textResult } from '@/lib/mcp/types'
 import { timeoutResult, waitForJobResult } from '@/lib/mcp/jobs'
 import { prismaJobStore } from '@/lib/mcp/jobs-prisma'
 import { isAllowedOrigin } from '@/lib/mcp/origin'
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 
   const connection = await prisma.mcpConnection.findUnique({
     where: { id: grant.connectionId },
-    select: { id: true, clientName: true, revokedAt: true, lastUsedAt: true, user: { select: { hasPaid: true, email: true } } },
+    select: { id: true, clientId: true, clientName: true, revokedAt: true, lastUsedAt: true, user: { select: { hasPaid: true, email: true } } },
   })
   if (!connection || connection.revokedAt) return unauthorized('invalid_token', 'The connection was disconnected')
 
@@ -93,14 +93,16 @@ export async function POST(req: NextRequest) {
   }
 
   const userId = grant.userId
+  const hidden = hiddenToolsFor(connection)
   const handlers: McpHandlers = {
+    instructions: isClaudeClient(connection) ? SCOPED_SERVER_INSTRUCTIONS : undefined,
     async listTools() {
       const device = await latestDevice(userId)
-      const tools = deviceManifest(device)
-      return (tools && tools.length > 0 ? tools : FALLBACK_TOOLS).map(publicTool)
+      const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden))
+      return (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
     },
     async callTool(name, args) {
-      if (isRemoteHidden(name)) {
+      if (isRemoteHidden(name, hidden)) {
         return textResult(`The tool "${name}" is not available through the FrameTrain connector. It only works in the desktop app or a local connection.`, true)
       }
       if (!connection.user.hasPaid) return textResult(SUBSCRIPTION_TEXT, true)

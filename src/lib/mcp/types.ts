@@ -60,13 +60,34 @@ const TOOL_NAME_RE = /^[a-z][a-z0-9_]{0,63}$/
  */
 export const REMOTE_HIDDEN_TOOLS: ReadonlySet<string> = new Set(['studio_fetch_web'])
 
-export function isRemoteHidden(name: string): boolean {
-  return REMOTE_HIDDEN_TOOLS.has(name)
+export function isRemoteHidden(name: string, hidden: ReadonlySet<string> = REMOTE_HIDDEN_TOOLS): boolean {
+  return hidden.has(name)
+}
+
+/**
+ * Zusaetzlich fuer Claude (Anthropic-Verzeichnis) ausgeblendet: Richtlinie "kein
+ * allgemeines Werkzeug in einem Produkt-Connector" (Ablehnung 12.12.2026). Dev Train
+ * fuehrt beliebigen Python-Code aus, datasets_import_url laedt von beliebigen Adressen.
+ * Lokal (Claude Desktop/Code ueber die App) bleiben sie verfuegbar.
+ */
+export const CLAUDE_HIDDEN_TOOLS: ReadonlySet<string> = new Set([
+  'devtrain_script_set', 'devtrain_start', 'devtrain_test_start', 'datasets_import_url',
+])
+
+export function isClaudeClient(client: { clientId?: string | null; clientName?: string | null }): boolean {
+  const id = (client.clientId ?? '').toLowerCase()
+  if (/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claude\.com|anthropic\.com)\//.test(id)) return true
+  return /^claude\b/i.test((client.clientName ?? '').trim())
+}
+
+/** Werkzeuge, die dieser Client ueber den Connector nicht sieht. */
+export function hiddenToolsFor(client: { clientId?: string | null; clientName?: string | null }): ReadonlySet<string> {
+  return isClaudeClient(client) ? new Set([...REMOTE_HIDDEN_TOOLS, ...CLAUDE_HIDDEN_TOOLS]) : REMOTE_HIDDEN_TOOLS
 }
 
 /** Saetze entfernen, die ein nur lokal verfuegbares Werkzeug erwaehnen (sonst verweist die Beschreibung ins Leere). */
-export function stripHiddenMentions(description: string): string {
-  const mentions = (s: string) => [...REMOTE_HIDDEN_TOOLS].some((name) => s.includes(name))
+export function stripHiddenMentions(description: string, hidden: ReadonlySet<string> = REMOTE_HIDDEN_TOOLS): string {
+  const mentions = (s: string) => [...hidden].some((name) => s.includes(name))
   if (!mentions(description)) return description
   return description.split(/(?<=[.!?])\s+/).filter((s) => !mentions(s)).join(' ').trim()
 }
@@ -117,11 +138,11 @@ export function normalizeAnnotations(tool: ManifestTool): Required<Pick<ToolAnno
 }
 
 /** Fuer tools/list: _meta entfernen, title + annotations immer vollstaendig (Vertrag Abschnitt 6). */
-export function publicTool(tool: ManifestTool): Omit<ManifestTool, '_meta'> {
+export function publicTool(tool: ManifestTool, hidden: ReadonlySet<string> = REMOTE_HIDDEN_TOOLS): Omit<ManifestTool, '_meta'> {
   const title = typeof tool.title === 'string' && tool.title.trim() ? tool.title : titleFromName(tool.name)
   const annotations = normalizeAnnotations(tool)
   const out: Omit<ManifestTool, '_meta'> = { name: tool.name, title, inputSchema: tool.inputSchema }
-  if (tool.description) out.description = stripHiddenMentions(tool.description)
+  if (tool.description) out.description = stripHiddenMentions(tool.description, hidden)
   if (tool.outputSchema) out.outputSchema = tool.outputSchema
   out.annotations = { ...annotations, title: annotations.title ?? title }
   return out

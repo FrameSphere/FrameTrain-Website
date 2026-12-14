@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 import { fetchCimd, isCimdClientId, redirectUriAllowed, validateRedirectUri, validateRegistration } from '../clients'
 import { checkAuthorizeRequest, grantedScope } from '../authorize'
-import { sanitizeManifest, publicTool, isRemoteHidden, stripHiddenMentions } from '../types'
+import { sanitizeManifest, publicTool, isRemoteHidden, stripHiddenMentions, hiddenToolsFor, isClaudeClient } from '../types'
+import { SCOPED_SERVER_INSTRUCTIONS, SERVER_INSTRUCTIONS } from '../jsonrpc'
 
 describe('redirect URIs', () => {
   it('requires https except for loopback', () => {
@@ -140,6 +141,39 @@ describe('authorize request', () => {
   it('grants frametrain plus offline_access when requested', () => {
     expect(grantedScope('openid offline_access')).toBe('frametrain offline_access')
     expect(grantedScope(null)).toBe('frametrain')
+  })
+})
+
+describe('scoped tools for Claude', () => {
+  const claude = { clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata', clientName: 'Claude' }
+  const chatgpt = { clientId: 'https://chatgpt.com/oauth/client.json', clientName: 'ChatGPT' }
+
+  it('detects Claude by client id or name', () => {
+    expect(isClaudeClient(claude)).toBe(true)
+    expect(isClaudeClient({ clientId: 'dcr_123', clientName: 'Claude Code' })).toBe(true)
+    expect(isClaudeClient(chatgpt)).toBe(false)
+    expect(isClaudeClient({ clientId: 'https://evil.example/claude.ai/x', clientName: 'Other' })).toBe(false)
+  })
+
+  it('hides code execution and arbitrary URL fetch only for Claude', () => {
+    for (const t of ['devtrain_script_set', 'devtrain_start', 'devtrain_test_start', 'datasets_import_url', 'studio_fetch_web']) {
+      expect(isRemoteHidden(t, hiddenToolsFor(claude))).toBe(true)
+    }
+    expect(isRemoteHidden('devtrain_status', hiddenToolsFor(claude))).toBe(false)
+    expect(isRemoteHidden('datasets_import_url', hiddenToolsFor(chatgpt))).toBe(false)
+    expect(isRemoteHidden('studio_fetch_web', hiddenToolsFor(chatgpt))).toBe(true)
+  })
+
+  it('scoped instructions do not name hidden tools but keep Hugging Face', () => {
+    expect(SERVER_INSTRUCTIONS).toContain('datasets_import_url')
+    expect(SCOPED_SERVER_INSTRUCTIONS).not.toMatch(/datasets_import_url|devtrain_start|devtrain_script_set|URL imports/)
+    expect(SCOPED_SERVER_INSTRUCTIONS).toContain('datasets_download_hf with max_rows')
+    expect(SCOPED_SERVER_INSTRUCTIONS).toContain('from Hugging Face (datasets_hf_files, datasets_download_hf) or from local files')
+  })
+
+  it('descriptions drop sentences about hidden tools for Claude', () => {
+    const t = publicTool({ name: 'devtrain_status', description: 'Reports the Dev Train run. Start one with devtrain_start.', inputSchema: { type: 'object' } }, hiddenToolsFor(claude))
+    expect(t.description).toBe('Reports the Dev Train run.')
   })
 })
 
