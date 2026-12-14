@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 import { fetchCimd, isCimdClientId, redirectUriAllowed, validateRedirectUri, validateRegistration } from '../clients'
 import { checkAuthorizeRequest, grantedScope } from '../authorize'
-import { sanitizeManifest, publicTool, isRemoteHidden, stripHiddenMentions, hiddenToolsFor, isClaudeClient } from '../types'
+import { sanitizeManifest, publicTool, isRemoteHidden, stripHiddenMentions, hiddenToolsFor, isClaudeClient, isChatGptClient } from '../types'
 import { SCOPED_SERVER_INSTRUCTIONS, SERVER_INSTRUCTIONS } from '../jsonrpc'
 
 describe('redirect URIs', () => {
@@ -162,6 +162,14 @@ describe('scoped tools for Claude', () => {
     expect(isRemoteHidden('devtrain_status', hiddenToolsFor(claude))).toBe(false)
     expect(isRemoteHidden('datasets_import_url', hiddenToolsFor(chatgpt))).toBe(false)
     expect(isRemoteHidden('studio_fetch_web', hiddenToolsFor(chatgpt))).toBe(true)
+  })
+
+  it('also hides them for unknown clients such as directory probes', () => {
+    const probe = { clientId: 'dcr_8f2a', clientName: 'MCP Directory Probe' }
+    expect(isChatGptClient(probe)).toBe(false)
+    expect(isRemoteHidden('devtrain_start', hiddenToolsFor(probe))).toBe(true)
+    expect(isRemoteHidden('datasets_import_url', hiddenToolsFor({ clientId: null, clientName: null }))).toBe(true)
+    expect(isChatGptClient({ clientId: 'https://chatgpt.com/oauth/client.json', clientName: 'x' })).toBe(true)
   })
 
   it('scoped instructions do not name hidden tools but keep Hugging Face', () => {

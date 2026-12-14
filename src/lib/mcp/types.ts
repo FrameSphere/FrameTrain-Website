@@ -80,9 +80,20 @@ export function isClaudeClient(client: { clientId?: string | null; clientName?: 
   return /^claude\b/i.test((client.clientName ?? '').trim())
 }
 
-/** Werkzeuge, die dieser Client ueber den Connector nicht sieht. */
+export function isChatGptClient(client: { clientId?: string | null; clientName?: string | null }): boolean {
+  const id = (client.clientId ?? '').toLowerCase()
+  if (/^https:\/\/([a-z0-9-]+\.)*(chatgpt\.com|openai\.com)\//.test(id)) return true
+  return /^(chatgpt|openai)\b/i.test((client.clientName ?? '').trim())
+}
+
+/**
+ * Werkzeuge, die dieser Client ueber den Connector nicht sieht. Die allgemeinen
+ * Werkzeuge fehlen fuer alle ausser ChatGPT: Anthropics Verzeichnis-Abfrage meldet
+ * sich nicht als "Claude" an (Editor 14.12.: sah devtrain_* weiter), und die
+ * OpenAI-Einreichung soll eine unveraenderte Liste behalten.
+ */
 export function hiddenToolsFor(client: { clientId?: string | null; clientName?: string | null }): ReadonlySet<string> {
-  return isClaudeClient(client) ? new Set([...REMOTE_HIDDEN_TOOLS, ...CLAUDE_HIDDEN_TOOLS]) : REMOTE_HIDDEN_TOOLS
+  return isChatGptClient(client) ? REMOTE_HIDDEN_TOOLS : new Set([...REMOTE_HIDDEN_TOOLS, ...CLAUDE_HIDDEN_TOOLS])
 }
 
 /** Saetze entfernen, die ein nur lokal verfuegbares Werkzeug erwaehnen (sonst verweist die Beschreibung ins Leere). */

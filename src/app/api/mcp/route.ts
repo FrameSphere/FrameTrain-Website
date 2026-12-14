@@ -12,7 +12,7 @@ import { normalizeResource, verifyAccessToken } from '@/lib/mcp/tokens'
 import { prismaTokenStore } from '@/lib/mcp/tokens-prisma'
 import { deviceManifest, isOnline, latestDevice } from '@/lib/mcp/devices'
 import { FALLBACK_STATUS_TEXT, FALLBACK_TOOLS } from '@/lib/mcp/fallback'
-import { hiddenToolsFor, isClaudeClient, isRemoteHidden, publicTool, textResult } from '@/lib/mcp/types'
+import { hiddenToolsFor, isChatGptClient, isRemoteHidden, publicTool, textResult } from '@/lib/mcp/types'
 import { timeoutResult, waitForJobResult } from '@/lib/mcp/jobs'
 import { prismaJobStore } from '@/lib/mcp/jobs-prisma'
 import { isAllowedOrigin } from '@/lib/mcp/origin'
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
   const userId = grant.userId
   const hidden = hiddenToolsFor(connection)
   const handlers: McpHandlers = {
-    instructions: isClaudeClient(connection) ? SCOPED_SERVER_INSTRUCTIONS : undefined,
+    instructions: isChatGptClient(connection) ? undefined : SCOPED_SERVER_INSTRUCTIONS,
     async listTools() {
       const device = await latestDevice(userId)
       const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden))
