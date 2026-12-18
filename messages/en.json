@@ -145,7 +145,7 @@
                 "heading": "3. Visiting the website and hosting",
                 "paragraphs": [
                     "The website is hosted by Vercel Inc. (USA). When you visit it, Vercel processes technically necessary data such as IP address, time, requested URL, referrer and browser identifier in server logs. This serves secure and stable operation (Art. 6(1)(f) GDPR). Vercel keeps these logs only briefly under its own retention periods.",
-                    "We use Vercel Web Analytics to measure reach. It works without cookies and without cross-device profiles and only gives us aggregated numbers (Art. 6(1)(f) GDPR).",
+                    "We use Vercel Web Analytics to measure reach and Vercel Speed Insights to measure how fast our pages load. Both work without cookies and without cross-device profiles and only give us aggregated numbers. For this, Speed Insights transmits technical measurements such as load time, page visited, device type and connection type (Art. 6(1)(f) GDPR).",
                     "Fonts are served from our own server. No connection to Google Fonts is made.",
                     "Some of our APIs and the forms for support and error reports run on Cloudflare Inc. (USA)."
                 ]
@@ -242,7 +242,7 @@
                 "providers": [
                     {
                         "name": "Vercel Inc., USA",
-                        "role": "Hosting, web analytics",
+                        "role": "Hosting, web analytics, Speed Insights",
                         "privacy": "https://vercel.com/legal/privacy-policy"
                     },
                     {

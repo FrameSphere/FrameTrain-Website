@@ -145,7 +145,7 @@
                 "heading": "3. Website-Aufruf und Hosting",
                 "paragraphs": [
                     "Die Website wird bei Vercel Inc. (USA) gehostet. Beim Aufruf verarbeitet Vercel technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse, Referrer und Browser-Kennung in Server-Logs. Das dient dem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Vercel speichert diese Logs nur kurzzeitig nach seinen eigenen Aufbewahrungsfristen.",
-                    "Zur Reichweitenmessung nutzen wir Vercel Web Analytics. Es arbeitet ohne Cookies und ohne geräteübergreifende Profile und liefert uns nur zusammengefasste Zahlen (Art. 6 Abs. 1 lit. f DSGVO).",
+                    "Zur Reichweitenmessung nutzen wir Vercel Web Analytics, und um die Ladezeiten unserer Seiten zu messen, Vercel Speed Insights. Beide arbeiten ohne Cookies und ohne geräteübergreifende Profile und liefern uns nur zusammengefasste Zahlen. Speed Insights übermittelt dafür technische Messwerte wie Ladedauer, aufgerufene Seite, Gerätetyp und Verbindungsart (Art. 6 Abs. 1 lit. f DSGVO).",
                     "Schriftarten werden von unserem eigenen Server ausgeliefert. Beim Seitenaufruf entsteht keine Verbindung zu Google Fonts.",
                     "Unsere Programmierschnittstellen und die Formulare für Support und Fehlerberichte laufen zum Teil über Cloudflare Inc. (USA)."
                 ]
@@ -242,7 +242,7 @@
                 "providers": [
                     {
                         "name": "Vercel Inc., USA",
-                        "role": "Hosting, Web Analytics",
+                        "role": "Hosting, Web Analytics, Speed Insights",
                         "privacy": "https://vercel.com/legal/privacy-policy"
                     },
                     {
