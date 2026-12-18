@@ -462,10 +462,12 @@ model TeamActivity {
 // Anonyme Tagessummen zum Cookie-Banner (src/app/api/consent-stats).
 // Keine Nutzer-, IP- oder Geräte-Bezüge – nur Zähler pro Tag.
 model ConsentStat {
-  day     DateTime @id @db.Date
-  shown   Int      @default(0)
-  granted Int      @default(0)
-  denied  Int      @default(0)
+  day      DateTime @id @db.Date
+  shown    Int      @default(0)
+  granted  Int      @default(0)
+  denied   Int      @default(0)
+  /// Banner-Anzeigen bei vermutlichen Bots (User-Agent-Check), nicht in shown enthalten.
+  botShown Int      @default(0) @map("bot_shown")
 
   @@map("consent_stats")
 }
