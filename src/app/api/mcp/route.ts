@@ -16,6 +16,7 @@ import { hiddenToolsFor, isChatGptClient, isRemoteHidden, publicTool, textResult
 import { timeoutResult, waitForJobResult } from '@/lib/mcp/jobs'
 import { prismaJobStore } from '@/lib/mcp/jobs-prisma'
 import { isAllowedOrigin } from '@/lib/mcp/origin'
+import { ADMIN_STATS_MANIFEST, ADMIN_STATS_TOOL, adminStatsResult, isAdminEmail, type StatsDb } from '@/lib/mcp/admin-stats'
 
 // Remote-MCP (Streamable HTTP, zustandslos, JSON-Antworten). Vertrag Abschnitt 6.
 export const dynamic = 'force-dynamic'
@@ -94,14 +95,25 @@ export async function POST(req: NextRequest) {
 
   const userId = grant.userId
   const hidden = hiddenToolsFor(connection)
+  const isAdmin = isAdminEmail(connection.user.email)
   const handlers: McpHandlers = {
     instructions: isChatGptClient(connection) ? undefined : SCOPED_SERVER_INSTRUCTIONS,
     async listTools() {
       const device = await latestDevice(userId)
-      const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden))
-      return (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden) && t.name !== ADMIN_STATS_TOOL)
+      const listed = (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      return isAdmin ? [...listed, publicTool(ADMIN_STATS_MANIFEST, hidden)] : listed
     },
     async callTool(name, args) {
+      // Betreiber-Kennzahlen: nur für MCP_ADMIN_EMAILS, ohne Desktop-App.
+      if (name === ADMIN_STATS_TOOL) {
+        if (!isAdmin) return textResult(`Unknown tool: ${name}`, true)
+        try {
+          return await adminStatsResult(prisma as unknown as StatsDb, args || {})
+        } catch {
+          return textResult('Admin stats are not available right now.', true)
+        }
+      }
       if (isRemoteHidden(name, hidden)) {
         return textResult(`The tool "${name}" is not available through the FrameTrain connector. It only works in the desktop app or a local connection.`, true)
       }
