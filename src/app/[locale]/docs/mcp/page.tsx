@@ -7,6 +7,7 @@ import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { Link } from '@/i18n/navigation'
 import { pageAlternates, pageOpenGraph } from '@/lib/seo'
+import { CLAUDE_DIRECTORY_URL } from '@/lib/mcp/links'
 import { ConnectorUrlCopy } from '@/components/mcp/ConnectorUrlCopy'
 import { ClaudeMark, OpenAIMark } from '@/components/mcp/PartnerLogos'
 
@@ -96,6 +97,11 @@ export default async function McpDocsPage({ params }: Props) {
           <div className="grid md:grid-cols-2 gap-6">
             <Card icon={ClaudeMark} title={t('claudeHeading')}>
               <Ordered items={t.raw('claudeSteps') as string[]} />
+              <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" className="ft-btn ft-btn--primary ft-btn--sm mt-5">
+                {t('claudeCta')}
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+              </a>
+              <p className="text-sm text-ink-muted mt-4">{t('claudeAlt')}</p>
             </Card>
             <Card icon={OpenAIMark} title={t('chatgptHeading')}>
               <Ordered items={t.raw('chatgptSteps') as string[]} />

@@ -8645,7 +8645,8 @@
                 "status": "run-021 · epoch 1/3",
                 "reply": "Fits your RTX 4070 (12 GB). Training is running, I'll report back once the val loss is in."
             },
-            "worksWith": "Works with"
+            "worksWith": "Works with",
+            "claudeCta": "Add to Claude"
         },
         "trust": {
             "eyebrow": "Who's behind it",
@@ -10108,9 +10109,8 @@
         ],
         "claudeHeading": "Set up in Claude",
         "claudeSteps": [
-            "In Claude (claude.ai, desktop or mobile) open Settings > Connectors and choose \"Add custom connector\".",
-            "Name: FrameTrain. URL: the connector URL above. Leave OAuth client ID and secret empty.",
-            "Click Connect, sign in to frame-train.com and allow access.",
+            "Open the FrameTrain listing in the Claude directory (button below) and add it.",
+            "Sign in to frame-train.com and allow access.",
             "Enable FrameTrain in a chat from the tools menu and describe what you want to train."
         ],
         "chatgptHeading": "Set up in ChatGPT",
@@ -10186,7 +10186,9 @@
             }
         ],
         "dashboardCta": "Manage connections in the dashboard",
-        "supportText": "Questions? Contact us through support in the dashboard."
+        "supportText": "Questions? Contact us through support in the dashboard.",
+        "claudeCta": "Add to Claude",
+        "claudeAlt": "If you can't find the listing, add FrameTrain in Claude under Settings > Connectors as a custom connector with the connector URL above. Leave OAuth client ID and secret empty."
     },
     "SupportChat": {
         "launcher": "Help",

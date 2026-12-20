@@ -1,3 +1,4 @@
+import { CLAUDE_DIRECTORY_URL } from '@/lib/mcp/links'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { ArrowRight, Check, CircleDot, CornerDownRight, Mail, MessagesSquare } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
@@ -267,6 +268,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 https://frame-train.com/api/mcp
               </code>
               <div className="flex flex-wrap items-center gap-5 mt-8">
+                <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" className="ft-btn ft-btn--primary">
+                  {t('aiConnect.claudeCta')}
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </a>
                 <Link href="/docs/mcp" className="ft-btn ft-btn--ghost">
                   {t('aiConnect.cta')}
                   <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />

@@ -8648,7 +8648,8 @@
                 "status": "run-021 · Epoche 1/3",
                 "reply": "Passt auf deine RTX 4070 (12 GB). Das Training läuft, ich melde mich, sobald der Val-Loss steht."
             },
-            "worksWith": "Funktioniert mit"
+            "worksWith": "Funktioniert mit",
+            "claudeCta": "In Claude hinzufügen"
         },
         "trust": {
             "eyebrow": "Wer dahintersteht",
@@ -10111,9 +10112,8 @@
         ],
         "claudeHeading": "Einrichtung in Claude",
         "claudeSteps": [
-            "Öffne in Claude (claude.ai, Desktop oder Mobil) Einstellungen > Connectors und wähle „Benutzerdefinierten Connector hinzufügen“.",
-            "Name: FrameTrain. URL: die Connector-URL oben. OAuth-Client-ID und -Secret leer lassen.",
-            "Klicke auf Verbinden, melde dich bei frame-train.com an und erlaube den Zugriff.",
+            "Öffne den FrameTrain-Eintrag im Claude-Verzeichnis (Button unten) und füge ihn hinzu.",
+            "Melde dich bei frame-train.com an und erlaube den Zugriff.",
             "Aktiviere FrameTrain im Chat über das Werkzeug-Menü und beschreibe, was du trainieren möchtest."
         ],
         "chatgptHeading": "Einrichtung in ChatGPT",
@@ -10189,7 +10189,9 @@
             }
         ],
         "dashboardCta": "Verbindungen im Dashboard verwalten",
-        "supportText": "Fragen? Schreib uns über den Support im Dashboard."
+        "supportText": "Fragen? Schreib uns über den Support im Dashboard.",
+        "claudeCta": "In Claude hinzufügen",
+        "claudeAlt": "Findest du den Eintrag nicht, füge FrameTrain in Claude unter Einstellungen > Connectors als benutzerdefinierten Connector mit der Connector-URL oben hinzu. OAuth-Client-ID und -Secret bleiben leer."
     },
     "SupportChat": {
         "launcher": "Hilfe",
