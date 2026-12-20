@@ -23,6 +23,7 @@ describe('view tools', () => {
     }
     expect(listViewResources()).toHaveLength(2)
     expect(readViewResource('ui://other/x.html', 'x')).toBeNull()
+    expect(readViewResource('ui://frametrain/training-live-v1.html', 'x')).not.toBeNull()
   })
 
   it('derives the sandbox domain like the Claude docs example', () => {
@@ -50,9 +51,11 @@ describe('view tools', () => {
   it('chart view finds the best validation step and reports overfitting in the text', async () => {
     const entries = [{ step: 1, epoch: 1, train_loss: 1, val_loss: 0.9 }, { step: 2, epoch: 2, train_loss: 0.5, val_loss: 0.4 }, { step: 3, epoch: 3, train_loss: 0.1, val_loss: 0.8 }]
     const r = await callViewTool('analysis_chart_view', { version_id: 'v' }, async (tool) =>
-      tool === 'analysis_logs' ? ok({ entries }) : ok({ summary: { final_train_loss: 0.1, overfitting_hint: true } }))
+      tool === 'analysis_logs' ? ok({ entries }) : tool === 'analysis_version_details' ? ok({ details: { version_name: 'Smol v1', path: '/Users/x' } }) : ok({ summary: { final_train_loss: 0.1, overfitting_hint: true } }))
     expect(r.structuredContent).toMatchObject({ summary: { best_step: 2, best_epoch: 2, best_val_loss: 0.4, final_val_loss: 0.8 } })
     expect(r.content[0].text).toContain('sign of overfitting')
+    expect(r.structuredContent?.title).toBe('Smol v1')
+    expect(JSON.stringify(r)).not.toContain('/Users/')
   })
 
   it('thins long histories but keeps ends and validation points', () => {

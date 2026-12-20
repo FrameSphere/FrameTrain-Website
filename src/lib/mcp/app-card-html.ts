@@ -93,7 +93,7 @@ function render(){
   set($('stop'),t.stop);set($('yes'),t.sure);set($('no'),t.keep);set($('kt'),t.tl);set($('kv'),t.vl);
   if(!data){set($('title'),'FrameTrain');set($('sub'),t.wait);state('');stats([]);return}
   if(data.view==='chart'){var s=data.summary||{};
-    set($('title'),t.chart);set($('sub'),'FrameTrain');state('');$('bar').hidden=true;$('row').hidden=true;
+    set($('title'),data.title||t.chart);set($('sub'),data.title?t.chart:'FrameTrain');state('');$('bar').hidden=true;$('row').hidden=true;
     var l=[[t.tl,fmt(s.final_train_loss)],[t.vl,fmt(s.final_val_loss)],[t.best,fmt(s.best_val_loss)]];
     if(s.epochs!=null)l.push([t.epochs,String(s.epochs)]);if(s.duration_seconds!=null)l.push([t.dur,time(s.duration_seconds)]);stats(l);
     set($('note'),!points.length?t.nochart:s.final_val_loss==null?'':s.overfitting_hint?t.over:t.fine);draw(s.best_step);return}
@@ -142,7 +142,7 @@ function receive(r){var d=r.structuredContent;
   data=d;if(d.view==='chart'){points=d.points||[];render();return}
   jobId=d.job&&d.job.id||null;points=[];addPoint(d.progress);render();schedule()}
 function schedule(ms){clearTimeout(timer);timer=0;if(!canCall||!active()||!jobId)return;if(!startedPolling)startedPolling=Date.now();
-  timer=setTimeout(poll,ms||(Date.now()-startedPolling<6e5?8000:20000))}
+  timer=setTimeout(poll,ms||(Date.now()-startedPolling<6e4?3000:Date.now()-startedPolling<6e5?8000:20000))}
 function hold(x){var n=$('note');n.dataset.hold=x?'1':'';if(!x)delete n.dataset.hold;set(n,x||'')}
 function poll(){timer=0;if(document.hidden)return;if(busy){schedule();return}busy=true;
   request('tools/call',{name:'training_live_view',arguments:{job_id:jobId}}).then(function(r){busy=false;var d=r.structuredContent;
@@ -154,8 +154,8 @@ function tell(){if(told||!data.job)return;told=true;var p=data.progress||{};requ
 function confirmStop(on){$('stop').hidden=on;$('yes').hidden=$('no').hidden=!on;if(on)$('no').focus()}
 $('stop').onclick=function(){confirmStop(true)};$('no').onclick=function(){confirmStop(false);$('stop').focus()};
 $('yes').onclick=function(){$('yes').disabled=$('no').disabled=true;hold(t.ask);
-  request('tools/call',{name:'training_stop',arguments:{}}).then(function(r){if(r.isError)throw new Error((r.content||[]).map(function(c){return c.text||''}).join(' ').slice(0,200));hold(t.sent);schedule(1500)})
-  .catch(function(e){hold(t.denied+e.message)}).then(function(){$('yes').disabled=$('no').disabled=false;confirmStop(false)})};
+  request('tools/call',{name:'training_stop',arguments:{}}).then(function(r){if(r.isError)throw new Error((r.content||[]).map(function(c){return c.text||''}).join(' ').slice(0,200));hold(active()?t.sent:'');schedule(1500)})
+  .catch(function(e){hold(active()?t.denied+e.message:'')}).then(function(){$('yes').disabled=$('no').disabled=false;confirmStop(false)})};
 
 var lastH=0,lastW=0;function size(){var h=Math.ceil($('card').getBoundingClientRect().height),w=document.documentElement.clientWidth;if(h!==lastH||w!==lastW){var wide=w!==lastW;lastH=h;lastW=w;notify('ui/notifications/size-changed',{width:w,height:h});if(wide&&data)render()}}
 if(window.ResizeObserver)new ResizeObserver(size).observe($('card'));

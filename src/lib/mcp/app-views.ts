@@ -13,8 +13,11 @@ import { CARD_HTML } from './app-card-html'
 export const UI_MIME = 'text/html;profile=mcp-app'
 export const TRAINING_VIEW_TOOL = 'training_live_view'
 export const CHART_VIEW_TOOL = 'analysis_chart_view'
-const TRAINING_URI = 'ui://frametrain/training-live-v1.html'
-const CHART_URI = 'ui://frametrain/loss-chart-v1.html'
+// Bei jeder Aenderung der Oberflaeche die Version erhoehen: Clients cachen nach URI.
+// Aeltere Versionen bleiben lesbar, damit Karten in alten Chats weiter laden.
+const TRAINING_URI = 'ui://frametrain/training-live-v2.html'
+const CHART_URI = 'ui://frametrain/loss-chart-v2.html'
+const KNOWN_URI = /^ui:\/\/frametrain\/(training-live|loss-chart)-v[12]\.html$/
 export const MAX_POINTS = 120
 
 type Json = Record<string, unknown>
@@ -83,7 +86,7 @@ export function claudeUiDomain(serverUrl: string): string {
 }
 
 export function readViewResource(uri: string, serverUrl: string) {
-  if (uri !== TRAINING_URI && uri !== CHART_URI) return null
+  if (!KNOWN_URI.test(uri)) return null
   // Kein csp-Feld: die Karte laedt nichts nach, es gilt die strengste Vorgabe.
   return {
     contents: [{ uri, mimeType: UI_MIME, text: CARD_HTML, _meta: { ui: { domain: claudeUiDomain(serverUrl), prefersBorder: true } } }],
@@ -161,11 +164,14 @@ export async function callViewTool(name: string, args: Json, callApp: CallApp): 
   }
   const versionId = str(args.version_id)
   if (!versionId) return { content: [{ type: 'text', text: 'version_id is required.' }], isError: true }
-  const [logs, metrics] = await Promise.all([
+  const [logs, metrics, version] = await Promise.all([
     callApp('analysis_logs', { version_id: versionId, limit: 1000 }),
     callApp('analysis_metrics', { version_id: versionId }),
+    // Nur fuer die Ueberschrift; fehlt das Werkzeug, bleibt sie allgemein.
+    callApp('analysis_version_details', { version_id: versionId }).catch(() => null),
   ])
   if (logs.isError) return logs
+  const title = version && !version.isError ? str(obj(version.structuredContent?.details)?.version_name) : null
   const points = toPoints(logs.structuredContent?.entries)
   const s = (metrics.isError ? null : obj(metrics.structuredContent?.summary)) ?? {}
   const withVal = points.filter((p) => p.val !== null)
@@ -177,12 +183,12 @@ export async function callViewTool(name: string, args: Json, callApp: CallApp): 
     epochs: num(s.epochs), duration_seconds: num(s.duration_seconds), overfitting_hint: s.overfitting_hint === true,
   }
   if (!points.length) {
-    return { content: [{ type: 'text', text: 'No loss history is stored for this version.' }], structuredContent: { view: 'chart', points, summary } }
+    return { content: [{ type: 'text', text: 'No loss history is stored for this version.' }], structuredContent: { view: 'chart', title, points, summary } }
   }
   const text =
-    `Loss curve shown in the chat (${points.length} points). Final train loss ${summary.final_train_loss ?? '?'}, ` +
+    `Loss curve${title ? ` of ${title}` : ''} shown in the chat (${points.length} points). Final train loss ${summary.final_train_loss ?? '?'}, ` +
     `final validation loss ${summary.final_val_loss ?? 'none'}, best validation loss ${summary.best_val_loss ?? 'none'}` +
     `${best ? ` at step ${best.step}${best.epoch !== null ? ` (epoch ${best.epoch})` : ''}` : ''}.` +
     `${summary.overfitting_hint ? ' The validation loss ended more than 10% above its best value, a sign of overfitting.' : ''}`
-  return { content: [{ type: 'text', text }], structuredContent: { view: 'chart', points, summary } }
+  return { content: [{ type: 'text', text }], structuredContent: { view: 'chart', title, points, summary } }
 }
