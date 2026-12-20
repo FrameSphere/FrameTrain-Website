@@ -12,10 +12,11 @@ import { normalizeResource, verifyAccessToken } from '@/lib/mcp/tokens'
 import { prismaTokenStore } from '@/lib/mcp/tokens-prisma'
 import { deviceManifest, isOnline, latestDevice } from '@/lib/mcp/devices'
 import { FALLBACK_STATUS_TEXT, FALLBACK_TOOLS } from '@/lib/mcp/fallback'
-import { hiddenToolsFor, isChatGptClient, isRemoteHidden, publicTool, textResult } from '@/lib/mcp/types'
+import { hiddenToolsFor, isChatGptClient, isClaudeClient, isRemoteHidden, publicTool, textResult, type ManifestTool } from '@/lib/mcp/types'
 import { timeoutResult, waitForJobResult } from '@/lib/mcp/jobs'
 import { prismaJobStore } from '@/lib/mcp/jobs-prisma'
 import { isAllowedOrigin } from '@/lib/mcp/origin'
+import { callViewTool, isViewTool, listViewResources, readViewResource, VIEW_INSTRUCTIONS, viewToolsFor } from '@/lib/mcp/app-views'
 import { ADMIN_STATS_MANIFEST, ADMIN_STATS_TOOL, adminStatsResult, isAdminEmail, type StatsDb } from '@/lib/mcp/admin-stats'
 
 // Remote-MCP (Streamable HTTP, zustandslos, JSON-Antworten). Vertrag Abschnitt 6.
@@ -96,12 +97,17 @@ export async function POST(req: NextRequest) {
   const userId = grant.userId
   const hidden = hiddenToolsFor(connection)
   const isAdmin = isAdminEmail(connection.user.email)
+  // Karten im Chat (MCP Apps) vorerst nur fuer Claude; ChatGPT behaelt seine eingereichte Liste.
+  const withViews = isClaudeClient(connection)
   const handlers: McpHandlers = {
-    instructions: isChatGptClient(connection) ? undefined : SCOPED_SERVER_INSTRUCTIONS,
+    instructions: isChatGptClient(connection) ? undefined : SCOPED_SERVER_INSTRUCTIONS + (withViews ? VIEW_INSTRUCTIONS : ''),
+    resources: withViews ? { list: listViewResources, read: (uri) => readViewResource(uri, resourceUrl()) } : undefined,
     async listTools() {
       const device = await latestDevice(userId)
       const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden) && t.name !== ADMIN_STATS_TOOL)
-      const listed = (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      const listed: ManifestTool[] = (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      // publicTool entfernt _meta; die Karten brauchen den UI-Verweis.
+      if (withViews) for (const v of viewToolsFor(tools.map((t) => t.name))) listed.push({ ...publicTool(v, hidden), _meta: v._meta })
       return isAdmin ? [...listed, publicTool(ADMIN_STATS_MANIFEST, hidden)] : listed
     },
     async callTool(name, args) {
@@ -127,12 +133,16 @@ export async function POST(req: NextRequest) {
         if (name === 'system_status') return textResult(`${offline}\n\n${FALLBACK_STATUS_TEXT}`, true)
         return textResult(offline, true)
       }
-      const job = await prismaJobStore.create(
-        { userId, deviceId: device.id, connectionId: connection.id, clientName: connection.clientName, tool: name, args },
-        new Date(),
-      )
-      const outcome = await waitForJobResult(prismaJobStore, job.id, { signal: req.signal })
-      return outcome.status === 'done' ? outcome.result : timeoutResult()
+      const callApp = async (tool: string, toolArgs: Record<string, unknown>) => {
+        const job = await prismaJobStore.create(
+          { userId, deviceId: device.id, connectionId: connection.id, clientName: connection.clientName, tool, args: toolArgs },
+          new Date(),
+        )
+        const outcome = await waitForJobResult(prismaJobStore, job.id, { signal: req.signal })
+        return outcome.status === 'done' ? outcome.result : timeoutResult()
+      }
+      if (withViews && isViewTool(name)) return callViewTool(name, args, callApp)
+      return callApp(name, args)
     },
   }
 
