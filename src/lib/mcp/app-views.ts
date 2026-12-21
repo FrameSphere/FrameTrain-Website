@@ -15,9 +15,9 @@ export const TRAINING_VIEW_TOOL = 'training_live_view'
 export const CHART_VIEW_TOOL = 'analysis_chart_view'
 // Bei jeder Aenderung der Oberflaeche die Version erhoehen: Clients cachen nach URI.
 // Aeltere Versionen bleiben lesbar, damit Karten in alten Chats weiter laden.
-const TRAINING_URI = 'ui://frametrain/training-live-v2.html'
-const CHART_URI = 'ui://frametrain/loss-chart-v2.html'
-const KNOWN_URI = /^ui:\/\/frametrain\/(training-live|loss-chart)-v[12]\.html$/
+const TRAINING_URI = 'ui://frametrain/training-live-v3.html'
+const CHART_URI = 'ui://frametrain/loss-chart-v3.html'
+const KNOWN_URI = /^ui:\/\/frametrain\/(training-live|loss-chart)-v[123]\.html$/
 export const MAX_POINTS = 120
 
 type Json = Record<string, unknown>
@@ -124,6 +124,50 @@ export function toPoints(entries: unknown, max = MAX_POINTS): LossPoint[] {
   return all.filter((_, i) => keep.has(i))
 }
 
+/** Punkte aus mehreren Quellen zusammenfuehren: je Schritt einer, spaetere Quelle gewinnt, nach Schritt sortiert. */
+export function mergeProgress(...sources: unknown[]): LossPoint[] {
+  const byStep = new Map<number, unknown>()
+  for (const list of sources) {
+    if (!Array.isArray(list)) continue
+    for (const e of list) {
+      const step = num(obj(e)?.step)
+      // Vor dem ersten Schritt meldet die App Train-Loss 0, das ist kein Messwert.
+      if (step === null || (step === 0 && !num(obj(e)?.train_loss))) continue
+      byStep.set(step, e)
+    }
+  }
+  return toPoints([...byStep.entries()].sort((a, b) => a[0] - b[0]).map(([, e]) => e))
+}
+
+/** Version, die dieser Lauf erzeugt hat: sie entsteht zwischen Start und Ende des Laufs. */
+export function versionOfRun(versions: unknown, startedAt: unknown, completedAt: unknown): string | null {
+  const from = Date.parse(str(startedAt) ?? '')
+  const to = Date.parse(str(completedAt) ?? '')
+  if (!Array.isArray(versions) || !(to >= from)) return null
+  const hits = versions.map(obj).filter((v) => {
+    const at = Date.parse(str(v?.created_at) ?? '')
+    return v && v.is_root !== true && at >= from && at <= to + 60_000
+  })
+  return hits.length === 1 ? str(hits[0]!.id) : null
+}
+
+/** Vollstaendiger Verlauf eines fertigen Laufs aus der App; ohne Ergebnis bleibt es bei den bekannten Punkten. */
+async function finishedRun(job: Json, callApp: CallApp): Promise<{ versionId: string | null; entries: unknown }> {
+  const none = { versionId: null, entries: null }
+  const modelId = str(job.model_id)
+  if (!modelId) return none
+  const load = async () => {
+    const info = await callApp('models_info', { model_id: modelId })
+    const versionId = info.isError ? null : versionOfRun(info.structuredContent?.versions, job.started_at, job.completed_at)
+    if (!versionId) return none
+    const logs = await callApp('analysis_logs', { version_id: versionId, limit: 1000 })
+    return { versionId, entries: logs.isError ? null : logs.structuredContent?.entries }
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limit = new Promise<typeof none>((r) => { timer = setTimeout(() => r(none), 12_000) })
+  return Promise.race([load().catch(() => none), limit]).finally(() => clearTimeout(timer))
+}
+
 /** Restzeit; aeltere App-Versionen liefern eta_seconds nicht mit. */
 function eta(sc: Json, job: Json | null, p: Json | null, now: number): number | null {
   const given = num(sc.eta_seconds)
@@ -154,16 +198,27 @@ export function trainingData(raw: CallToolResult, now = Date.now()): Json {
 }
 
 /** Fuehrt ein Karten-Werkzeug aus. Fehler der App (offline, Abo …) gehen unveraendert als Text durch. */
-export async function callViewTool(name: string, args: Json, callApp: CallApp): Promise<CallToolResult> {
+export async function callViewTool(
+  name: string, args: Json, callApp: CallApp, stored?: (trainingId: string) => Promise<unknown[]>,
+): Promise<CallToolResult> {
   if (name === TRAINING_VIEW_TOOL) {
     const jobId = str(args.job_id)
     const raw = await callApp('training_status', { ...(jobId ? { job_id: jobId } : {}), log_lines: 0 })
     if (raw.isError) return raw
     const data = trainingData(raw)
+    const job = obj(raw.structuredContent?.job)
+    const live = obj(raw.structuredContent?.live)
+    const id = str(job?.id)
+    const [past, finished] = await Promise.all([
+      id && stored ? stored(id).catch(() => []) : [],
+      job?.status === 'completed' ? finishedRun(job, callApp) : null,
+    ])
+    // live.history: Verlauf seit Start, liefern App-Versionen ab 1.12.9 mit.
+    data.points = mergeProgress(past, live?.history, [obj(job?.progress) ?? obj(live?.last_progress)], finished?.entries)
     const base = raw.content.find((c) => typeof c.text === 'string')?.text ?? ''
     const done = (data.job as Json | null)?.status === 'completed'
     const text = done
-      ? `${base} The run is finished. The loss curve and a test with the user's own example are available as next steps.`
+      ? `${base} The run is finished${finished?.versionId ? ` (trained version ${finished.versionId})` : ''}. The loss curve and a test with the user's own example are available as next steps.`
       : data.job ? `${base} The card in the chat keeps updating until the run ends.` : base || 'No training is running.'
     return { content: [{ type: 'text', text }], structuredContent: data }
   }

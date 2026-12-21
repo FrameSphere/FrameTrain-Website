@@ -10,6 +10,7 @@ import { normalizeResource, verifyAccessToken } from '@/lib/mcp/tokens'
 import { prismaTokenStore } from '@/lib/mcp/tokens-prisma'
 import { deviceManifest, isOnline, latestDevice } from '@/lib/mcp/devices'
 import { FALLBACK_TOOLS } from '@/lib/mcp/fallback'
+import { storedTrainingProgress } from '@/lib/mcp/training-history'
 import { setupResult, setupStep, setupText, STATUS_TOOL, STATUS_TOOL_MANIFEST } from '@/lib/mcp/setup-status'
 import { hiddenToolsFor, isChatGptClient, isClaudeClient, isRemoteHidden, publicTool, textResult, type ManifestTool } from '@/lib/mcp/types'
 import { timeoutResult, waitForJobResult } from '@/lib/mcp/jobs'
@@ -145,7 +146,9 @@ export async function POST(req: NextRequest) {
         const outcome = await waitForJobResult(prismaJobStore, job.id, { signal: req.signal })
         return outcome.status === 'done' ? outcome.result : timeoutResult()
       }
-      if (withViews && isViewTool(name)) return callViewTool(name, args, callApp)
+      if (withViews && isViewTool(name)) {
+        return callViewTool(name, args, callApp, (id) => storedTrainingProgress(userId, id))
+      }
       return callApp(name, args)
     },
   }

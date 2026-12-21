@@ -137,17 +137,19 @@ function addPoint(p){if(!p||p.step==null||(p.train_loss==null&&p.val_loss==null)
   var n={step:p.step,epoch:p.epoch,train:p.train_loss,val:p.val_loss};
   if(last&&last.step===p.step)points[points.length-1]=n;else points.push(n);
   if(points.length>400)points=points.filter(function(_,i){return i%2===0||i>points.length-60})}
+function mergePoints(list){if(!list||!list.length)return;var by={};points.concat(list).forEach(function(p){by[p.step]=p});
+  points=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return a.step-b.step})}
 function receive(r){var d=r.structuredContent;
   if(r.isError||!d||!d.view){if(!data){set($('sub'),'');state('');set($('note'),(r.content||[]).map(function(c){return c.text||''}).join(' ').slice(0,400))}return}
   data=d;if(d.view==='chart'){points=d.points||[];render();return}
-  jobId=d.job&&d.job.id||null;points=[];addPoint(d.progress);render();schedule()}
+  jobId=d.job&&d.job.id||null;points=[];mergePoints(d.points);addPoint(d.progress);render();schedule(300)}
 function schedule(ms){clearTimeout(timer);timer=0;if(!canCall||!active()||!jobId)return;if(!startedPolling)startedPolling=Date.now();
   timer=setTimeout(poll,ms||(Date.now()-startedPolling<6e4?3000:Date.now()-startedPolling<6e5?8000:20000))}
 function hold(x){var n=$('note');n.dataset.hold=x?'1':'';if(!x)delete n.dataset.hold;set(n,x||'')}
 function poll(){timer=0;if(document.hidden)return;if(busy){schedule();return}busy=true;
   request('tools/call',{name:'training_live_view',arguments:{job_id:jobId}}).then(function(r){busy=false;var d=r.structuredContent;
     if(r.isError||!d||!d.job)throw new Error('no data');
-    if(fails)hold('');fails=0;data=d;addPoint(d.progress);if(!active()){hold('');$('yes').hidden=$('no').hidden=true;$('stop').hidden=false;tell()}render();schedule()
+    if(fails)hold('');fails=0;data=d;mergePoints(d.points);addPoint(d.progress);if(!active()){hold('');$('yes').hidden=$('no').hidden=true;$('stop').hidden=false;tell()}render();schedule()
   }).catch(function(){busy=false;fails++;hold(fails>5?t.gone:t.lost);schedule(Math.min(120000,8000*Math.pow(2,fails-1)))})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!timer&&active())schedule(300)});
 function tell(){if(told||!data.job)return;told=true;var p=data.progress||{};request('ui/update-model-context',{content:[{type:'text',text:'FrameTrain training '+data.job.id+' ended with status '+data.job.status+'. Epoch '+p.epoch+' of '+p.total_epochs+', train loss '+p.train_loss+', validation loss '+p.val_loss+'.'}]},8000).catch(function(){})}
@@ -161,7 +163,7 @@ var lastH=0,lastW=0;function size(){var h=Math.ceil($('card').getBoundingClientR
 if(window.ResizeObserver)new ResizeObserver(size).observe($('card'));
 render();
 request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'FrameTrain',version:'1.0.0'},clientInfo:{name:'FrameTrain',version:'1.0.0'},appCapabilities:{availableDisplayModes:['inline']},capabilities:{}},15000).then(function(r){
-  canCall=!!(r.hostCapabilities&&r.hostCapabilities.serverTools);context(r.hostContext||{});notify('ui/notifications/initialized');size();schedule()}).catch(function(){set($('note'),t.off)});
+  canCall=!!(r.hostCapabilities&&r.hostCapabilities.serverTools);context(r.hostContext||{});notify('ui/notifications/initialized');size();schedule(300)}).catch(function(){set($('note'),t.off)});
 })();
 </script>
 </body>
