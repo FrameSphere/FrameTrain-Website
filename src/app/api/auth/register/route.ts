@@ -69,12 +69,17 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Verifikations-Mail best-effort versenden: ein Resend-Fehler darf die
-    // Registrierung nicht blockieren, der User kann sich die Mail später
-    // erneut zuschicken lassen ("Erneut senden" im Dashboard-Banner).
-    sendVerificationEmail(user.email, verificationToken, emailLocale).catch((err) =>
+    // Verifikations-Mail abwarten: Vercel friert die Funktion nach der Antwort
+    // ein, ein nicht abgewarteter Versand kann dann verloren gehen. Ein
+    // Resend-Fehler blockiert die Registrierung trotzdem nicht – der User kann
+    // die Mail auf der Warteseite erneut anfordern, und der Cron erinnert
+    // nach einem Tag (siehe /api/cron/onboarding-emails).
+    try {
+      const mail = await sendVerificationEmail(user.email, verificationToken, emailLocale)
+      if (!mail.sent) console.error('Verifikations-Mail konnte nicht gesendet werden (Registrierung)')
+    } catch (err) {
       console.error('Verifikations-Mail konnte nicht gesendet werden:', err)
-    )
+    }
 
     // Generate JWT token
     const token = signToken({

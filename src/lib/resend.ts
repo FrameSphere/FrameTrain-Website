@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 import { siteUrl } from '@/lib/seo'
 import { VIDEOS, youtubeWatchUrl, youtubeThumbnail } from '@/lib/videos'
+import { SUPPORT_EMAIL } from '@/lib/support'
 
 // KEIN Fallback-Key: ein hartcodierter Default gäbe es hier zwar nicht,
 // aber ohne Key würde Resend erst beim Versand mit einer kryptischen
@@ -10,6 +11,10 @@ const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null
 
 // Muss eine auf frame-train.com verifizierte Absenderadresse sein (Resend Domain-Verifizierung).
 const EMAIL_FROM = process.env.EMAIL_FROM ?? 'FrameTrain <no-reply@frame-train.com>'
+
+// Antworten auf no-reply landen sonst im Nichts. Wer auf eine FrameTrain-Mail
+// antwortet, soll den Support erreichen.
+const EMAIL_REPLY_TO = process.env.EMAIL_REPLY_TO ?? SUPPORT_EMAIL
 
 type Locale = 'de' | 'en'
 
@@ -34,7 +39,8 @@ function installVideoBlock(locale: Locale) {
         </div>`
 }
 
-function verificationCopy(locale: Locale, verifyUrl: string) {
+function verificationCopy(locale: Locale, verifyUrl: string, reminder = false) {
+  if (reminder) return verificationReminderCopy(locale, verifyUrl)
   if (locale === 'en') {
     return {
       subject: 'Confirm your FrameTrain email address',
@@ -75,17 +81,60 @@ function verificationCopy(locale: Locale, verifyUrl: string) {
   }
 }
 
-export async function sendVerificationEmail(to: string, token: string, locale: Locale = 'de') {
+// Einmalige Erinnerung, wenn die erste Bestaetigungsmail nach einem Tag noch
+// nicht angeklickt wurde (siehe /api/cron/onboarding-emails). Enthaelt einen
+// neuen Link, weil der erste dann abgelaufen ist.
+function verificationReminderCopy(locale: Locale, verifyUrl: string) {
+  const button = (label: string) => `
+          <p style="margin: 24px 0;">
+            <a href="${verifyUrl}" style="background: #3b3ed6; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+              ${label}
+            </a>
+          </p>`
+  if (locale === 'en') {
+    return {
+      subject: 'One step left: confirm your FrameTrain email',
+      html: `
+        <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #111;">
+          <h2 style="margin-bottom: 8px;">Your account is waiting</h2>
+          <p>You signed up for FrameTrain but haven't confirmed your email address yet. Your free trial starts as soon as you confirm.</p>
+          ${button('Confirm email')}
+          <p style="color: #666; font-size: 13px;">Or copy this link into your browser:<br>${verifyUrl}</p>
+          <p style="color: #666; font-size: 13px;">This link expires in 24 hours. Questions or trouble signing up? Just reply to this email.</p>
+          <p style="color: #666; font-size: 13px;">If you didn't create a FrameTrain account, you can ignore this email. We won't send another reminder.</p>
+        </div>
+      `,
+      text: `Your FrameTrain account is waiting. Confirm your email address to start your free trial: ${verifyUrl}\n\nThis link expires in 24 hours. Questions? Just reply to this email.\n\nIf you didn't create a FrameTrain account, you can ignore this email. We won't send another reminder.`,
+    }
+  }
+  return {
+    subject: 'Noch ein Schritt: Bestätige deine FrameTrain-E-Mail',
+    html: `
+      <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #111;">
+        <h2 style="margin-bottom: 8px;">Dein Konto wartet</h2>
+        <p>Du hast dich bei FrameTrain registriert, deine E-Mail-Adresse aber noch nicht bestätigt. Sobald du bestätigst, beginnt deine kostenlose Testphase.</p>
+        ${button('E-Mail bestätigen')}
+        <p style="color: #666; font-size: 13px;">Oder kopiere diesen Link in deinen Browser:<br>${verifyUrl}</p>
+        <p style="color: #666; font-size: 13px;">Der Link ist 24 Stunden gültig. Fragen oder Probleme bei der Anmeldung? Antworte einfach auf diese Mail.</p>
+        <p style="color: #666; font-size: 13px;">Falls du keinen FrameTrain-Account erstellt hast, kannst du diese Mail ignorieren. Wir erinnern dich kein weiteres Mal.</p>
+      </div>
+    `,
+    text: `Dein FrameTrain-Konto wartet. Bestätige deine E-Mail-Adresse, damit deine kostenlose Testphase beginnt: ${verifyUrl}\n\nDer Link ist 24 Stunden gültig. Fragen? Antworte einfach auf diese Mail.\n\nFalls du keinen FrameTrain-Account erstellt hast, kannst du diese Mail ignorieren. Wir erinnern dich kein weiteres Mal.`,
+  }
+}
+
+export async function sendVerificationEmail(to: string, token: string, locale: Locale = 'de', opts: { reminder?: boolean } = {}) {
   if (!resend) {
     console.error('RESEND_API_KEY ist nicht gesetzt – Verifikations-Mail wurde NICHT versendet.')
     return { sent: false as const }
   }
 
   const verifyUrl = `${siteUrl}/${locale}/verify-email?token=${token}`
-  const copy = verificationCopy(locale, verifyUrl)
+  const copy = verificationCopy(locale, verifyUrl, opts.reminder)
 
   const { error } = await resend.emails.send({
     from: EMAIL_FROM,
+    replyTo: EMAIL_REPLY_TO,
     to,
     subject: copy.subject,
     html: copy.html,
@@ -151,7 +200,7 @@ export async function sendDownloadLinkEmail(to: string, locale: Locale = 'de') {
   }
   const downloadUrl = `${siteUrl}/${locale}/download?utm_source=email&utm_medium=download_link`
   const copy = downloadLinkCopy(locale, downloadUrl)
-  const { error } = await resend.emails.send({ from: EMAIL_FROM, to, subject: copy.subject, html: copy.html, text: copy.text })
+  const { error } = await resend.emails.send({ from: EMAIL_FROM, replyTo: EMAIL_REPLY_TO, to, subject: copy.subject, html: copy.html, text: copy.text })
   if (error) {
     console.error('Resend: Download-Link-Mail konnte nicht gesendet werden:', error)
     return { sent: false as const }
@@ -165,7 +214,7 @@ export async function sendEmail(mail: { to: string; subject: string; html: strin
     console.error('RESEND_API_KEY ist nicht gesetzt – Mail wurde NICHT versendet:', mail.subject)
     return { sent: false as const }
   }
-  const { error } = await resend.emails.send({ from: EMAIL_FROM, ...mail })
+  const { error } = await resend.emails.send({ from: EMAIL_FROM, replyTo: EMAIL_REPLY_TO, ...mail })
   if (error) {
     console.error('Resend: Mail konnte nicht gesendet werden:', mail.subject, error)
     return { sent: false as const }

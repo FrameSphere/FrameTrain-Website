@@ -2,12 +2,13 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { detectPlatform } from '@/lib/platform'
 import { Link } from '@/i18n/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 
 type Status = 'verifying' | 'success' | 'error'
 // Wohin es nach der Bestätigung weitergeht. Der Mail-Link wird oft in einem
@@ -29,11 +30,35 @@ const DESTINATION_LABEL: Record<Destination, string> = {
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams()
-  const { refreshUser } = useAuth()
+  const { refreshUser, user } = useAuth()
   const t = useTranslations('Auth.verifyEmail.page')
   const [status, setStatus] = useState<Status>('verifying')
   const [message, setMessage] = useState('')
   const [destination, setDestination] = useState<Destination>('login')
+  // Der Mail-Link wird oft am Handy geöffnet, FrameTrain läuft aber nur am
+  // Rechner. Dann führt der nächste Schritt dorthin statt ins Dashboard.
+  const [mobile, setMobile] = useState(false)
+  const [mailState, setMailState] = useState<'idle' | 'sending' | 'sent' | 'rate_limited' | 'error'>('idle')
+  const locale = useLocale()
+
+  useEffect(() => {
+    setMobile(detectPlatform().mobile)
+  }, [])
+
+  const sendDownloadLink = async () => {
+    setMailState('sending')
+    try {
+      const res = await fetch('/api/download-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ locale }),
+      })
+      setMailState(res.ok ? 'sent' : res.status === 429 ? 'rate_limited' : 'error')
+    } catch {
+      setMailState('error')
+    }
+  }
 
   useEffect(() => {
     const token = searchParams.get('token')
@@ -99,12 +124,41 @@ function VerifyEmailContent() {
       </h1>
       <p className="text-ink-muted mb-6">{status === 'verifying' ? t('verifyingText') : message}</p>
 
-      {status !== 'verifying' && (
+      {status === 'success' && mobile && destination !== 'login' && (
+        <div className="mb-4 text-left px-4 py-4 rounded-md bg-ghost-fill border border-line">
+          <p className="m-0 text-[14px] leading-[22px] text-ink-muted">{t('mobileNote')}</p>
+          {mailState !== 'sent' && <button
+            type="button"
+            onClick={sendDownloadLink}
+            disabled={mailState === 'sending'}
+            className="mt-3 w-full py-3 bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge rounded-md font-semibold transition duration-200 ease-out disabled:opacity-60"
+          >
+            {mailState === 'sending' ? t('mobile_sending') : t('mobile_send')}
+          </button>}
+          {mailState === 'sent' && <p className="mt-2 mb-0 text-[13px] text-success">{t('mobile_sent', { email: user?.email ?? '' })}</p>}
+          {mailState === 'rate_limited' && <p className="mt-2 mb-0 text-[13px] text-ink-muted">{t('mobile_rateLimited')}</p>}
+          {mailState === 'error' && <p className="mt-2 mb-0 text-[13px] text-danger">{t('mobile_error')}</p>}
+        </div>
+      )}
+
+      {status === 'success' && mobile && destination === 'login' && (
+        <p className="mb-4 px-4 py-3 rounded-md bg-indigo-soft border border-line text-[14px] text-indigo-text">
+          {t('continueOnComputer')}
+        </p>
+      )}
+
+      {status !== 'verifying' && !(status === 'success' && mobile) && (
         <Link
           href={DESTINATION_HREF[destination]}
           className="inline-block w-full py-3 bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge rounded-md font-semibold   transition duration-200 ease-out"
         >
           {t(DESTINATION_LABEL[destination] as any)}
+        </Link>
+      )}
+
+      {status === 'success' && mobile && (
+        <Link href={DESTINATION_HREF[destination]} className="text-[14px] ft-link">
+          {destination === 'login' ? t('continueLoginHere') : t(DESTINATION_LABEL[destination] as any)}
         </Link>
       )}
     </div>

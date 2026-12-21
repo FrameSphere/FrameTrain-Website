@@ -44,6 +44,9 @@ export async function POST(req: NextRequest) {
         emailVerifiedAt: new Date(),
         emailVerificationTokenHash: null,
         emailVerificationExpires: null,
+        // Eine Bestaetigungs-Erinnerung (Cron) steht hier ebenfalls drin –
+        // zuruecksetzen, damit die Onboarding-Serie ohne Wartezeit startet
+        onboardingLastSentAt: null,
       },
     })
 

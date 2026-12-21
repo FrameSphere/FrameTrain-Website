@@ -1067,7 +1067,15 @@
                 "success": "Deine E-Mail-Adresse wurde erfolgreich bestätigt.",
                 "continueButton": "Weiter zum Dashboard",
                 "continuePayment": "Weiter zur Kauf-Seite",
-                "continueLogin": "Zur Anmeldung"
+                "continueLogin": "Zur Anmeldung",
+                "mobileNote": "FrameTrain läuft auf deinem Rechner. Schick dir den Download-Link und mach dort weiter.",
+                "continueOnComputer": "Fertig. Geh zurück an deinen Rechner: Die Seite dort geht von selbst weiter.",
+                "continueLoginHere": "Oder hier anmelden",
+                "mobile_send": "Download-Link an meine E-Mail schicken",
+                "mobile_sending": "Wird gesendet …",
+                "mobile_sent": "Gesendet an {email}. Öffne die Mail am Rechner.",
+                "mobile_rateLimited": "Du hast den Link gerade schon angefordert. Schau in dein Postfach.",
+                "mobile_error": "Die Mail konnte nicht gesendet werden. Versuch es gleich noch einmal."
             },
             "pending": {
                 "heading": "Bestätige deine E-Mail-Adresse",

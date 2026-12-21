@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from '@/i18n/navigation'
+import { safeNextPath } from '@/lib/post-login'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { Check, Ticket } from 'lucide-react'
@@ -68,6 +69,12 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const points = t.raw('trialPoints') as string[]
+  // Ruecksprung (z. B. /payment?plan=yearly), falls doch schon ein Konto da ist
+  const [loginHref, setLoginHref] = useState('/login')
+  useEffect(() => {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get('next'))
+    if (next) setLoginHref(`/login?next=${encodeURIComponent(next)}`)
+  }, [])
 
   // Kanal-Code (?code=… in dieser URL oder vorher auf einer anderen Seite)
   useEffect(() => {
@@ -296,7 +303,7 @@ export default function RegisterPage() {
 
             <p className="mt-6 mb-0 text-center text-[14px] text-ink-muted">
               {t('haveAccount')}{' '}
-              <Link href="/login" className="ft-link font-medium">
+              <Link href={loginHref} className="ft-link font-medium">
                 {t('loginLink')}
               </Link>
             </p>

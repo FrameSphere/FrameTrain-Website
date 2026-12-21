@@ -1069,7 +1069,15 @@
                 "success": "Your email address has been verified successfully.",
                 "continueButton": "Continue to dashboard",
                 "continuePayment": "Continue to checkout",
-                "continueLogin": "Go to sign-in"
+                "continueLogin": "Go to sign-in",
+                "mobileNote": "FrameTrain runs on your computer. Send yourself the download link and continue there.",
+                "continueOnComputer": "Done. Go back to your computer: the page there continues on its own.",
+                "continueLoginHere": "Or sign in here",
+                "mobile_send": "Email me the download link",
+                "mobile_sending": "Sending …",
+                "mobile_sent": "Sent to {email}. Open the email on your computer.",
+                "mobile_rateLimited": "You just requested the link. Check your inbox.",
+                "mobile_error": "The email could not be sent. Please try again in a moment."
             },
             "pending": {
                 "heading": "Confirm your email address",

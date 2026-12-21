@@ -69,15 +69,11 @@ async function getCurrentUserToken(): Promise<string | undefined> {
 }
 
 /**
- * Log download for analytics
+ * Download protokollieren – nur Plattform und Zugangsart, nie das Login-Token
+ * oder den API-Key selbst (die Logs sind fuer alle im Vercel-Team lesbar).
  */
-async function logDownload(platform: string, userId?: string, apiKey?: string) {
-  try {
-    // You can implement download tracking here
-    console.log(`Download: platform=${platform}, userId=${userId}, apiKey=${apiKey?.substring(0, 8)}...`);
-  } catch (error) {
-    console.error('Failed to log download:', error);
-  }
+function logDownload(platform: string, via: 'token' | 'api_key') {
+  console.log(`Download: platform=${platform}, via=${via}`);
 }
 
 export async function GET(request: NextRequest) {
@@ -138,7 +134,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Log the download
-    await logDownload(platform, token || undefined, apiKey || undefined);
+    logDownload(platform, token ? 'token' : 'api_key');
 
     // Return download URL (redirect or JSON)
     const returnUrl = searchParams.get('redirect') === 'true';

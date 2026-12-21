@@ -113,11 +113,15 @@ function PaymentPageInner() {
   useEffect(() => {
     if (authLoading) return
     if (!isAuthenticated) {
-      router.push('/login')
+      // Wer hier ohne Konto landet, kommt meist über "Abonnieren" von der
+      // Startseite und hat noch keins: zur Registrierung statt zur Anmeldung.
+      // Der gewählte Plan reist als next mit, falls doch schon ein Konto da ist.
+      const plan = searchParams.get('plan') === 'yearly' ? 'yearly' : 'monthly'
+      router.push(`/register?next=${encodeURIComponent(`/payment?plan=${plan}`)}`)
       return
     }
     if (user && user.emailVerified === false) router.push('/verify-email/pending')
-  }, [authLoading, isAuthenticated, user, router])
+  }, [authLoading, isAuthenticated, user, router, searchParams])
 
   const handlePayment = async () => {
     setLoading(true)
