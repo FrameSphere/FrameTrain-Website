@@ -44,32 +44,11 @@ export const RELAY_POLL_INTERVAL_MS = 1000
 
 export const SERVER_INFO = { name: 'frametrain', title: 'FrameTrain', version: '1.0.0' }
 
-export const OFFLINE_TEXT =
-  'Die FrameTrain-App ist nicht geoeffnet oder Fernzugriff ist aus. Bitte FrameTrain starten ' +
-  '(Einstellungen > KI-Verbindungen > Fernzugriff). / The FrameTrain app is not running or remote ' +
-  'access is off. Please start FrameTrain (Settings > AI Connections > Remote access).'
-
 /** E-Mail fuer Hinweise gekuerzt: "karol@example.com" -> "ka***@example.com". */
 export function maskEmail(email: string | null | undefined): string | null {
   if (!email || !email.includes('@')) return null
   const [name, domain] = email.split('@')
   return `${name.slice(0, 2)}***@${domain}`
-}
-
-/**
- * Offline-Hinweis mit dem Konto dieser Verbindung. Haeufigste Ursache neben
- * "App zu": In der App ist ein anderes Konto angemeldet als beim Verbinden im
- * KI-Assistenten – dann meldet sich das Geraet bei einem anderen Konto.
- */
-export function offlineText(email: string | null | undefined): string {
-  const acc = maskEmail(email)
-  if (!acc) return OFFLINE_TEXT
-  return (
-    `FrameTrain ist fuer das Konto ${acc} gerade nicht erreichbar. Pruefe: App geoeffnet, ` +
-    'Einstellungen > KI-Verbindungen > Fernzugriff an, und in der App ist dasselbe Konto angemeldet ' +
-    `(${acc}). / FrameTrain is not reachable for the account ${acc}. Check that the app is open, ` +
-    'remote access is on (Settings > AI Connections), and the app is signed in with the same account.'
-  )
 }
 
 export const TIMEOUT_TEXT =
@@ -79,8 +58,3 @@ export const TIMEOUT_TEXT =
   'ask the user to enable it. The action may still be running in the app (for example waiting for approval): ' +
   'check progress with the matching *_status tool or retry the same call once. If it keeps timing out, ask ' +
   'the user to bring the FrameTrain window to the front.'
-
-export const SUBSCRIPTION_TEXT =
-  'Dein FrameTrain-Konto hat kein aktives Abo. Bitte unter https://frame-train.com/dashboard eine Lizenz ' +
-  'abschliessen. / Your FrameTrain account has no active subscription. Please get a license at ' +
-  'https://frame-train.com/dashboard.'

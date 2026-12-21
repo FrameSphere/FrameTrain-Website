@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { detectPlatform } from '@/lib/platform'
 import { Link } from '@/i18n/navigation'
+import { readOauthReturn } from '@/lib/post-login'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -41,7 +42,11 @@ function VerifyEmailContent() {
   const [mailState, setMailState] = useState<'idle' | 'sending' | 'sent' | 'rate_limited' | 'error'>('idle')
   const locale = useLocale()
 
+  // Aus Claude/ChatGPT gekommen: hier weiter zur Freigabe statt ins Dashboard
+  const [oauthReturn, setOauthReturn] = useState<string | null>(null)
+
   useEffect(() => {
+    setOauthReturn(readOauthReturn())
     setMobile(detectPlatform().mobile)
   }, [])
 
@@ -112,6 +117,9 @@ function VerifyEmailContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
+  // Ohne Session fuehrt die Freigabe-Seite selbst zuerst zur Anmeldung.
+  const toAssistant = oauthReturn
+
   return (
     <div className="bg-surface border border-line rounded-lg p-8 border border-line text-center">
       <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg mb-4 bg-ghost-fill border border-line ">
@@ -124,7 +132,16 @@ function VerifyEmailContent() {
       </h1>
       <p className="text-ink-muted mb-6">{status === 'verifying' ? t('verifyingText') : message}</p>
 
-      {status === 'success' && mobile && destination !== 'login' && (
+      {status === 'success' && toAssistant && (
+        <a
+          href={toAssistant}
+          className="inline-block w-full py-3 bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge rounded-md font-semibold transition duration-200 ease-out"
+        >
+          {t('continueAssistant')}
+        </a>
+      )}
+
+      {status === 'success' && !toAssistant && mobile && destination !== 'login' && (
         <div className="mb-4 text-left px-4 py-4 rounded-md bg-ghost-fill border border-line">
           <p className="m-0 text-[14px] leading-[22px] text-ink-muted">{t('mobileNote')}</p>
           {mailState !== 'sent' && <button
@@ -141,13 +158,13 @@ function VerifyEmailContent() {
         </div>
       )}
 
-      {status === 'success' && mobile && destination === 'login' && (
+      {status === 'success' && !toAssistant && mobile && destination === 'login' && (
         <p className="mb-4 px-4 py-3 rounded-md bg-indigo-soft border border-line text-[14px] text-indigo-text">
           {t('continueOnComputer')}
         </p>
       )}
 
-      {status !== 'verifying' && !(status === 'success' && mobile) && (
+      {status !== 'verifying' && !(status === 'success' && (mobile || toAssistant)) && (
         <Link
           href={DESTINATION_HREF[destination]}
           className="inline-block w-full py-3 bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge rounded-md font-semibold   transition duration-200 ease-out"
@@ -156,7 +173,7 @@ function VerifyEmailContent() {
         </Link>
       )}
 
-      {status === 'success' && mobile && (
+      {status === 'success' && !toAssistant && mobile && (
         <Link href={DESTINATION_HREF[destination]} className="text-[14px] ft-link">
           {destination === 'login' ? t('continueLoginHere') : t(DESTINATION_LABEL[destination] as any)}
         </Link>

@@ -76,7 +76,27 @@ const button = (href: string, label: string) =>
 
 type Mail = { subject: string; html: string; text: string }
 
+/**
+ * Zweiter Weg zum selben ersten Schritt: das Training aus einem Claude-Chat starten.
+ * Nur fuer Nutzer, deren App schon verbunden ist – vorher fuehrt der Weg ins Leere.
+ */
+function chatHint(ctx: OnboardingContext): { html: string; text: string } {
+  if (!ctx.appConnected) return { html: '', text: '' }
+  const en = ctx.locale === 'en'
+  const href = url(ctx.locale, '/docs/mcp', 1)
+  const prompt = en
+    ? 'Find a small, suitable dataset for text classification, train a small model on it with FrameTrain and show me the training live.'
+    : 'Such einen kleinen, passenden Datensatz für Textklassifikation, trainiere damit in FrameTrain ein kleines Modell und zeig mir das Training live.'
+  const intro = en ? 'Do you use Claude? Then you can also start this step from a chat, for example with:' : 'Nutzt du Claude? Dann kannst du diesen Schritt auch aus dem Chat starten, zum Beispiel so:'
+  const link = en ? 'How to connect Claude' : 'So verbindest du Claude'
+  return {
+    html: `${p(intro)}<p style="margin:0 0 14px;padding:12px 14px;border:1px solid ${C.line};border-radius:8px;">${prompt}</p>${p(`<a href="${href}" style="color:${C.indigo};">${link}</a>`)}`,
+    text: `\n\n${intro}\n"${prompt}"\n${link}: ${href}`,
+  }
+}
+
 function step1(ctx: OnboardingContext): Mail {
+  const chat = chatHint(ctx)
   const { locale } = ctx
   const video = youtubeWatchUrl(VIDEOS.install)
   if (locale === 'en') {
@@ -98,10 +118,10 @@ function step1(ctx: OnboardingContext): Mail {
       subject: 'Your first model in 15 minutes',
       html: layout(locale, ctx, `${h('Your first model in 15 minutes')}${p(intro)}${list(items)}${
         ctx.appConnected ? button(url(locale, '/docs#first-training', 1), 'First training, step by step') : button(url(locale, '/download', 1), 'Download FrameTrain')
-      }${p(`Stuck during setup? The <a href="${video}" style="color:${C.indigo};">2-minute install video</a> covers the usual pitfalls.`)}`),
+      }${p(`Stuck during setup? The <a href="${video}" style="color:${C.indigo};">2-minute install video</a> covers the usual pitfalls.`)}${chat.html}`),
       text: `Your first model in 15 minutes\n\n${intro}\n\n${items.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\n${
         ctx.appConnected ? url(locale, '/docs#first-training', 1) : url(locale, '/download', 1)
-      }\n\nInstall video: ${video}\n\nKarol\n\nUnsubscribe: ${ctx.unsubscribeUrl}`,
+      }${chat.text}\n\nInstall video: ${video}\n\nKarol\n\nUnsubscribe: ${ctx.unsubscribeUrl}`,
     }
   }
   const items = ctx.appConnected
@@ -122,10 +142,10 @@ function step1(ctx: OnboardingContext): Mail {
     subject: 'Dein erstes Modell in 15 Minuten',
     html: layout(locale, ctx, `${h('Dein erstes Modell in 15 Minuten')}${p(intro)}${list(items)}${
       ctx.appConnected ? button(url(locale, '/docs#first-training', 1), 'Erstes Training Schritt für Schritt') : button(url(locale, '/download', 1), 'FrameTrain herunterladen')
-    }${p(`Hängst du bei der Installation? Das <a href="${video}" style="color:${C.indigo};">2-Minuten-Video</a> zeigt die üblichen Stolperstellen.`)}`),
+    }${p(`Hängst du bei der Installation? Das <a href="${video}" style="color:${C.indigo};">2-Minuten-Video</a> zeigt die üblichen Stolperstellen.`)}${chat.html}`),
     text: `Dein erstes Modell in 15 Minuten\n\n${intro}\n\n${items.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\n${
       ctx.appConnected ? url(locale, '/docs#first-training', 1) : url(locale, '/download', 1)
-    }\n\nInstallations-Video: ${video}\n\nKarol\n\nAbbestellen: ${ctx.unsubscribeUrl}`,
+    }${chat.text}\n\nInstallations-Video: ${video}\n\nKarol\n\nAbbestellen: ${ctx.unsubscribeUrl}`,
   }
 }
 

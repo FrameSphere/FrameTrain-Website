@@ -8,6 +8,7 @@ import { Footer } from '@/components/Footer'
 import { Link } from '@/i18n/navigation'
 import { pageAlternates, pageOpenGraph } from '@/lib/seo'
 import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink'
+import { PromptList } from '@/components/mcp/PromptList'
 import { ConnectorUrlCopy } from '@/components/mcp/ConnectorUrlCopy'
 import { ClaudeMark, OpenAIMark } from '@/components/mcp/PartnerLogos'
 
@@ -111,6 +112,10 @@ export default async function McpDocsPage({ params }: Props) {
               <Ordered items={t.raw('chatgptSteps') as string[]} />
             </Card>
           </div>
+
+          <Card icon={MessageSquare} title={t('promptsHeading')}>
+            <PromptList />
+          </Card>
 
           <Card icon={Laptop} title={t('localHeading')}>
             <p className="text-sm text-ink-muted">{t('localText')}</p>

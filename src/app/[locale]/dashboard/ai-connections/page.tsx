@@ -10,6 +10,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink'
+import { PromptList } from '@/components/mcp/PromptList'
+import { SetupChecklist } from '@/components/mcp/SetupChecklist'
 import { ConnectorUrlCopy } from '@/components/mcp/ConnectorUrlCopy'
 import { ClaudeMark, OpenAIMark, partnerOf } from '@/components/mcp/PartnerLogos'
 
@@ -148,6 +150,21 @@ export default function AiConnectionsPage() {
 
           {status && (
             <>
+              <SetupChecklist
+                state={{
+                  appSeen: status.devices.length > 0,
+                  appOnline: !!device?.online,
+                  connected: status.connections.length > 0,
+                  used: status.recentJobs.length > 0,
+                }}
+              />
+
+              <section className="ft-card mb-6">
+                <h2 className="text-[22px] leading-tight font-semibold tracking-tight text-ink m-0">{t('prompts.heading')}</h2>
+                <p className="mt-2 mb-5 text-sm text-ink-muted">{t('prompts.intro')}</p>
+                <PromptList />
+              </section>
+
               {/* App-Status */}
               <section className="ft-card mb-6">
                 <h2 className="flex items-center gap-2 text-[22px] leading-tight font-semibold tracking-tight text-ink mb-4">

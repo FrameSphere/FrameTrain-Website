@@ -1,5 +1,6 @@
 'use client'
 
+import { pendingVerificationHref } from '@/lib/post-login'
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 import { useRouter, usePathname } from '@/i18n/navigation'
 
@@ -72,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Ohne bestätigte E-Mail geht es nicht ins Dashboard oder zur Kauf-Seite,
     // sondern auf die Warteseite, die die Bestätigung abwartet.
     // `next` (bereits per safeNextPath geprüft) z. B. für die OAuth-Zustimmung der KI-Verbindungen.
-    router.push(data.user?.emailVerified === false ? '/verify-email/pending' : next || '/dashboard')
+    router.push(data.user?.emailVerified === false ? pendingVerificationHref(next) : next || '/dashboard')
   }
 
   const logout = async () => {

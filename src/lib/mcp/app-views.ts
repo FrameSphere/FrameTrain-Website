@@ -27,7 +27,9 @@ export type CallApp = (tool: string, args: Json) => Promise<CallToolResult>
 export const VIEW_INSTRUCTIONS =
   ' training_live_view opens one self-updating card for a running training, so repeated status calls are not needed ' +
   'while the user follows it. analysis_chart_view shows the loss curve of a trained version. Other results are plain text; ' +
-  'labeling, the Dataset Builder and settings are handled in the desktop app.'
+  'labeling, the Dataset Builder and settings are handled in the desktop app. system_status names the setup step that is ' +
+  'missing when FrameTrain is not reachable. After a finished training, useful things to offer the user are the loss curve ' +
+  'and trying the new model on an example of their own.'
 
 const VIEW_TOOLS: (ManifestTool & { needs: string[] })[] = [
   {
@@ -159,7 +161,10 @@ export async function callViewTool(name: string, args: Json, callApp: CallApp): 
     if (raw.isError) return raw
     const data = trainingData(raw)
     const base = raw.content.find((c) => typeof c.text === 'string')?.text ?? ''
-    const text = data.job ? `${base} The card in the chat keeps updating until the run ends.` : base || 'No training is running.'
+    const done = (data.job as Json | null)?.status === 'completed'
+    const text = done
+      ? `${base} The run is finished. The loss curve and a test with the user's own example are available as next steps.`
+      : data.job ? `${base} The card in the chat keeps updating until the run ends.` : base || 'No training is running.'
     return { content: [{ type: 'text', text }], structuredContent: data }
   }
   const versionId = str(args.version_id)

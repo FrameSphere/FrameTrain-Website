@@ -1075,7 +1075,8 @@
                 "mobile_sending": "Wird gesendet …",
                 "mobile_sent": "Gesendet an {email}. Öffne die Mail am Rechner.",
                 "mobile_rateLimited": "Du hast den Link gerade schon angefordert. Schau in dein Postfach.",
-                "mobile_error": "Die Mail konnte nicht gesendet werden. Versuch es gleich noch einmal."
+                "mobile_error": "Die Mail konnte nicht gesendet werden. Versuch es gleich noch einmal.",
+                "continueAssistant": "Weiter zur Freigabe für deinen Assistenten"
             },
             "pending": {
                 "heading": "Bestätige deine E-Mail-Adresse",
@@ -1095,7 +1096,9 @@
                 "spamHint": "Keine Mail erhalten? Schau auch im Spam-Ordner nach. Die Seite erkennt automatisch, sobald du bestätigt hast – du kannst den Link auch auf dem Handy öffnen.",
                 "wrongEmail": "Falsche E-Mail-Adresse?",
                 "logoutLink": "Abmelden",
-                "loadingText": "Lädt..."
+                "loadingText": "Lädt...",
+                "verifiedTextAssistant": "Alles klar. Es geht zurück zur Freigabe der Verbindung.",
+                "assistantNote": "Danach kannst du deinen KI-Assistenten direkt hier fertig verbinden."
             }
         }
     },
@@ -8643,25 +8646,30 @@
             "cta": "So verbindest du Claude und ChatGPT",
             "secondary": "Datenschutz bei KI-Verbindungen",
             "window": {
-                "label": "Beispiel",
+                "label": "Echter Lauf",
                 "client": "Claude",
-                "prompt": "Trainiere ein LoRA auf meinem Datensatz support-tickets und sag mir, ob es auf meine GPU passt.",
+                "prompt": "Trainiere SmolLM2 mit meinem Datensatz llm-kategorien über 20 Epochen und zeig es mir live.",
                 "calls": [
-                    {
-                        "tool": "datasets_info",
-                        "note": "support-tickets · 4.812 Einträge"
-                    },
-                    {
-                        "tool": "training_estimate_resources",
-                        "note": "Llama 3.2 3B · ca. 7,1 GB VRAM"
-                    },
                     {
                         "tool": "training_start",
                         "note": "in FrameTrain bestätigt"
+                    },
+                    {
+                        "tool": "training_live_view",
+                        "note": "Karte im Chat"
                     }
                 ],
-                "status": "run-021 · Epoche 1/3",
-                "reply": "Passt auf deine RTX 4070 (12 GB). Das Training läuft, ich melde mich, sobald der Val-Loss steht."
+                "reply": "Fertig. Am niedrigsten war der Val-Loss nach 42 Schritten mit 0,2799, weniger Epochen hätten also gereicht. Möchtest du das Modell mit einem eigenen Beispiel ausprobieren?",
+                "source": "Werte aus einem echten Lauf vom 20. Dezember 2026 auf einem Mac. Chat nachgestellt und gekürzt.",
+                "card": {
+                    "state": "Fertig",
+                    "epoch": "Epoche",
+                    "train": "Train-Loss",
+                    "val": "Val-Loss",
+                    "duration": "Dauer",
+                    "steps": "Schritte",
+                    "aria": "Loss-Kurve über 140 Schritte: Train-Loss fällt von 3,02 auf 0,25, Val-Loss von 1,49 auf 0,30."
+                }
             },
             "worksWith": "Funktioniert mit",
             "claudeCta": "In Claude hinzufügen"
@@ -10102,6 +10110,51 @@
             ],
             "localHint": "Für Claude Desktop, Claude Code und Cursor auf demselben Rechner gibt es zusätzlich eine lokale Verbindung ohne Umweg über frame-train.com – direkt in der App unter Einstellungen > KI-Verbindungen.",
             "docsLink": "Ausführliche Anleitung und Werkzeugübersicht"
+        },
+        "setup": {
+            "heading": "Einrichtung",
+            "progress": "{done} von {total}",
+            "done": "Erledigt",
+            "steps": {
+                "install": {
+                    "title": "FrameTrain installieren und Fernzugriff einschalten",
+                    "text": "Melde dich in der App mit diesem Konto an und schalte unter Einstellungen > KI-Verbindungen den Fernzugriff ein.",
+                    "cta": "App herunterladen"
+                },
+                "online": {
+                    "title": "App öffnen",
+                    "text": "FrameTrain muss laufen, solange ein Assistent damit arbeitet. Diese Seite aktualisiert sich von selbst."
+                },
+                "connect": {
+                    "title": "Claude verbinden",
+                    "text": "Füge FrameTrain im Claude-Verzeichnis hinzu und erlaube den Zugriff. Die Schritte für ChatGPT stehen weiter unten.",
+                    "cta": "In Claude hinzufügen"
+                },
+                "first": {
+                    "title": "Erste Anfrage stellen",
+                    "text": "Aktiviere FrameTrain in einem Chat und kopiere einen der Prompts unten."
+                }
+            }
+        },
+        "prompts": {
+            "heading": "Prompts für den Anfang",
+            "intro": "Kopiere einen davon in einen Chat, in dem FrameTrain aktiviert ist.",
+            "copy": "Kopieren",
+            "copied": "Kopiert",
+            "items": [
+                {
+                    "label": "Ein erstes Modell trainieren",
+                    "text": "Such einen kleinen, passenden Datensatz für Textklassifikation, trainiere damit in FrameTrain ein kleines Modell und zeig mir das Training live."
+                },
+                {
+                    "label": "Herausfinden, was dein Rechner schafft",
+                    "text": "Prüf mit FrameTrain meine Hardware und sag mir, welche Arten von Modellen ich darauf trainieren kann."
+                },
+                {
+                    "label": "Einen Datensatz prüfen",
+                    "text": "Zeig mir meine Datensätze in FrameTrain, prüf den neuesten und sag mir, was ich vor dem Training verbessern sollte."
+                }
+            ]
         }
     },
     "McpDocs": {
@@ -10206,7 +10259,8 @@
         "dashboardCta": "Verbindungen im Dashboard verwalten",
         "supportText": "Fragen? Schreib uns über den Support im Dashboard.",
         "claudeCta": "In Claude hinzufügen",
-        "claudeAlt": "Findest du den Eintrag nicht, füge FrameTrain in Claude unter Einstellungen > Connectors als benutzerdefinierten Connector mit der Connector-URL oben hinzu. OAuth-Client-ID und -Secret bleiben leer."
+        "claudeAlt": "Findest du den Eintrag nicht, füge FrameTrain in Claude unter Einstellungen > Connectors als benutzerdefinierten Connector mit der Connector-URL oben hinzu. OAuth-Client-ID und -Secret bleiben leer.",
+        "promptsHeading": "Prompts für den Anfang"
     },
     "SupportChat": {
         "launcher": "Hilfe",

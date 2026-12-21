@@ -1,3 +1,4 @@
+import { RealRunCard } from '@/components/mcp/RealRunCard'
 import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { ArrowRight, Check, CircleDot, CornerDownRight, Mail, MessagesSquare } from 'lucide-react'
@@ -311,12 +312,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     </li>
                   ))}
                 </ol>
-                <span className="ft-data inline-flex items-center gap-2 px-3 py-1 rounded-pill bg-output-soft text-output-text">
-                  <span className="w-1.5 h-1.5 rounded-pill bg-output" aria-hidden="true" />
-                  {t('aiConnect.window.status')}
-                </span>
+                <RealRunCard locale={locale} />
                 <p className="m-0 max-w-[90%] text-[15px] leading-6 text-ink-muted">{t('aiConnect.window.reply')}</p>
               </div>
+              <figcaption className="px-5 md:px-6 py-3 border-t border-line text-[12px] leading-5 text-ink-faint">{t('aiConnect.window.source')}</figcaption>
             </figure>
           </div>
         </section>
