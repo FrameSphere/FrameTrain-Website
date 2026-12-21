@@ -18,6 +18,7 @@ export type FunnelEvent =
   | 'pricing_toggle'
   | 'business_inquiry'
   | 'channel_visit'
+  | 'claude_directory_click'
 
 export function trackEvent(name: FunnelEvent, props?: Record<string, string | number | boolean>) {
   try {

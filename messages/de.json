@@ -1230,6 +1230,12 @@
         "backToDashboard": "Zurück zum Dashboard"
     },
     "Download": {
+        "claude": {
+            "heading": "FrameTrain aus Claude steuern",
+            "text": "Sobald die App läuft, schalte unter Einstellungen > KI-Verbindungen den Fernzugriff ein. Dann fügst du FrameTrain in Claude hinzu und beschreibst im Chat, was du trainieren möchtest.",
+            "cta": "In Claude hinzufügen",
+            "guide": "Zur Anleitung"
+        },
         "metaTitle": "Download – FrameTrain für macOS, Windows & Linux",
         "metaDescription": "Lade FrameTrain für macOS, Windows oder Linux herunter und starte lokales LLM-Fine-Tuning mit LoRA und QLoRA auf deiner eigenen GPU.",
         "heading": "Download FrameTrain",
@@ -8455,6 +8461,7 @@
     },
     "Landing": {
         "hero": {
+            "claudeListing": "FrameTrain gibt es im Claude-Verzeichnis",
             "eyebrow": "FrameTrain {version} · macOS, Windows & Linux",
             "titleA": "Trainier dir das KI-Modell, das es nirgends zu kaufen gibt.",
             "titleB": "",
@@ -8628,11 +8635,11 @@
             "titleB": "",
             "lead": "Verbinde Claude oder ChatGPT mit FrameTrain. Der Assistent bereitet Datensätze vor, startet Trainings und wertet sie aus, ausgeführt wird alles von der App auf deinem Rechner.",
             "points": [
-                "Funktioniert mit Claude (Web, Desktop, Code) und ChatGPT. Du brauchst nur die Connector-URL und dein FrameTrain-Konto.",
+                "Im Claude-Verzeichnis gelistet, für Claude im Web, auf dem Desktop und in Claude Code. ChatGPT verbindest du über die Connector-URL.",
                 "Training und Daten bleiben lokal. Über frame-train.com laufen nur die Aufrufe und ihre Ergebnisse.",
                 "Löschen oder ein Training starten bestätigst du selbst in der App, und jede Verbindung lässt sich jederzeit trennen."
             ],
-            "urlLabel": "Connector-URL",
+            "urlLabel": "Connector-URL für ChatGPT und andere Programme",
             "cta": "So verbindest du Claude und ChatGPT",
             "secondary": "Datenschutz bei KI-Verbindungen",
             "window": {
@@ -10069,16 +10076,16 @@
             }
         },
         "guide": {
+            "claudeCta": "In Claude hinzufügen",
             "heading": "So verbindest du einen Assistenten",
-            "urlLabel": "Connector-URL",
+            "urlLabel": "Connector-URL für ChatGPT und andere Programme",
             "copy": "Kopieren",
             "copied": "Kopiert",
             "claudeTitle": "Claude (claude.ai, Desktop, Mobil)",
             "claudeSteps": [
-                "Öffne in Claude Einstellungen > Connectors und wähle „Benutzerdefinierten Connector hinzufügen“.",
-                "Gib als Namen FrameTrain ein und füge die Connector-URL oben ein. OAuth-Client-ID und -Secret leer lassen.",
-                "Klicke auf Verbinden, melde dich bei frame-train.com an und erlaube den Zugriff.",
-                "In einem Chat aktivierst du FrameTrain über das Werkzeug-Menü."
+                "Öffne FrameTrain im Claude-Verzeichnis und füge es hinzu.",
+                "Melde dich mit diesem Konto bei frame-train.com an und erlaube den Zugriff.",
+                "Aktiviere FrameTrain im Chat über das Werkzeug-Menü und beschreibe, was du trainieren möchtest."
             ],
             "chatgptTitle": "ChatGPT",
             "chatgptSteps": [

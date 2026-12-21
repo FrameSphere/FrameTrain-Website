@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import {
-  ArrowLeft, BookOpen, Bot, Laptop, Link2, Loader2, MessageSquare, RefreshCw, Unplug, Wrench,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Laptop, Link2, Loader2, MessageSquare, RefreshCw, Unplug, Wrench,
 } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink'
 import { ConnectorUrlCopy } from '@/components/mcp/ConnectorUrlCopy'
 import { ClaudeMark, OpenAIMark, partnerOf } from '@/components/mcp/PartnerLogos'
 
@@ -42,7 +43,7 @@ function ClientMark({ name }: { name: string }) {
   return <Mark className="w-6 h-6 flex-shrink-0 text-ink" />
 }
 
-function Steps({ title, steps, icon: Icon }: { title: string; steps: string[]; icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }> }) {
+function Steps({ title, steps, icon: Icon, children }: { title: string; steps: string[]; children?: React.ReactNode; icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }> }) {
   return (
     <div className="bg-bg border border-line rounded-md p-5">
       <h3 className="flex items-center gap-2 font-semibold text-ink mb-3">
@@ -54,6 +55,7 @@ function Steps({ title, steps, icon: Icon }: { title: string; steps: string[]; i
           <li key={s}>{s}</li>
         ))}
       </ol>
+      {children}
     </div>
   )
 }
@@ -249,15 +251,18 @@ export default function AiConnectionsPage() {
           {/* Anleitung */}
           <section className="ft-card">
             <h2 className="text-[22px] leading-tight font-semibold tracking-tight text-ink mb-4">{t('guide.heading')}</h2>
-            <p className="ft-label mb-3">{t('guide.urlLabel')}</p>
-            <div className="mb-6">
-              <ConnectorUrlCopy />
-            </div>
             <div className="grid md:grid-cols-3 gap-4">
               <Steps title={t('guide.appTitle')} steps={t.raw('guide.appSteps') as string[]} icon={Laptop} />
-              <Steps title={t('guide.claudeTitle')} steps={t.raw('guide.claudeSteps') as string[]} icon={ClaudeMark} />
+              <Steps title={t('guide.claudeTitle')} steps={t.raw('guide.claudeSteps') as string[]} icon={ClaudeMark}>
+                <ClaudeDirectoryLink from="dashboard" className="ft-btn ft-btn--primary ft-btn--sm mt-5">
+                  {t('guide.claudeCta')}
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </ClaudeDirectoryLink>
+              </Steps>
               <Steps title={t('guide.chatgptTitle')} steps={t.raw('guide.chatgptSteps') as string[]} icon={OpenAIMark} />
             </div>
+            <p className="ft-label mt-6 mb-3">{t('guide.urlLabel')}</p>
+            <ConnectorUrlCopy />
             <p className="mt-4 text-xs text-ink-faint">{t('guide.localHint')}</p>
             <Link href="/docs/mcp" className="mt-3 inline-flex items-center gap-1 text-sm text-indigo-text font-medium">
               <BookOpen className="w-4 h-4" />

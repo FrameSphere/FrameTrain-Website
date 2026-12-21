@@ -9,6 +9,8 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink';
+import { ClaudeMark } from '@/components/mcp/PartnerLogos';
 import { AppScreenshot } from '@/components/AppScreenshot';
 import { VideoEmbed } from '@/components/VideoEmbed';
 import { VIDEOS } from '@/lib/videos';
@@ -438,6 +440,24 @@ export default function DownloadPage() {
               {t('installGuideLink')}
               <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>
+          </section>
+
+          {/* Nach der Installation: FrameTrain aus Claude steuern */}
+          <section className="rounded-xl border border-line bg-surface p-6 sm:p-8 mb-6">
+            <h2 className="flex items-center gap-2.5 ft-heading m-0">
+              <ClaudeMark className="w-5 h-5 flex-none" />
+              {t('claude.heading')}
+            </h2>
+            <p className="ft-small mt-2 mb-5">{t('claude.text')}</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <ClaudeDirectoryLink from="download" className="ft-btn ft-btn--primary ft-btn--sm">
+                {t('claude.cta')}
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+              </ClaudeDirectoryLink>
+              <Link href="/docs/mcp" className="ft-link text-[14px] font-medium">
+                {t('claude.guide')}
+              </Link>
+            </div>
           </section>
 
           <p className="mt-8 mb-0 text-center text-[14px] text-ink-faint">

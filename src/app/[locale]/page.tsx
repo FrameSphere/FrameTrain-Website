@@ -1,4 +1,4 @@
-import { CLAUDE_DIRECTORY_URL } from '@/lib/mcp/links'
+import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { ArrowRight, Check, CircleDot, CornerDownRight, Mail, MessagesSquare } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
@@ -130,6 +130,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <circle className="ft-hero__node" cx="1379" cy="365" r="5" />
             </svg>
           </div>
+          <p className="m-0 mb-6">
+            <ClaudeDirectoryLink from="hero" className="ft-partner no-underline hover:border-line-strong transition-colors duration-150">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/partners/claude.png" alt="" width={22} height={22} className="w-[22px] h-[22px]" />
+              <span>{t('hero.claudeListing')}</span>
+              <ArrowRight className="w-4 h-4 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
+            </ClaudeDirectoryLink>
+          </p>
           <p className="ft-label m-0">{t('hero.eyebrow', { version })}</p>
           <h1 className="ft-display-xl mt-6 mb-0 mx-auto max-w-[980px]">
             {t('hero.titleA')}
@@ -263,15 +271,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </li>
                 ))}
               </ul>
-              <p className="ft-label mt-8 mb-2">{t('aiConnect.urlLabel')}</p>
-              <code className="ft-data inline-block px-3 py-2 rounded-sm bg-surface-raised border border-line text-ink break-all">
-                https://frame-train.com/api/mcp
-              </code>
               <div className="flex flex-wrap items-center gap-5 mt-8">
-                <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" className="ft-btn ft-btn--primary">
+                <ClaudeDirectoryLink from="home_section" className="ft-btn ft-btn--primary">
                   {t('aiConnect.claudeCta')}
                   <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                </a>
+                </ClaudeDirectoryLink>
                 <Link href="/docs/mcp" className="ft-btn ft-btn--ghost">
                   {t('aiConnect.cta')}
                   <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
@@ -280,6 +284,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   {t('aiConnect.secondary')}
                 </Link>
               </div>
+              <p className="ft-label mt-8 mb-2">{t('aiConnect.urlLabel')}</p>
+              <code className="ft-data inline-block px-3 py-2 rounded-sm bg-surface-raised border border-line text-ink break-all">
+                https://frame-train.com/api/mcp
+              </code>
             </div>
 
             {/* Beispiel-Dialog: Anfrage -> Werkzeugaufrufe in FrameTrain -> Ergebnis */}

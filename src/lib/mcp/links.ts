@@ -1,2 +1,7 @@
-/** Oeffentlicher FrameTrain-Eintrag im Claude-Verzeichnis (live seit 19.12.2026). */
-export const CLAUDE_DIRECTORY_URL = 'https://claude.ai/plugins/id/plugin_018ep8wV2sCegDoaFHd38HG4'
+/**
+ * Oeffentlicher FrameTrain-Eintrag im Claude-Verzeichnis.
+ * Diese Adresse zeigt den Eintrag auch ohne Claude-Anmeldung; die fruehere
+ * /plugins/id/…-Adresse schickte abgemeldete Besucher direkt zum Login.
+ * Kurzlink fuer Videos und Bios: frame-train.com/claude (next.config.js).
+ */
+export const CLAUDE_DIRECTORY_URL = 'https://claude.ai/directory/connectors/frametrain'

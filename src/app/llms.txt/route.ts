@@ -38,7 +38,7 @@ FrameTrain is aimed at developers, researchers and privacy-conscious teams who w
 
 ## Documentation
 - [Documentation home](${base}/en/docs): overview of all guides and references
-- [FrameTrain in the Claude directory](https://claude.ai/plugins/id/plugin_018ep8wV2sCegDoaFHd38HG4): add the connector to Claude
+- [FrameTrain in the Claude directory](https://claude.ai/directory/connectors/frametrain): add the connector to Claude
 - [Connect Claude and ChatGPT (MCP)](${base}/en/docs/mcp): remote MCP connector ${base}/api/mcp – setup, tools, approvals and privacy
 - [AI Training Guide](${base}/en/docs/ai-training-guide): end-to-end guide to local model training
 - [ML fundamentals](${base}/en/docs/ai-training-guide/ml-grundlagen): core machine-learning concepts
