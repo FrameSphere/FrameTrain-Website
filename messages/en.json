@@ -2272,7 +2272,7 @@
                     },
                     {
                         "q": "Is there a free trial?",
-                        "a": "There is no open self-service trial, but there are voucher codes: a free-months code lets you use FrameTrain in full at no cost – either with no payment method at all (access then ends automatically) or with a card on file for a seamless continuation. There are also discount codes and lifetime codes. Redeem any code at /redeem. We hand out codes through promotions and partners – just email us. Without a code, the Early Access price starts at €4.99/month, cancellable monthly.",
+                        "a": "Yes. New accounts can try FrameTrain free for 14 days with every feature and no payment details. If you sign up by email, the trial starts once you confirm your email address. It ends automatically and does not turn into a subscription. After that, the Early Access price starts at €4.99/month, cancel monthly. If you have a voucher code (free months, discount or lifetime), redeem it at /redeem.",
                         "tags": [
                             "free",
                             "trial",
@@ -2311,7 +2311,7 @@
                     },
                     {
                         "q": "Is there a money-back guarantee?",
-                        "a": "There is no blanket money-back guarantee: since this is digital content made available immediately, the statutory right of withdrawal is limited. If you want to try before you buy, use a free-months code at /redeem – \"Redeem without subscription\" needs no payment method and ends automatically. Our support team will help with any issues.",
+                        "a": "There is no blanket money-back guarantee: since this is digital content made available immediately, the statutory right of withdrawal is limited. You can try FrameTrain free for 14 days before you buy, though: no payment details, and the trial ends automatically. Our support team will help with any issues.",
                         "tags": [
                             "guarantee",
                             "refund"

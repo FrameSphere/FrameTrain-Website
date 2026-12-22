@@ -2978,7 +2978,7 @@
                     },
                     {
                         "q": "Gibt es eine kostenlose Testversion?",
-                        "a": "Es gibt keinen offenen Selbstbedienungs-Trial, aber Gutschein-Codes: Mit einem Gratismonate-Code testest du FrameTrain vollständig kostenlos – wahlweise ganz ohne Zahlungsmittel (der Zugang endet dann automatisch) oder mit hinterlegter Karte für den nahtlosen Übergang. Es gibt außerdem Rabatt-Codes und Lifetime-Codes. Codes löst du unter /redeem ein. Codes vergeben wir über Aktionen und Partner – frag uns einfach per E-Mail. Ohne Code gilt der Early-Access-Preis ab 4,99€/Monat, monatlich kündbar.",
+                        "a": "Ja. Neue Konten können FrameTrain 14 Tage lang mit allen Funktionen kostenlos testen, ohne Zahlungsdaten. Bei einer Registrierung per E-Mail startet die Testphase, sobald du deine E-Mail-Adresse bestätigt hast. Sie endet automatisch und geht nicht in ein Abo über. Danach gilt der Early-Access-Preis ab 4,99€/Monat, monatlich kündbar. Hast du einen Gutschein-Code (Gratismonate, Rabatt oder Lifetime), löst du ihn unter /redeem ein.",
                         "tags": [
                             "kostenlos",
                             "trial",
@@ -3017,7 +3017,7 @@
                     },
                     {
                         "q": "Gibt es eine Geldzurückgarantie?",
-                        "a": "Eine pauschale Geldzurückgarantie gibt es nicht: Da es sich um digitale Inhalte handelt, die sofort bereitgestellt werden, gilt das gesetzliche Widerrufsrecht eingeschränkt. Wenn du vor dem Kauf testen möchtest, nutze einen Gratismonate-Code unter /redeem – „Ohne Abo einlösen\" kostet dich kein Zahlungsmittel und endet automatisch. Bei Problemen hilft dir unser Support weiter.",
+                        "a": "Eine pauschale Geldzurückgarantie gibt es nicht: Da es sich um digitale Inhalte handelt, die sofort bereitgestellt werden, gilt das gesetzliche Widerrufsrecht eingeschränkt. Du kannst FrameTrain aber vor dem Kauf 14 Tage kostenlos testen: ohne Zahlungsdaten, und die Testphase endet automatisch. Bei Problemen hilft dir unser Support weiter.",
                         "tags": [
                             "garantie",
                             "rückerstattung"
