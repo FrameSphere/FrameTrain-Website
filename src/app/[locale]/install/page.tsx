@@ -287,6 +287,12 @@ export default function InstallPage() {
                     <h3 className="text-xl font-semibold text-ink">{t('linux.step1.title')}</h3>
                   </div>
                   <div className="ml-11 space-y-3">
+                    <p className="text-ink">{t('linux.step1.python')}</p>
+                    <div className="bg-surface rounded-sm p-4 border border-line">
+                      <code className="text-success text-sm font-mono block">
+                        sudo apt install python3 python3-venv
+                      </code>
+                    </div>
                     <p className="text-ink">{t('linux.step1.ubuntu22')}</p>
                     <div className="bg-surface rounded-sm p-4 border border-line">
                       <code className="text-success text-sm font-mono block">

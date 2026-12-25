@@ -1411,8 +1411,9 @@
             "infoTitle": "AppImage format",
             "infoText": "FrameTrain is distributed as an AppImage – portable and works on most Linux distributions.",
             "step1": {
-                "title": "Install FUSE (if needed)",
-                "ubuntu22": "On Ubuntu 24.04 or newer:",
+                "title": "Install Python and FUSE",
+                "python": "Python with venv (Ubuntu and Debian ship venv separately):",
+                "ubuntu22": "FUSE, if the AppImage does not start. On Ubuntu 24.04 or newer:",
                 "ubuntu20": "On Ubuntu 22.04 and older:"
             },
             "step2": {
