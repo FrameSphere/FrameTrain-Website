@@ -1289,6 +1289,7 @@
             ],
             "linux": [
                 "Download the .AppImage file",
+                "Install FUSE if it is missing: sudo apt install libfuse2 (Ubuntu 24.04 or newer: libfuse2t64)",
                 "Make it executable: chmod +x FrameTrain*.AppImage",
                 "Run: ./FrameTrain*.AppImage",
                 "Optional: create a desktop shortcut"
@@ -1411,8 +1412,8 @@
             "infoText": "FrameTrain is distributed as an AppImage – portable and works on most Linux distributions.",
             "step1": {
                 "title": "Install FUSE (if needed)",
-                "ubuntu22": "On Ubuntu 22.04+:",
-                "ubuntu20": "On Ubuntu 20.04:"
+                "ubuntu22": "On Ubuntu 24.04 or newer:",
+                "ubuntu20": "On Ubuntu 22.04 and older:"
             },
             "step2": {
                 "title": "Download",
@@ -1430,7 +1431,7 @@
             },
             "step3b": {
                 "title": "Make it executable (Terminal)",
-                "hint": "Adjust the filename to match your downloaded file."
+                "hint": "Run the command in the folder that contains the file, usually Downloads."
             },
             "step4": {
                 "title": "Launch the app",
