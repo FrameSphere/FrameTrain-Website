@@ -590,6 +590,11 @@
             "text": "If you have questions about this Cookie Policy, please contact <link>framesphere@gmx.net</link>."
         }
     },
+    "Maintenance": {
+        "title": "Maintenance in progress.",
+        "text": "Some features may be unavailable or not work properly right now.",
+        "close": "Dismiss notice"
+    },
     "Consent": {
         "heading": "Cookies & analytics",
         "text": "Strictly necessary cookies are always used. On top of that we would like to measure how our site is used with analytics and marketing services (Google Analytics, Google Ads, Meta, Microsoft Clarity). These only load after your consent – declining costs you nothing.",

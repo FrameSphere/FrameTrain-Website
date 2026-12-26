@@ -247,7 +247,7 @@ export function Header() {
 
       <div
         className={`fixed inset-x-0 z-50 flex flex-col items-center px-3 pointer-events-none transition-[top] duration-300 ease-out motion-reduce:transition-none ${
-          compact ? 'top-3' : 'top-5'
+          compact ? 'top-[calc(var(--notice-h,0px)+12px)]' : 'top-[calc(var(--notice-h,0px)+20px)]'
         }`}
       >
         <nav
@@ -388,7 +388,7 @@ export function Header() {
         {menuOpen && (
           <div
             id={menuId}
-            className="ft-glass pointer-events-auto lg:hidden mt-2 w-full max-w-[420px] rounded-island p-2 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain animate-enter"
+            className="ft-glass pointer-events-auto lg:hidden mt-2 w-full max-w-[420px] rounded-island p-2 max-h-[calc(100dvh-7rem-var(--notice-h,0px))] overflow-y-auto overscroll-contain animate-enter"
           >
             <nav className="flex flex-col">
               {[...links, ...moreLinks].map((l) => (

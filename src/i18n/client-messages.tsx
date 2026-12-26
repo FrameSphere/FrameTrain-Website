@@ -18,7 +18,7 @@ import { getMessages } from 'next-intl/server'
  * zeigt next-intl den Schlüssel statt des Texts und loggt MISSING_MESSAGE.
  */
 
-/** Client-Komponenten auf jeder Seite: Header (Island + Changelog-Modal), Footer, Cookie-Banner, Feedback, Support-Chat. */
+/** Client-Komponenten auf jeder Seite: Header (Island + Changelog-Modal), Footer, Cookie-Banner, Feedback, Support-Chat, Wartungsbanner. */
 export const GLOBAL_CLIENT_MESSAGES = [
   'Island',
   'ChangelogModal',
@@ -26,6 +26,7 @@ export const GLOBAL_CLIENT_MESSAGES = [
   'Consent',
   'Feedback',
   'SupportChat',
+  'Maintenance',
 ]
 
 // Coach: Die Hub-Suche und die Kapitel-Sidebar brauchen von jedem Kapitel nur
