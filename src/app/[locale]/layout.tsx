@@ -10,6 +10,7 @@ import '../globals.css'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { Analytics } from '@/components/Analytics'
 import { VercelAnalytics } from '@/components/VercelAnalytics'
+import { MaintenanceBanner } from '@/components/MaintenanceBanner'
 import { CookieBanner } from '@/components/CookieBanner'
 import { PromoCapture } from '@/components/PromoCapture'
 import { FeedbackDialog } from '@/components/FeedbackDialog'
@@ -256,6 +257,7 @@ try {
       </head>
       <body>
         <NextIntlClientProvider messages={messages}>
+          <MaintenanceBanner />
           <AuthProvider>
             {children}
             <FeedbackDialog />

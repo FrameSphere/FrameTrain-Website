@@ -588,6 +588,11 @@
             "text": "Bei Fragen zu dieser Cookie-Richtlinie wende dich an <link>framesphere@gmx.net</link>."
         }
     },
+    "Maintenance": {
+        "title": "Gerade Wartungsarbeiten.",
+        "text": "Einzelne Funktionen können ausfallen oder haken.",
+        "close": "Hinweis schließen"
+    },
     "Consent": {
         "heading": "Cookies & Analyse",
         "text": "Technisch notwendige Cookies setzen wir immer. Zusätzlich möchten wir mit Analyse- und Marketing-Diensten (Google Analytics, Google Ads, Meta, Microsoft Clarity) messen, wie unsere Seite genutzt wird. Diese Dienste laden erst nach deiner Zustimmung – Ablehnen hat keine Nachteile.",
