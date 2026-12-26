@@ -7248,7 +7248,6 @@
     "Dashboard": {
         "loading": "Loading...",
         "title": "Dashboard",
-        "welcome": "Welcome, {email}",
         "subscriptionInactive": {
             "title": "Your subscription is no longer active",
             "text": "Your API key has been deactivated. Renew your subscription to regain full access.",
@@ -7352,12 +7351,6 @@
             "errorGeneric": "Error",
             "errorPortal": "Error opening the portal",
             "statusTrial": "Trial (14 days)"
-        },
-        "cli": {
-            "comingSoonBadge": "Coming Soon",
-            "comingSoonText": "The CLI will be available in one of the upcoming versions.",
-            "title": "CLI installation",
-            "intro": "Install the FrameTrain CLI for advanced features:"
         },
         "support": {
             "title": "Support",
@@ -7474,6 +7467,37 @@
             "remove": "Disconnect",
             "confirm": "Disconnect “{device}”? You will have to sign in there again.",
             "error": "The device could not be disconnected. Please try again in a moment."
+        },
+        "tabs": {
+            "label": "Sections",
+            "overview": "Overview",
+            "app": "App & devices",
+            "billing": "Plan",
+            "account": "Account",
+            "support": "Support"
+        },
+        "overview": {
+            "appTitle": "Desktop app",
+            "appConnected": "Connected",
+            "appConnectedText": "Connected to your account.",
+            "appMissing": "Not set up yet",
+            "appMissingText": "Download, install, sign in through your browser.",
+            "openApp": "Open app",
+            "setup": "Set up the app",
+            "appManage": "Devices and downloads",
+            "guided": "Install step by step",
+            "planTitle": "Your access",
+            "planEnded": "No active access",
+            "planEndedText": "Your data stays in place. Subscribe to continue.",
+            "planTrial": "Trial, {days, plural, one {# day} other {# days}} left",
+            "planPromo": "Free access, {days, plural, one {# day} other {# days}} left",
+            "planTrialText": "Free until {date}. Nothing is charged automatically.",
+            "planActive": "Subscription active",
+            "planActiveText": "Full access to the app and all updates.",
+            "subscribe": "Subscribe",
+            "planManage": "View plan",
+            "legacyTitle": "Sign in with an API key",
+            "legacyText": "Only needed for app versions before 1.13."
         }
     },
     "Home": {

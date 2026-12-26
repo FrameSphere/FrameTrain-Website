@@ -33,10 +33,10 @@ export function DeleteAccountCard({ email, hasSubscription }: { email: string; h
   }
 
   return (
-    <div className="bg-surface border border-line rounded-lg p-8 mb-8">
+    <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
       <div className="flex items-center mb-2">
         <Trash2 className="w-6 h-6 text-danger mr-3" />
-        <h2 className="text-2xl font-semibold text-ink">{t('title')}</h2>
+        <h2 className="text-xl font-semibold text-ink">{t('title')}</h2>
       </div>
       <p className="text-ink-muted text-sm">{t('description')}</p>
       {hasSubscription && <p className="text-warning text-sm mt-3">{t('subscriptionWarning')}</p>}

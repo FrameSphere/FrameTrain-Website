@@ -38,8 +38,8 @@ export function ConnectedDevices({ devices, onRemoved }: { devices: ConnectedDev
   }
 
   return (
-    <section className="bg-surface border border-line rounded-lg p-6 sm:p-8 mb-8" aria-labelledby="devices-title">
-      <h2 id="devices-title" className="m-0 flex items-center gap-3 text-2xl font-semibold text-ink">
+    <section className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6" aria-labelledby="devices-title">
+      <h2 id="devices-title" className="m-0 flex items-center gap-3 text-xl font-semibold text-ink">
         <Monitor className="w-6 h-6 text-indigo-text" aria-hidden="true" />
         {t('title')}
       </h2>

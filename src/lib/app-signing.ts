@@ -13,11 +13,16 @@ export const APP_SIGNED = {
 
 /** Ab dieser App-Version meldet man sich über den Browser an (docs/desktop-login-contract.md). */
 const BROWSER_LOGIN_SINCE = [1, 13, 0]
+/** Ab dieser App-Version öffnen frametrain://-Links die App. */
+const APP_LINK_SINCE = [1, 14, 0]
 
-export function hasBrowserLogin(version: string | null | undefined): boolean {
+function atLeast(version: string | null | undefined, since: number[]): boolean {
   const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(version || '')
   if (!m) return false
   const have = m.slice(1).map(Number)
-  for (let i = 0; i < 3; i++) if (have[i] !== BROWSER_LOGIN_SINCE[i]) return have[i] > BROWSER_LOGIN_SINCE[i]
+  for (let i = 0; i < 3; i++) if (have[i] !== since[i]) return have[i] > since[i]
   return true
 }
+
+export const hasBrowserLogin = (version: string | null | undefined) => atLeast(version, BROWSER_LOGIN_SINCE)
+export const opensByLink = (version: string | null | undefined) => atLeast(version, APP_LINK_SINCE)

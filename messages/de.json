@@ -7251,7 +7251,6 @@
     "Dashboard": {
         "loading": "Lädt...",
         "title": "Dashboard",
-        "welcome": "Willkommen, {email}",
         "subscriptionInactive": {
             "title": "Dein Abo ist nicht mehr aktiv",
             "text": "Dein API-Key wurde deaktiviert. Erneuere dein Abo um wieder vollen Zugang zu erhalten.",
@@ -7355,12 +7354,6 @@
             "errorGeneric": "Fehler",
             "errorPortal": "Fehler beim Öffnen des Portals",
             "statusTrial": "Testphase (14 Tage)"
-        },
-        "cli": {
-            "comingSoonBadge": "Coming Soon",
-            "comingSoonText": "Die CLI wird in einer der nächsten Versionen verfügbar sein.",
-            "title": "CLI Installation",
-            "intro": "Installiere die FrameTrain CLI für erweiterte Funktionen:"
         },
         "support": {
             "title": "Support",
@@ -7477,6 +7470,37 @@
             "remove": "Trennen",
             "confirm": "„{device}“ wirklich trennen? Du musst dich dort neu anmelden.",
             "error": "Das Gerät konnte nicht getrennt werden. Versuch es gleich noch einmal."
+        },
+        "tabs": {
+            "label": "Bereiche",
+            "overview": "Übersicht",
+            "app": "App & Geräte",
+            "billing": "Abo",
+            "account": "Konto",
+            "support": "Support"
+        },
+        "overview": {
+            "appTitle": "Desktop-App",
+            "appConnected": "Verbunden",
+            "appConnectedText": "Mit deinem Konto verbunden.",
+            "appMissing": "Noch nicht eingerichtet",
+            "appMissingText": "Laden, installieren, im Browser anmelden.",
+            "openApp": "App öffnen",
+            "setup": "App einrichten",
+            "appManage": "Geräte und Downloads",
+            "guided": "Schritt für Schritt installieren",
+            "planTitle": "Dein Zugang",
+            "planEnded": "Kein aktiver Zugang",
+            "planEndedText": "Deine Daten bleiben erhalten. Mit einem Abo geht es weiter.",
+            "planTrial": "Testphase, noch {days, plural, one {# Tag} other {# Tage}}",
+            "planPromo": "Gratis-Zugang, noch {days, plural, one {# Tag} other {# Tage}}",
+            "planTrialText": "Kostenlos bis {date}. Es wird nichts automatisch abgebucht.",
+            "planActive": "Abo aktiv",
+            "planActiveText": "Voller Zugang zu App und Updates.",
+            "subscribe": "Abo abschließen",
+            "planManage": "Abo ansehen",
+            "legacyTitle": "Anmeldung mit API-Key",
+            "legacyText": "Nur für App-Versionen vor 1.13 nötig."
         }
     },
     "Home": {

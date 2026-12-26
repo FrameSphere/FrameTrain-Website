@@ -84,11 +84,11 @@ export function TeamSection() {
   const used = team.seats.length + 1
 
   return (
-    <div className="bg-surface border border-line rounded-lg p-8 mb-8">
+    <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
       <div className="flex items-start justify-between gap-4 mb-2">
         <div className="flex items-center">
           <Users className="w-6 h-6 text-indigo-text mr-3" aria-hidden="true" />
-          <h2 className="text-2xl font-semibold text-ink">{t('title', { name: team.name })}</h2>
+          <h2 className="text-xl font-semibold text-ink">{t('title', { name: team.name })}</h2>
         </div>
         <span className="text-sm text-ink-muted whitespace-nowrap">{t('seatCount', { used, limit: team.seatLimit })}</span>
       </div>

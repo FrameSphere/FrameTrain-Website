@@ -15,13 +15,13 @@ import { EmailVerificationBanner } from '@/components/EmailVerificationBanner'
 import { ConnectedDevices, type ConnectedDevice } from '@/components/ConnectedDevices'
 import { GettingStartedChecklist, DOWNLOAD_FLAG } from '@/components/GettingStartedChecklist'
 import { TeamSection } from '@/components/TeamSection'
+import { opensByLink } from '@/lib/app-signing'
+import { detectPlatform } from '@/lib/platform'
 import {
   Download, Key, Copy, Check, ExternalLink, X, RefreshCw,
   Lightbulb, MessageCircle, Send, ChevronDown, Plus, Lock, Eye, EyeOff,
   Globe, AlertCircle, Pencil, Loader2, CreditCard, Zap, Bot, ChevronRight,
 } from 'lucide-react'
-/* Temporäre UI Anfang, bald herausnehmen */
-/* Temporäre UI Ende */
 
 const MANAGER_API = process.env.NEXT_PUBLIC_MANAGER_API_URL || 'https://webcontrol-hq-api.karol-paschek.workers.dev'
 
@@ -118,6 +118,10 @@ function CommunityNameErrorModal({ name, onClose, t }: { name: string; onClose: 
   )
 }
 
+// Bereiche des Dashboards; ?tab=… hält sie verlinkbar, ?support=open führt weiter zum Support
+const TABS = ['overview', 'app', 'billing', 'account', 'support'] as const
+type Tab = (typeof TABS)[number]
+
 // ── Main Dashboard ─────────────────────────────────────────────────
 function DashboardPageInner() {
   const router = useRouter()
@@ -171,7 +175,9 @@ function DashboardPageInner() {
   }, [user?.communityName, user?.id])
 
   // Support state
-  const [supportOpen, setSupportOpen] = useState(false)
+  const requested = searchParams.get('support') === 'open' ? 'support' : searchParams.get('tab')
+  const tab: Tab = TABS.find((x) => x === requested) ?? 'overview'
+  const supportOpen = tab === 'support'
   const [supportView, setSupportView] = useState<'list' | 'new' | 'thread'>('list')
   const [storedTickets, setStoredTickets] = useState<StoredTicket[]>([])
   const [activeTicket, setActiveTicket] = useState<StoredTicket | null>(null)
@@ -226,16 +232,12 @@ function DashboardPageInner() {
 
   useEffect(() => { fetchAppVersion() }, [])
 
-  // ?support=open → Support-Sektion direkt aufklappen
+  // Support-Bereich geöffnet → Antworten gelten als gesehen
   useEffect(() => {
-    if (searchParams.get('support') === 'open') {
-      setSupportOpen(true)
-      // Sanft zur Support-Sektion scrollen
-      setTimeout(() => {
-        document.getElementById('support-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 400)
-    }
-  }, [searchParams])
+    if (!supportOpen) return
+    getAll().forEach((x) => localStorage.setItem(`ft_ticket_seen_${x.ticket_id}`, Date.now().toString()))
+    setSupportBadge(0)
+  }, [supportOpen, getAll])
 
   useEffect(() => {
     if (supportOpen) setStoredTickets(getAll())
@@ -474,25 +476,51 @@ function DashboardPageInner() {
   if (!isAuthenticated) return null
 
   const activeKey = apiKeys.find(k => k.isActive)
+  const appConnected = devices.length > 0 || apiKeys.some((k) => !!k.lastUsedAt)
+  const onFreeTime = !lifetimeAccess && !hasSubscription && !!promoAccessUntil
+  const freeDays = promoAccessUntil ? Math.max(0, Math.ceil((+new Date(promoAccessUntil) - Date.now()) / 86400000)) : 0
+  // Der Link öffnet die App nur auf dem Gerät, an dem sie auch installiert ist
+  const canOpenApp = devices.some((d) => d.os === detectPlatform().os && opensByLink(d.appVersion))
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
 
       <main className="flex-1 px-4 py-12">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-5xl mx-auto">
 
-          {/* Page header */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-semibold text-ink mb-2">{t('title')}</h1>
-            <p className="text-ink-muted">{t('welcome', { email: user?.email || '' })}</p>
+          <div className="mb-6">
+            <h1 className="text-3xl font-semibold text-ink mb-1">{t('title')}</h1>
+            <p className="text-ink-muted break-words">{user?.email}</p>
           </div>
+
+          <nav aria-label={t('tabs.label')} className="mb-8 -mx-4 px-4 overflow-x-auto border-b border-line [scrollbar-width:none]">
+            <ul className="flex sm:gap-1 m-0 p-0 list-none w-max">
+              {TABS.map((id) => (
+                <li key={id}>
+                  <Link
+                    href={id === 'overview' ? '/dashboard' : `/dashboard?tab=${id}`}
+                    scroll={false}
+                    aria-current={tab === id ? 'page' : undefined}
+                    className={`relative flex items-center gap-2 min-h-[44px] px-2 sm:px-4 text-[14px] sm:text-[15px] whitespace-nowrap border-b-2 transition-colors duration-150 ${
+                      tab === id ? 'border-indigo-text text-ink font-semibold' : 'border-transparent text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {t(`tabs.${id}`)}
+                    {id === 'support' && supportBadge > 0 && tab !== 'support' && (
+                      <span className="min-w-[20px] h-5 px-1 rounded-full bg-danger text-white text-[11px] font-semibold flex items-center justify-center">{supportBadge}</span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {/* ── E-Mail-Verifikations-Banner ────────────────────────── */}
           <EmailVerificationBanner />
 
           {/* ── Neuzustimmung zu geänderten AGB ───────────────────── */}
-          <TermsUpdateBanner />
+          {tab === 'overview' && <TermsUpdateBanner />}
 
           {/* ── Abo-Status-Banner (nur wenn abgelaufen) ───────────── */}
           {!hasPaid && (
@@ -518,6 +546,8 @@ function DashboardPageInner() {
             </div>
           )}
 
+          {(tab === 'overview' || tab === 'billing') && (
+            <>
           {/* ── Kündigung läuft noch ───────────────────────────────── */}
           {hasPaid && subscriptionCancelAt && (() => {
             const cancelDate = new Date(subscriptionCancelAt)
@@ -552,12 +582,11 @@ function DashboardPageInner() {
               </div>
             )
           })()}
-
-          {/* ── Erste Schritte ──────────────────────────────────────── */}
-          {hasPaid && user?.id && (
-            <GettingStartedChecklist userId={user.id} appConnected={devices.length > 0 || apiKeys.some(k => !!k.lastUsedAt)} appDownloaded={downloaded} />
+            </>
           )}
 
+          {tab === 'overview' && (
+            <>
           {/* ── Gratiszeit (Promo-Code ohne Abo) läuft ab ──────────── */}
           {hasPaid && !lifetimeAccess && !hasSubscription && promoAccessUntil && (() => {
             const untilDate = new Date(promoAccessUntil)
@@ -566,6 +595,7 @@ function DashboardPageInner() {
             const formattedDate = untilDate.toLocaleDateString(dateLocale, { day: '2-digit', month: 'long', year: 'numeric' })
             // Testphase ruhig anzeigen; Warnfarbe erst kurz vor dem Ende
             const urgent = diffDays <= 3
+            if (!urgent) return null
             const k = isTrial ? 'trialAccess' : 'promoAccess'
             return (
               <div className={`mb-8 p-5 rounded-lg border bg-surface flex flex-col sm:flex-row items-start sm:items-center gap-4 ${urgent ? 'border-warning' : 'border-line'}`}>
@@ -603,33 +633,132 @@ function DashboardPageInner() {
             )
           })()}
 
-          {/* ── Stripe-Gratiszeit (Trial) läuft – erste Abbuchung ankündigen ── */}
-          {hasSubscription && !subscriptionCancelAt && subscriptionTrialEnd && (() => {
-            const trialDate = new Date(subscriptionTrialEnd)
-            if (trialDate <= new Date()) return null
-            const diffDays = Math.max(0, Math.ceil((trialDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-            const formattedDate = trialDate.toLocaleDateString(dateLocale, { day: '2-digit', month: 'long', year: 'numeric' })
-            return (
-              <div className="mb-8 p-5 rounded-lg border border-line bg-indigo-soft flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-indigo-soft flex items-center justify-center flex-shrink-0">
-                  <Zap className="w-5 h-5 text-indigo-text" />
-                </div>
-                <div>
-                  <p className="text-ink font-semibold">{t('trial.title', { days: diffDays })}</p>
-                  <p className="text-indigo-text text-sm mt-0.5">{t('trial.text', { date: formattedDate })}</p>
-                </div>
+          {/* ── Auf einen Blick: App und Zugang ─────────────────────── */}
+          <div className="grid md:grid-cols-2 gap-4 mb-6">
+            <section className="rounded-lg border border-line bg-surface p-5 sm:p-6 flex flex-col">
+              <h2 className="m-0 text-sm font-medium text-ink-muted">{t('overview.appTitle')}</h2>
+              <p className="m-0 mt-2 text-lg font-semibold text-ink break-words">
+                {devices.length > 0 ? devices.map((d) => d.deviceName || 'FrameTrain').join(', ') : appConnected ? t('overview.appConnected') : t('overview.appMissing')}
+              </p>
+              <p className="m-0 mt-1 text-sm text-ink-muted">{appConnected ? t('overview.appConnectedText') : t('overview.appMissingText')}</p>
+              <div className="mt-auto pt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                {canOpenApp ? (
+                  <a href="frametrain://open" className="ft-btn ft-btn--primary">{t('overview.openApp')}</a>
+                ) : !appConnected && hasPaid ? (
+                  <Link href="/start" className="ft-btn ft-btn--primary">{t('overview.setup')}</Link>
+                ) : null}
+                <Link href="/dashboard?tab=app" scroll={false} className="ft-link inline-flex items-center min-h-[44px] text-sm font-medium">{t('overview.appManage')}</Link>
               </div>
-            )
-          })()}
+            </section>
+            <section className="rounded-lg border border-line bg-surface p-5 sm:p-6 flex flex-col">
+              <h2 className="m-0 text-sm font-medium text-ink-muted">{t('overview.planTitle')}</h2>
+              <p className="m-0 mt-2 text-lg font-semibold text-ink">
+                {!hasPaid
+                  ? t('overview.planEnded')
+                  : lifetimeAccess
+                    ? t('subscription.statusLifetime')
+                    : onFreeTime
+                      ? t(isTrial ? 'overview.planTrial' : 'overview.planPromo', { days: freeDays })
+                      : subscriptionCancelAt
+                        ? t('subscription.statusCanceling')
+                        : t('overview.planActive')}
+              </p>
+              <p className="m-0 mt-1 text-sm text-ink-muted">
+                {!hasPaid
+                  ? t('overview.planEndedText')
+                  : onFreeTime
+                    ? t('overview.planTrialText', { date: new Date(promoAccessUntil!).toLocaleDateString(dateLocale, { day: '2-digit', month: 'long', year: 'numeric' }) })
+                    : t('overview.planActiveText')}
+              </p>
+              <div className="mt-auto pt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                {hasPaid && onFreeTime && (
+                  <button type="button" onClick={handlePayment} disabled={redirectingToPayment} className={`ft-btn ${appConnected ? 'ft-btn--primary' : 'ft-btn--ghost'}`}>
+                    {t('overview.subscribe')}
+                  </button>
+                )}
+                <Link href="/dashboard?tab=billing" scroll={false} className="ft-link inline-flex items-center min-h-[44px] text-sm font-medium">{t('overview.planManage')}</Link>
+              </div>
+            </section>
+          </div>
 
+          {/* ── Erste Schritte ──────────────────────────────────────── */}
+          {hasPaid && user?.id && (
+            <GettingStartedChecklist userId={user.id} appConnected={appConnected} appDownloaded={downloaded} />
+          )}
+
+          {/* ── KI-Verbindungen (MCP) ─────────────────────────────── */}
+          <Link
+            href="/dashboard/ai-connections"
+            className="card-lift flex items-center gap-4 bg-surface border border-line hover:border-line-strong rounded-lg p-6 mb-8 transition duration-200 ease-out"
+          >
+            <span className="flex items-center gap-1.5 flex-shrink-0" aria-hidden>
+              <ClaudeMark className="w-6 h-6" />
+              <OpenAIMark className="w-6 h-6 text-ink" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-xl font-semibold text-ink">{t('aiConnections.heading')}</h2>
+              <p className="text-ink-muted text-sm">{t('aiConnections.description')}</p>
+            </div>
+            <span className="hidden sm:flex items-center gap-1 text-indigo-text font-semibold text-sm">
+              {t('aiConnections.open')}
+              <ChevronRight className="w-4 h-4" />
+            </span>
+          </Link>
+            </>
+          )}
+
+          {tab === 'app' && (
+            <>
           <ConnectedDevices devices={devices} onRemoved={id => setDevices(d => d.filter(x => x.id !== id))} />
 
+          {/* ── Download ─────────────────────────────────────────── */}
+          <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
+            <div className="flex items-center mb-6">
+              <Download className="w-6 h-6 text-indigo-text mr-3" />
+              <h2 className="text-xl font-semibold text-ink">{t('download.title')}</h2>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {([['mac', 'macOS', '.dmg'], ['windows', 'Windows', '.exe'], ['linux', 'Linux', '.AppImage']] as const).map(([platform, label, ext]) => (
+                <button
+                  key={platform}
+                  type="button"
+                  onClick={() => downloadApp(platform)}
+                  disabled={!activeKey}
+                  className="press flex items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-left hover:bg-surface-raised transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span>
+                    <span className="block font-semibold text-ink">{label}</span>
+                    <span className="block text-sm text-ink-muted">{ext}</span>
+                  </span>
+                  <Download className="w-5 h-5 text-indigo-text" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 mb-0 text-sm text-ink-muted">
+              {t('download.version', { version: appVersion.replace(/^v/, '') })} · {t('download.securityWarningText')}{' '}
+              <Link href="/start" className="ft-link">{t('overview.guided')}</Link>
+            </p>
+          </div>
+
+          {/* ── Business-Team (nur Inhaber) ─────────────────────── */}
+          <TeamSection />
+
+          <details className="group mb-6 rounded-lg border border-line bg-surface">
+            <summary className="flex items-center gap-3 px-5 sm:px-8 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <Key className="w-5 h-5 text-indigo-text flex-none" aria-hidden="true" />
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-ink">{t('overview.legacyTitle')}</span>
+                <span className="block text-sm text-ink-muted">{t('overview.legacyText')}</span>
+              </span>
+              <ChevronDown className="w-5 h-5 text-ink-muted flex-none transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="px-3 sm:px-5 pt-1">
           {/* ── API Keys ─────────────────────────────────────────── */}
-          <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line">
+          <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div className="flex items-center">
                 <Key className="w-6 h-6 text-indigo-text mr-3" />
-                <h2 className="text-2xl font-semibold text-ink">{t('apiKeys.title')}</h2>
+                <h2 className="text-xl font-semibold text-ink">{t('apiKeys.title')}</h2>
               </div>
               {activeKey && (
                 <button
@@ -698,134 +827,12 @@ function DashboardPageInner() {
             )}
           </div>
 
-          {/* ── Business-Team (nur Inhaber) ─────────────────────── */}
-          <TeamSection />
-
-          {/* ── Download ─────────────────────────────────────────── */}
-          <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line">
-            <div className="flex items-center mb-6">
-              <Download className="w-6 h-6 text-indigo-text mr-3" />
-              <h2 className="text-2xl font-semibold text-ink">{t('download.title')}</h2>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {[
-                { platform: 'windows' as const, label: 'Windows', ext: '.exe', gradient: 'bg-surface-raised border border-line' },
-                { platform: 'mac' as const, label: 'macOS', ext: '.dmg', gradient: 'bg-surface-raised border border-line' },
-                { platform: 'linux' as const, label: 'Linux', ext: '.AppImage', gradient: 'bg-surface-raised border border-line' },
-              ].map(({ platform, label, ext, gradient }) => (
-                <button
-                  key={platform}
-                  onClick={() => downloadApp(platform)}
-                  disabled={!activeKey}
-                  className="card-lift bg-surface border border-line hover:bg-surface-raised border border-line rounded-md p-6 transition duration-200 ease-out group disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <div className="text-center">
-                    <div className={`w-16 h-16 mx-auto mb-4 ${gradient} rounded-lg flex items-center justify-center`}>
-                      <Download className="w-8 h-8 text-ink" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-ink mb-2">{label}</h3>
-                    <p className="text-ink-muted text-sm mb-4">{t('download.version', { version: appVersion })}</p>
-                    <div className="flex items-center justify-center text-indigo-text group-hover:text-indigo-text">
-                      <Download className="w-4 h-4 mr-2" />
-                      <span className="font-semibold">{t('download.downloadButton', { ext })}</span>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-            <div className="mt-8 p-4 bg-surface border border-line border border-line rounded-sm">
-              <p className="text-ink text-sm flex items-start gap-2">
-                <Lightbulb className="w-5 h-5 text-indigo-text flex-shrink-0 mt-0.5" />
-                <span>{t('download.securityWarningText')}
-                  <Link href="/install" className="text-indigo-text hover:text-indigo-text underline ml-1">{t('download.installGuideLink')}</Link>
-                </span>
-              </p>
-            </div>
-          </div>
-
-          {/* ── KI-Verbindungen (MCP) ─────────────────────────────── */}
-          <Link
-            href="/dashboard/ai-connections"
-            className="card-lift flex items-center gap-4 bg-surface border border-line hover:border-line-strong rounded-lg p-6 mb-8 transition duration-200 ease-out"
-          >
-            <span className="flex items-center gap-1.5 flex-shrink-0" aria-hidden>
-              <ClaudeMark className="w-6 h-6" />
-              <OpenAIMark className="w-6 h-6 text-ink" />
-            </span>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-xl font-semibold text-ink">{t('aiConnections.heading')}</h2>
-              <p className="text-ink-muted text-sm">{t('aiConnections.description')}</p>
-            </div>
-            <span className="hidden sm:flex items-center gap-1 text-indigo-text font-semibold text-sm">
-              {t('aiConnections.open')}
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </Link>
-
-          {/* ── Community Name ────────────────────────────────── */}
-          <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line">
-            <div className="flex items-center gap-3 mb-4">
-              <Globe className="w-5 h-5 text-indigo-text" />
-              <h2 className="text-2xl font-semibold text-ink">{t('communityName.title')}</h2>
-            </div>
-            <p className="text-ink-muted text-sm mb-4">{t('communityName.subtitle')}</p>
-
-            {communityNameInput && !editingCommunityName && (
-              <div className="flex items-center gap-2 px-4 py-3 mb-4 bg-ghost-fill border border-line rounded-sm">
-                <Check className="w-4 h-4 text-success flex-shrink-0" />
-                <p className="text-sm text-success">
-                  {t.rich('communityName.saved', { name: communityNameInput, b: (chunks) => <strong>{chunks}</strong> })}
-                </p>
-              </div>
-            )}
-
-            {!communityNameInput || editingCommunityName ? (
-              <div className="space-y-3">
-                <div className="flex items-start gap-2 p-3 bg-indigo-soft border border-line rounded-sm">
-                  <Lightbulb className="w-4 h-4 text-indigo-text flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-indigo-text">{!communityNameInput ? t('communityName.hintNew') : t('communityName.hintEdit')}</p>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    value={communityNameInput}
-                    onChange={(e) => {
-                      let val = e.target.value.replace(/[^a-z0-9_\-.]/gi, '').slice(0, 40)
-                      if (val.startsWith('@')) val = val.slice(1)
-                      setCommunityNameInput(val)
-                    }}
-                    placeholder={t('communityName.placeholder')}
-                    maxLength={40}
-                    className="flex-1 px-4 py-2.5 bg-surface border border-line border border-line rounded-sm text-ink text-sm placeholder-ink-faint focus:outline-none focus:border-line-strong"
-                  />
-                  <button
-                    onClick={handleSaveCommunityName}
-                    disabled={savingCommunityName || !communityNameInput.trim()}
-                    className="press px-5 py-2.5 rounded-sm bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge font-medium transition duration-200 ease-out   disabled:opacity-60"
-                  >
-                    {savingCommunityName ? <Loader2 className="w-4 h-4 animate-spin" /> : t('communityName.saveButton')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between px-4 py-3 bg-surface border border-line border border-line rounded-sm">
-                <span className="text-ink text-sm">@{communityNameInput}</span>
-                <button
-                  onClick={() => setEditingCommunityName(true)}
-                  className="p-2 rounded-sm hover:bg-surface-raised text-ink-muted hover:text-ink transition-colors"
-                  title={t('communityName.changeNameTitle')}
-                >
-                  <Pencil className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-          </div>
-
           {/* ── Desktop-App Passwort – nur für OAuth-User ────────────── */}
           {isOAuthUser && (
-            <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line">
+            <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
               <div className="flex items-center mb-2">
                 <Lock className="w-6 h-6 text-indigo-text mr-3" />
-                <h2 className="text-2xl font-semibold text-ink">{t('desktopPassword.title')}</h2>
+                <h2 className="text-xl font-semibold text-ink">{t('desktopPassword.title')}</h2>
               </div>
               <p className="text-ink-muted text-sm mb-6">
                 {t('desktopPassword.description')}
@@ -884,13 +891,38 @@ function DashboardPageInner() {
               </div>
             </div>
           )}
+            </div>
+          </details>
+            </>
+          )}
+
+          {tab === 'billing' && (
+            <>
+          {/* ── Stripe-Gratiszeit (Trial) läuft – erste Abbuchung ankündigen ── */}
+          {hasSubscription && !subscriptionCancelAt && subscriptionTrialEnd && (() => {
+            const trialDate = new Date(subscriptionTrialEnd)
+            if (trialDate <= new Date()) return null
+            const diffDays = Math.max(0, Math.ceil((trialDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+            const formattedDate = trialDate.toLocaleDateString(dateLocale, { day: '2-digit', month: 'long', year: 'numeric' })
+            return (
+              <div className="mb-8 p-5 rounded-lg border border-line bg-indigo-soft flex items-center gap-4">
+                <div className="w-10 h-10 rounded-full bg-indigo-soft flex items-center justify-center flex-shrink-0">
+                  <Zap className="w-5 h-5 text-indigo-text" />
+                </div>
+                <div>
+                  <p className="text-ink font-semibold">{t('trial.title', { days: diffDays })}</p>
+                  <p className="text-indigo-text text-sm mt-0.5">{t('trial.text', { date: formattedDate })}</p>
+                </div>
+              </div>
+            )
+          })()}
 
           {/* ── Abo verwalten ──────────────────────────────────────── */}
           {hasPaid && (
-            <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line">
+            <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
               <div className="flex items-center gap-3 mb-6">
                 <CreditCard className="w-6 h-6 text-indigo-text" />
-                <h2 className="text-2xl font-semibold text-ink">{t('subscription.title')}</h2>
+                <h2 className="text-xl font-semibold text-ink">{t('subscription.title')}</h2>
               </div>
 
               {/* Status: Lifetime > Gratiszeit (Promo) > Abo */}
@@ -971,6 +1003,7 @@ function DashboardPageInner() {
                   <p className="text-xs text-ink-faint mt-3">{t('subscription.redirectNote')}</p>
                 </>
               ) : !lifetimeAccess && promoAccessUntil ? (
+                <div className="flex flex-wrap gap-3">
                 <button
                   onClick={handlePayment}
                   disabled={redirectingToPayment}
@@ -980,65 +1013,86 @@ function DashboardPageInner() {
                     ? <><RefreshCw className="w-4 h-4 animate-spin" /> {t('subscription.redirecting')}</>
                     : <>{t('subscription.subscribeButton')}</>}
                 </button>
+                <Link href="/redeem" className="ft-btn ft-btn--ghost">{t('promoAccess.redeemButton')}</Link>
+                </div>
               ) : null}
             </div>
           )}
+            </>
+          )}
 
-          {/* ── CLI ───────────────────────────────────────────────── */}
-          <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line relative overflow-hidden">
-            {/* Coming Soon Overlay */}
-            <div className="absolute inset-0 bg-surface z-10 flex flex-col items-center justify-center gap-3 rounded-lg">
-              <span className="text-4xl"></span>
-              <span className="text-ink font-semibold text-2xl">{t('cli.comingSoonBadge')}</span>
-              <span className="text-ink-muted text-sm text-center max-w-xs px-4">
-                {t('cli.comingSoonText')}
-              </span>
+          {tab === 'account' && (
+            <>
+          {/* ── Community Name ────────────────────────────────── */}
+          <div className="bg-surface border border-line rounded-lg p-5 sm:p-8 mb-6">
+            <div className="flex items-center gap-3 mb-4">
+              <Globe className="w-5 h-5 text-indigo-text" />
+              <h2 className="text-xl font-semibold text-ink">{t('communityName.title')}</h2>
             </div>
-            {/* Blurred background preview */}
-            <h2 className="text-2xl font-semibold text-ink mb-4 blur-sm select-none">{t('cli.title')}</h2>
-            <p className="text-ink-muted mb-4 blur-sm select-none">{t('cli.intro')}</p>
-            <div className="bg-surface rounded-sm p-4 mb-4 blur-sm select-none">
-              <code className="text-success font-mono text-sm">pip install frametrain-cli</code>
-            </div>
-            <div className="bg-surface rounded-sm p-4 blur-sm select-none">
-              <code className="text-success font-mono text-sm">frametrain verify-key ft_sk_xxxxxxxxxxxx</code>
-            </div>
+            <p className="text-ink-muted text-sm mb-4">{t('communityName.subtitle')}</p>
+
+            {communityNameInput && !editingCommunityName && (
+              <div className="flex items-center gap-2 px-4 py-3 mb-4 bg-ghost-fill border border-line rounded-sm">
+                <Check className="w-4 h-4 text-success flex-shrink-0" />
+                <p className="text-sm text-success">
+                  {t.rich('communityName.saved', { name: communityNameInput, b: (chunks) => <strong>{chunks}</strong> })}
+                </p>
+              </div>
+            )}
+
+            {!communityNameInput || editingCommunityName ? (
+              <div className="space-y-3">
+                <div className="flex items-start gap-2 p-3 bg-indigo-soft border border-line rounded-sm">
+                  <Lightbulb className="w-4 h-4 text-indigo-text flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-indigo-text">{!communityNameInput ? t('communityName.hintNew') : t('communityName.hintEdit')}</p>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={communityNameInput}
+                    onChange={(e) => {
+                      let val = e.target.value.replace(/[^a-z0-9_\-.]/gi, '').slice(0, 40)
+                      if (val.startsWith('@')) val = val.slice(1)
+                      setCommunityNameInput(val)
+                    }}
+                    placeholder={t('communityName.placeholder')}
+                    maxLength={40}
+                    className="flex-1 min-w-0 px-4 py-2.5 bg-surface border border-line border border-line rounded-sm text-ink text-sm placeholder-ink-faint focus:outline-none focus:border-line-strong"
+                  />
+                  <button
+                    onClick={handleSaveCommunityName}
+                    disabled={savingCommunityName || !communityNameInput.trim()}
+                    className="press px-5 py-2.5 rounded-sm bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge font-medium transition duration-200 ease-out   disabled:opacity-60"
+                  >
+                    {savingCommunityName ? <Loader2 className="w-4 h-4 animate-spin" /> : t('communityName.saveButton')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between px-4 py-3 bg-surface border border-line border border-line rounded-sm">
+                <span className="text-ink text-sm">@{communityNameInput}</span>
+                <button
+                  onClick={() => setEditingCommunityName(true)}
+                  className="p-2 rounded-sm hover:bg-surface-raised text-ink-muted hover:text-ink transition-colors"
+                  title={t('communityName.changeNameTitle')}
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
 
+          {user?.email && <DeleteAccountCard email={user.email} hasSubscription={hasSubscription} />}
+            </>
+          )}
+
+          {tab === 'support' && (
+            <>
           {/* ── SUPPORT ──────────────────────────────────────────── */}
           <div id="support-section" className="bg-surface border border-line rounded-lg border border-line overflow-hidden">
-            {/* Header */}
-            <button
-              onClick={() => {
-                const opening = !supportOpen
-                setSupportOpen(opening)
-                if (opening) {
-                  // Mark all tickets seen
-                  getAll().forEach(t => {
-                    localStorage.setItem(`ft_ticket_seen_${t.ticket_id}`, Date.now().toString())
-                  })
-                  setSupportBadge(0)
-                }
-              }}
-              className="w-full flex items-center justify-between px-8 py-6 hover:bg-ghost-fill transition-colors relative"
-            >
-              {/* Unread admin reply badge */}
-              {supportBadge > 0 && !supportOpen && (
-                <span className="absolute top-3 right-16 flex items-center justify-center w-5 h-5 rounded-full bg-danger text-ink text-[11px] font-semibold animate-enter">
-                  {supportBadge}
-                </span>
-              )}
-              <div className="flex items-center gap-3">
-                <MessageCircle className="w-6 h-6 text-indigo-text" />
-                <h2 className="text-2xl font-semibold text-ink">{t('support.title')}</h2>
-                {storedTickets.length > 0 && (
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-soft text-indigo-text border border-line">
-                    {t('support.ticketCount', { count: storedTickets.length })}
-                  </span>
-                )}
-              </div>
-              <ChevronDown className={`w-5 h-5 text-ink-muted transition-transform duration-200 ${supportOpen ? 'rotate-180' : ''}`} />
-            </button>
+            <div className="flex items-center gap-3 px-5 sm:px-8 py-6">
+              <MessageCircle className="w-6 h-6 text-indigo-text" aria-hidden="true" />
+              <h2 className="text-xl font-semibold text-ink m-0">{t('support.title')}</h2>
+            </div>
 
             {supportOpen && (
               <div className="border-t border-line">
@@ -1230,8 +1284,8 @@ function DashboardPageInner() {
               </div>
             )}
           </div>
-
-          {user?.email && <DeleteAccountCard email={user.email} hasSubscription={hasSubscription} />}
+            </>
+          )}
 
         </div>
       </main>

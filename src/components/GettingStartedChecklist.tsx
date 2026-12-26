@@ -21,7 +21,7 @@ export const DOWNLOAD_FLAG = 'ft_app_downloaded'
 type StepKey = 'download' | 'connect' | 'dataset' | 'train' | 'test'
 
 const STEPS: { key: StepKey; href: string; external?: boolean }[] = [
-  { key: 'download', href: '/download' },
+  { key: 'download', href: '/start' },
   { key: 'connect', href: '/start' },
   { key: 'dataset', href: '/docs#dataset-builder' },
   { key: 'train', href: youtubeWatchUrl(VIDEOS.train), external: true },
@@ -56,6 +56,8 @@ export function GettingStartedChecklist({ userId, appConnected, appDownloaded }:
   const isDone = (k: StepKey) => !!(auto[k] || manual[k])
   const done = STEPS.filter((s) => isDone(s.key)).length
   const total = STEPS.length
+  // Nur der nächste offene Schritt ist ausgeklappt
+  const next = STEPS.find((s) => !isDone(s.key))?.key
 
   if (hidden) return null
 
@@ -66,7 +68,7 @@ export function GettingStartedChecklist({ userId, appConnected, appDownloaded }:
   }
 
   return (
-    <section className="mb-8 rounded-xl border border-line bg-surface p-6 sm:p-8" aria-labelledby="checklist-title">
+    <section className="mb-6 rounded-lg border border-line bg-surface p-5 sm:p-8" aria-labelledby="checklist-title">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="ft-label m-0">{t('label')}</p>
@@ -100,7 +102,7 @@ export function GettingStartedChecklist({ userId, appConnected, appDownloaded }:
           const isAuto = !!auto[s.key]
           const linkCls = 'ft-link inline-flex items-center gap-1 text-[14px] font-medium'
           return (
-            <li key={s.key} className="py-4 border-b border-line flex items-start gap-4">
+            <li key={s.key} className="py-3 border-b border-line last:border-b-0 flex items-start gap-4">
               <button
                 type="button"
                 onClick={() => !isAuto && toggle(s.key)}
@@ -118,7 +120,7 @@ export function GettingStartedChecklist({ userId, appConnected, appDownloaded }:
                   {t(`steps.${s.key}.title`)}
                   {isAuto && <span className="ml-2 ft-data text-success no-underline">{t('auto')}</span>}
                 </p>
-                {!d && (
+                {s.key === next && (
                   <>
                     <p className="m-0 mt-1 text-[14px] leading-[22px] text-ink-muted">{t(`steps.${s.key}.text`)}</p>
                     <div className="mt-2">
