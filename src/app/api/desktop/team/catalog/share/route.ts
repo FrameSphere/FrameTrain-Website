@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 // den Team-Speicher gelegt wurden.
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`team-share:${ip}`, 300, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`team-share:${ip}`, 300, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   const body = await req.json().catch(() => ({}))

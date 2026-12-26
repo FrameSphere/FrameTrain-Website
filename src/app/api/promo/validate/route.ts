@@ -16,8 +16,8 @@ export async function POST(req: NextRequest) {
 
     // Brute-Force-Schutz: pro User UND pro IP limitieren
     const ip = getClientIp(req.headers)
-    const byUser = rateLimit(`promo:user:${user.userId}`, 10, 10 * 60 * 1000) // 10 Versuche / 10 Min
-    const byIp = rateLimit(`promo:ip:${ip}`, 30, 10 * 60 * 1000)              // 30 Versuche / 10 Min
+    const byUser = await rateLimit(`promo:user:${user.userId}`, 10, 10 * 60 * 1000) // 10 Versuche / 10 Min
+    const byIp = await rateLimit(`promo:ip:${ip}`, 30, 10 * 60 * 1000)              // 30 Versuche / 10 Min
     if (!byUser.ok || !byIp.ok) {
       const retryAfter = Math.max(byUser.retryAfterSeconds, byIp.retryAfterSeconds)
       return NextResponse.json(

@@ -175,7 +175,7 @@ export async function GET(req: NextRequest) {
     // feuert daraufhin (nur mit Consent) genau ein sign_up-Event.
     const nextPath = safeNextPath(req.cookies.get(POST_LOGIN_COOKIE)?.value)
     const destination =
-      nextPath ?? (user.hasPaid ? '/dashboard' : '/payment') + (isNewUser ? '?signup=github' : '')
+      nextPath ?? (!user.hasPaid ? '/payment' : isNewUser ? '/start' : '/dashboard') + (isNewUser ? '?signup=github' : '')
 
     const response = NextResponse.redirect(`${baseUrl}${destination}`, {
       headers: { 'Set-Cookie': cookieValue },

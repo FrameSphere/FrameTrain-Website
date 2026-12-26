@@ -11,6 +11,19 @@ const intlMiddleware = createIntlMiddleware(routing)
 // auch Preview-Deployments (frame-train-git-*.vercel.app) mit umgeleitet.
 const LEGACY_HOST = 'frame-train.vercel.app'
 
+// Nur diese Origins dürfen Anfragen MIT Cookies (Credentials) stellen. Andere
+// Origins (Desktop-App, Admin-Tools) bekommen weiterhin CORS, aber ohne
+// Credentials – sie authentifizieren sich per API-Key/Token, nicht per Cookie.
+// So kann keine fremde Seite im Namen eingeloggter Nutzer Antworten lesen.
+const CREDENTIAL_ORIGINS = new Set(
+  [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    'https://frame-train.com',
+    'https://www.frame-train.com',
+    process.env.NODE_ENV !== 'production' ? 'http://localhost:5001' : undefined,
+  ].filter((o): o is string => Boolean(o)).map((o) => o.replace(/\/$/, ''))
+)
+
 export function middleware(request: NextRequest) {
   // Permanenter Redirect der alten Domain auf frame-train.com – konsolidiert
   // SEO-Signale und verhindert getrennte Cookies/Sessions durch Parallelbetrieb.
@@ -42,23 +55,25 @@ export function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/api')) {
     const origin = request.headers.get('origin')
 
+    const allowCredentials = !!origin && CREDENTIAL_ORIGINS.has(origin)
+
     if (request.method === 'OPTIONS') {
-      return new NextResponse(null, {
-        status: 200,
-        headers: {
-          'Access-Control-Allow-Origin': origin || '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token',
-          'Access-Control-Allow-Credentials': 'true',
-          'Access-Control-Max-Age': '86400',
-        },
-      })
+      const headers: Record<string, string> = {
+        'Access-Control-Allow-Origin': origin || '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token',
+        'Access-Control-Max-Age': '86400',
+        Vary: 'Origin',
+      }
+      if (allowCredentials) headers['Access-Control-Allow-Credentials'] = 'true'
+      return new NextResponse(null, { status: 200, headers })
     }
 
     const response = NextResponse.next()
     if (origin) {
       response.headers.set('Access-Control-Allow-Origin', origin)
-      response.headers.set('Access-Control-Allow-Credentials', 'true')
+      response.headers.set('Vary', 'Origin')
+      if (allowCredentials) response.headers.set('Access-Control-Allow-Credentials', 'true')
     }
     return response
   }

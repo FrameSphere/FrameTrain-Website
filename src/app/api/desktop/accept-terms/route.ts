@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 // Zustimmung zur aktuellen Fassung. Wer schon zugestimmt hat, bleibt unverändert.
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`accept-terms:${ip}`, 10, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`accept-terms:${ip}`, 10, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   const { apiKey } = await req.json().catch(() => ({}))

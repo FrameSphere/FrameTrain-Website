@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 // ob der Platz noch auf diesem Geraet aktiv ist (sonst meldet die App ab).
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`desktop-team:${ip}`, 120, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`desktop-team:${ip}`, 120, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   const { apiKey, deviceId } = await req.json().catch(() => ({}))

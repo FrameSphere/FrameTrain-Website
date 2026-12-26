@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 // kann nur der Inhaber im Dashboard.
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`seat-password:${ip}`, 10, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`seat-password:${ip}`, 10, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'Zu viele Versuche. Bitte warte kurz.' }, { status: 429 })
   }
   const { apiKey, password } = await req.json().catch(() => ({}))

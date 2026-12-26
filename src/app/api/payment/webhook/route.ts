@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
-import { generateApiKey } from '@/lib/api-key'
+import { restoreKeys } from '@/lib/desktop-login'
 import { consumeRedemptionSlot } from '@/lib/promo'
 import { sendServerPurchase } from '@/lib/server-analytics'
 import { sendContractConfirmation } from '@/lib/legal-emails'
@@ -14,27 +14,6 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   // @ts-ignore
   apiVersion: '2024-06-20',
 })
-
-// Helper: API Key generieren und für User anlegen (idempotent)
-// WICHTIG: generateApiKey() nutzt crypto.randomBytes (kryptographisch
-// sicher). Math.random() darf hier NIE verwendet werden, da der Key
-// als Authentifizierungs-Credential für die Desktop-App dient und mit
-// Math.random() theoretisch vorhersagbar/erratbar wäre.
-async function ensureApiKey(userId: string, email: string) {
-  const existing = await prisma.apiKey.findFirst({
-    where: { userId, isActive: true },
-  })
-  if (existing) return existing
-
-  return prisma.apiKey.create({
-    data: {
-      userId,
-      key: generateApiKey(),
-      isActive: true,
-      createdAt: new Date(),
-    },
-  })
-}
 
 // Helper: Promo-Einlösung nach erfolgreichem Checkout finalisieren.
 // Erst hier wird der Code wirklich "verbraucht" — abgebrochene Checkouts
@@ -234,7 +213,7 @@ export async function POST(req: NextRequest) {
         })
 
         // API Key erstellen (idempotent)
-        await ensureApiKey(user.id, user.email)
+        await restoreKeys(prisma, user.id)
 
         // Falls ein Promo-Code im Spiel war: Einlösung jetzt final verbuchen
         await finalizePromoRedemption(session, user.id)
@@ -409,7 +388,7 @@ export async function POST(req: NextRequest) {
           if (!user.hasPaid) {
             // Reaktivieren falls es zwischenzeitlich deaktiviert wurde
             updates.hasPaid = true
-            await ensureApiKey(user.id, user.email)
+            await restoreKeys(prisma, user.id)
           }
           // Trial ist vorbei, sobald die erste echte Abrechnung durchläuft
           if (user.subscriptionTrialEnd && (invoice as any).billing_reason !== 'subscription_create') {

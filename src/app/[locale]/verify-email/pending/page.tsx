@@ -44,7 +44,7 @@ export default function VerifyEmailPendingPage() {
       // Kauf-Seite den User noch für unbestätigt und schickt ihn zurück.
       await refreshUserRef.current()
       // Kurz die Erfolgsmeldung stehen lassen, damit der Sprung nicht abrupt wirkt.
-      setTimeout(() => router.replace(hasPaid ? '/dashboard' : '/payment'), 1400)
+      setTimeout(() => router.replace(hasPaid ? '/start' : '/payment'), 1400)
     },
     [router]
   )

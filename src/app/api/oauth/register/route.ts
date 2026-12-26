@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   const ip = (req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim()
-  const rl = rateLimit(`oauth-register:${ip}`, 30, 60 * 60 * 1000)
+  const rl = await rateLimit(`oauth-register:${ip}`, 30, 60 * 60 * 1000)
   if (!rl.ok) {
     const res = corsJson({ error: 'too_many_requests', error_description: 'Too many registrations' }, { status: 429 })
     res.headers.set('Retry-After', String(rl.retryAfterSeconds))

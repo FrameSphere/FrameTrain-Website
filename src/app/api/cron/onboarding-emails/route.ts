@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/resend'
 import { ONBOARDING_STEPS, onboardingMail, type Locale } from '@/lib/onboarding-emails'
 import { unsubscribeApiUrl, unsubscribePageUrl } from '@/lib/email-unsubscribe'
+import { bearerEquals } from '@/lib/secure-compare'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -21,7 +22,7 @@ const MAX_PER_RUN = 100
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET
   if (!cronSecret) return NextResponse.json({ error: 'CRON_SECRET nicht konfiguriert' }, { status: 503 })
-  if (req.headers.get('authorization') !== `Bearer ${cronSecret}`) {
+  if (!bearerEquals(req.headers.get('authorization'), cronSecret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -50,6 +51,7 @@ export async function GET(req: NextRequest) {
       stripeSubscriptionId: true,
       lifetimeAccess: true,
       apiKeys: { where: { lastUsedAt: { not: null } }, select: { id: true }, take: 1 },
+      appDownloads: { select: { id: true }, take: 1 },
     },
     orderBy: { createdAt: 'asc' },
     take: MAX_PER_RUN,
@@ -73,6 +75,7 @@ export async function GET(req: NextRequest) {
     const mail = onboardingMail(due.step, {
       locale,
       appConnected: u.apiKeys.length > 0,
+      downloaded: u.appDownloads.length > 0,
       trialEndsAt: u.promoAccessUntil,
       registeredAt: u.createdAt,
       unsubscribeUrl: unsubscribePageUrl(u.id, locale),

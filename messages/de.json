@@ -122,7 +122,7 @@
         "metaTitle": "Datenschutzerklärung – FrameTrain",
         "metaDescription": "Welche Daten FrameTrain auf der Website und in der Desktop-App verarbeitet, wozu, wie lange und welche Rechte du hast.",
         "heading": "Datenschutzerklärung",
-        "lastUpdated": "Stand: Oktober 2026",
+        "lastUpdated": "Stand: Dezember 2026",
         "courtesyNote": "",
         "controller": {
             "heading": "1. Verantwortlicher",
@@ -153,7 +153,7 @@
             {
                 "heading": "4. Kundenkonto",
                 "paragraphs": [
-                    "Für ein Konto verarbeiten wir: E-Mail-Adresse, Passwort (nur als bcrypt-Hash), gegebenenfalls ein separates Desktop-Passwort (ebenfalls gehasht), die Art der Anmeldung, den Bestätigungsstatus deiner E-Mail, die gewählte E-Mail-Sprache, den Zeitpunkt deiner Zustimmung zu AGB und Datenschutzerklärung, deinen optionalen Community-Namen, deine API-Keys (Lizenzschlüssel) mit dem Zeitpunkt der letzten Nutzung sowie Angaben zu Testphase, Gutscheinen und Abo-Status.",
+                    "Für ein Konto verarbeiten wir: E-Mail-Adresse, Passwort (nur als bcrypt-Hash), gegebenenfalls ein separates Desktop-Passwort (ebenfalls gehasht), die Art der Anmeldung, den Bestätigungsstatus deiner E-Mail, die gewählte E-Mail-Sprache, den Zeitpunkt deiner Zustimmung zu AGB und Datenschutzerklärung, deinen optionalen Community-Namen, deine API-Keys (Lizenzschlüssel) mit dem Zeitpunkt der letzten Nutzung, die mit der Desktop-App verbundenen Geräte (Geräte-Kennung, Gerätename, Betriebssystem, App-Version, letzte Nutzung), deine App-Downloads (System, Dateityp, Version, Zeitpunkt) sowie Angaben zu Testphase, Gutscheinen und Abo-Status.",
                     "Rechtsgrundlage ist die Erfüllung des Vertrags (Art. 6 Abs. 1 lit. b DSGVO). Ohne diese Daten können wir dir kein Konto und keine Lizenz bereitstellen.",
                     "Die Datenbank liegt bei Supabase (Supabase Inc., USA) in einem Rechenzentrum in der EU (Irland).",
                     "Wir speichern die Daten, solange dein Konto besteht. Du kannst dein Konto jederzeit im Dashboard unter „Konto löschen“ entfernen. Ausgenommen sind Zahlungsdaten, die wir aufbewahren müssen (siehe Abschnitt 6)."
@@ -193,7 +193,7 @@
             {
                 "heading": "9. Desktop-App",
                 "paragraphs": [
-                    "Anmeldung und Lizenzprüfung: Die App sendet deine Anmeldedaten bzw. deinen API-Key an frame-train.com, um deine Lizenz zu prüfen (Art. 6 Abs. 1 lit. b DSGVO).",
+                    "Anmeldung und Lizenzprüfung: Die App sendet deine Anmeldedaten bzw. deinen API-Key oder Geräteschlüssel zusammen mit Geräte-Kennung, Gerätename, Betriebssystem und App-Version an frame-train.com, um dich anzumelden und deine Lizenz zu prüfen (Art. 6 Abs. 1 lit. b DSGVO). Verbundene Geräte kannst du im Dashboard jederzeit trennen; die Angaben dazu werden dann gelöscht.",
                     "Automatische Fehlerberichte (nur mit Einwilligung): Die Funktion ist standardmäßig ausgeschaltet. Du kannst sie bei der Registrierung per Checkbox oder in der App unter Einstellungen › Support mit dem Schalter „Fehler automatisch melden“ einschalten und jederzeit wieder ausschalten; der Widerruf wirkt sofort für die Zukunft. Deine Wahl speichern wir mit Zeitpunkt in deinem Konto; sie gilt auf all deinen Geräten. Beim Login übernimmt die App die Einstellung aus deinem Konto, ein Umschalten in der App wird sofort wirksam und in dein Konto übertragen. Schaltest du offline um, wird die Änderung beim nächsten Login nachgereicht und hat Vorrang, damit ein Widerruf nicht verloren geht. Ist sie eingeschaltet, sendet die App bei einem Fehler: Fehlertyp, Titel und Fehlermeldung, Stacktrace, den betroffenen App-Bereich, App-Version, Plattform und Zeitpunkt. Eine Nutzer-ID oder E-Mail-Adresse wird nicht mitgesendet. Stacktraces können aber Dateipfade enthalten, in denen zum Beispiel dein Benutzername auf dem Rechner vorkommt. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).",
                     "Manuelle Fehlerberichte: Wenn du in der App ausdrücklich einen Fehlerbericht abschickst, zeigt dir die App vorher genau an, was gesendet wird. Je nach Bereich sind das das Trainingsskript, die Ausgaben bzw. letzten Ereignisse des Trainings, die Trainingskonfiguration und ein Diagnosetext. Darin können Dateipfade, Datensatznamen und Ausschnitte aus Daten enthalten sein. Bitte prüfe die Vorschau, bevor du sendest. Rechtsgrundlage ist deine Einwilligung durch das Absenden (Art. 6 Abs. 1 lit. a DSGVO).",
                     "Fehlerberichte gehen an unser Ticketsystem auf Cloudflare Workers (siehe Abschnitt 8). Wir nutzen sie nur zur Fehlerbehebung und Produktverbesserung und löschen sie, sobald sie dafür nicht mehr gebraucht werden.",
@@ -1016,7 +1016,7 @@
             "confirmPasswordLabel": "Passwort bestätigen",
             "confirmPasswordPlaceholder": "Passwort wiederholen",
             "passwordPlaceholder": "Mindestens 8 Zeichen",
-            "submit": "Weiter zur E-Mail-Bestätigung",
+            "submit": "Weiter",
             "submitLoading": "Lädt...",
             "promoHint": "Gutschein-Code (Gratismonate, Rabatt oder Lifetime)? Nach der Registrierung hier einlösen:",
             "promoCta": "Code einlösen",
@@ -1030,7 +1030,11 @@
             "oauthConsentNotice": "Mit der Registrierung über einen dieser Anbieter bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren <terms>AGB</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
             "errors": {
                 "passwordMismatch": "Passwörter stimmen nicht überein",
-                "registrationFailed": "Registrierung fehlgeschlagen"
+                "registrationFailed": "Registrierung fehlgeschlagen",
+                "oauth_cancelled": "Anmeldung abgebrochen.",
+                "oauth_failed": "OAuth-Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
+                "no_email": "Keine E-Mail-Adresse vom Anbieter erhalten. Bitte stelle sicher, dass deine E-Mail öffentlich ist.",
+                "server_error": "Serverfehler beim OAuth-Login. Bitte versuche es erneut."
             },
             "trialEyebrow": "14 Tage kostenlos",
             "trialHeading": "Teste FrameTrain kostenlos.",
@@ -1044,7 +1048,10 @@
             "promoPlaceholder": "z. B. REDDIT-FT-01",
             "promoNote": "Wir merken uns den Code. Du löst ihn nach der Bestätigung im Dashboard ein – Rabatte gelten beim Abo-Abschluss.",
             "promoDetected": "Code {code} erkannt",
-            "onboardingNotice": "Nach der Anmeldung schicken wir dir in den ersten zwei Wochen höchstens vier kurze Tipps zum Einstieg. Abbestellen geht mit einem Klick in jeder Mail."
+            "onboardingNotice": "Nach der Anmeldung schicken wir dir in den ersten zwei Wochen höchstens vier kurze Tipps zum Einstieg. Abbestellen geht mit einem Klick in jeder Mail.",
+            "passwordShow": "Anzeigen",
+            "passwordHide": "Verbergen",
+            "moreOptions": "Gutscheincode oder Fehlerberichte (optional)"
         },
         "verifyEmail": {
             "banner": {
@@ -1065,7 +1072,7 @@
                 "genericError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
                 "alreadyVerified": "Deine E-Mail-Adresse war bereits bestätigt.",
                 "success": "Deine E-Mail-Adresse wurde erfolgreich bestätigt.",
-                "continueButton": "Weiter zum Dashboard",
+                "continueButton": "Weiter zur App",
                 "continuePayment": "Weiter zur Kauf-Seite",
                 "continueLogin": "Zur Anmeldung"
             },
@@ -1346,7 +1353,7 @@
             },
             "why": {
                 "title": "Warum diese Schritte?",
-                "text": "macOS blockiert Apps von nicht-verifizierten Entwicklern. FrameTrain ist Open Source und vollständig sicher. Wir arbeiten an der offiziellen Apple-Signierung für zukünftige Versionen."
+                "text": "macOS blockiert Apps von nicht-verifizierten Entwicklern. Wir arbeiten an der offiziellen Apple-Signierung für zukünftige Versionen."
             }
         },
         "windows": {
@@ -1383,7 +1390,7 @@
             },
             "why": {
                 "title": "Warum diese Warnung?",
-                "text": "Windows SmartScreen schützt vor unbekannten Apps. FrameTrain ist sicher und Open Source. Wir arbeiten an der offiziellen Microsoft-Signierung für zukünftige Versionen."
+                "text": "Windows SmartScreen schützt vor unbekannten Apps. Wir arbeiten an der offiziellen Microsoft-Signierung für zukünftige Versionen."
             }
         },
         "linux": {
@@ -7248,7 +7255,7 @@
             "title": "Deine API-Keys",
             "regenerateButton": "Neuen Key generieren",
             "regenerating": "Generiere...",
-            "confirmRegenerate": "Möchtest du wirklich einen neuen API-Key generieren? Der alte wird ungültig!",
+            "confirmRegenerate": "Möchtest du wirklich einen neuen API-Key generieren? Der alte wird ungültig, und alle verbundenen Geräte müssen sich neu anmelden.",
             "successRegenerate": "Neuer API-Key erfolgreich generiert!",
             "errorRegenerate": "Fehler beim Generieren des neuen Keys",
             "emptyText1": "Du hast noch keine API-Keys.",
@@ -7293,7 +7300,7 @@
         },
         "desktopPassword": {
             "title": "Desktop-App Passwort",
-            "description": "Da du dich über Google oder GitHub angemeldet hast, brauchst du ein separates Passwort für die Desktop-App. Setze es einmalig hier und nutze es dann beim Login in der App.",
+            "description": "Nur nötig, wenn dich die App nach API-Key und Passwort fragt (Versionen vor 1.13). Neuere Versionen melden sich über den Browser an.",
             "newPasswordLabel": "Neues Desktop-Passwort",
             "newPasswordPlaceholder": "Mindestens 6 Zeichen",
             "confirmLabel": "Passwort bestätigen",
@@ -7388,8 +7395,8 @@
                 },
                 "connect": {
                     "title": "In der App anmelden",
-                    "text": "Mit deiner E-Mail oder deinem API-Key – das haken wir automatisch ab.",
-                    "cta": "Installation ansehen"
+                    "text": "Die App verbindet sich mit deinem Konto. Das haken wir automatisch ab.",
+                    "cta": "Schritt für Schritt"
                 },
                 "dataset": {
                     "title": "Ersten Datensatz anlegen",
@@ -7437,6 +7444,15 @@
             "heading": "KI-Verbindungen",
             "description": "FrameTrain mit Claude oder ChatGPT steuern und verbundene Assistenten verwalten.",
             "open": "Öffnen"
+        },
+        "devices": {
+            "title": "Verbundene Geräte",
+            "text": "Hier bist du in der Desktop-App angemeldet.",
+            "lastUsed": "Zuletzt genutzt: {date}",
+            "version": "Version {version}",
+            "remove": "Trennen",
+            "confirm": "„{device}“ wirklich trennen? Du musst dich dort neu anmelden.",
+            "error": "Das Gerät konnte nicht getrennt werden. Versuch es gleich noch einmal."
         }
     },
     "Home": {
@@ -7559,7 +7575,7 @@
                 {
                     "number": "01",
                     "title": "Installieren & Registrieren",
-                    "description": "Registriere dich, starte für 4,99 €/Monat und lade die Desktop-App herunter."
+                    "description": "Registriere dich, teste 14 Tage kostenlos und lade die Desktop-App herunter."
                 },
                 {
                     "number": "02",
@@ -9996,6 +10012,14 @@
         "aiConnections": {
             "title": "KI-Verbindungen – FrameTrain",
             "description": "Verbinde Claude und ChatGPT mit der FrameTrain-App auf deinem Rechner und verwalte verbundene Clients."
+        },
+        "start": {
+            "title": "FrameTrain einrichten",
+            "description": "App laden, installieren und anmelden: dein Start mit FrameTrain."
+        },
+        "connect": {
+            "title": "Desktop-App verbinden",
+            "description": "Bestätige die Anmeldung der FrameTrain Desktop-App."
         }
     },
     "OAuthConsent": {
@@ -11637,5 +11661,159 @@
         "full": "Alle Plätze sind vergeben. Schreib uns, wenn du mehr brauchst.",
         "nameRequired": "Gib einen Namen an.",
         "genericError": "Das hat nicht geklappt. Versuch es noch einmal."
+    },
+    "Start": {
+        "zones": [
+            "Im Browser",
+            "An deinem Computer",
+            "In der App"
+        ],
+        "os": {
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "later": "Später weitermachen",
+        "loading": "Lädt …",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "promo": "Dein Code {code} wartet. Jetzt einlösen",
+        "footer": {
+            "support": "Hilfe",
+            "imprint": "Impressum",
+            "privacy": "Datenschutz"
+        },
+        "phone": {
+            "title": "Weiter am Computer",
+            "text": "FrameTrain trainiert auf deinem Rechner. Wir schicken dir den Link, dort geht es genau hier weiter.",
+            "send": "Link an mich senden",
+            "sentButton": "Gesendet",
+            "to": "An {email}",
+            "sent": "Die Mail ist unterwegs an {email}. Öffne sie an deinem Computer.",
+            "rateLimited": "Du hast den Link gerade schon angefordert. Schau in dein Postfach.",
+            "error": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+            "anyway": "Ich bin schon am Computer"
+        },
+        "load": {
+            "title": "FrameTrain für {os}",
+            "text": "Lade die App herunter. Danach zeigen wir dir jeden Handgriff.",
+            "trial": "Dein kostenloser Test läuft bis {date}. Jetzt fehlt nur noch die App.",
+            "button": "Jetzt laden",
+            "started": "Download läuft",
+            "error": "Der Download konnte nicht starten. Versuch es gleich noch einmal.",
+            "other": "Anderer Computer?",
+            "apple": "Für Macs mit Apple-Chip (M1 oder neuer).",
+            "intel": "Dein Mac scheint einen Intel-Chip zu haben. FrameTrain läuft auf dem Mac nur mit Apple-Chip (M1 oder neuer).",
+            "linuxLabel": "Paketformat",
+            "deb": "Ubuntu, Debian (.deb)",
+            "appimage": "Andere (.AppImage)"
+        },
+        "install": {
+            "title": "Jetzt installieren",
+            "text": "Ab hier arbeitest du kurz an deinem Computer. Lass diese Seite offen.",
+            "python": {
+                "title": "Python bereithalten",
+                "text": "FrameTrain braucht Python 3.10 bis 3.13. Schon installiert? Dann überspring diesen Punkt.",
+                "cta": "Python herunterladen"
+            },
+            "mac": {
+                "title": "App in „Programme“ ziehen",
+                "text": "Öffne die geladene Datei und zieh FrameTrain auf den Ordner „Programme“."
+            },
+            "windows": {
+                "title": "Geladene Datei öffnen",
+                "text": "Doppelklick auf die Datei in deinem Ordner „Downloads“."
+            },
+            "deb": {
+                "title": "Paket installieren",
+                "text": "Öffne ein Terminal und füge diesen Befehl ein."
+            },
+            "appimage": {
+                "title": "App startbar machen",
+                "text": "Öffne ein Terminal und füge diesen Befehl ein. FrameTrain startet dann direkt."
+            },
+            "unsigned": {
+                "mac": {
+                    "title": "App einmal freigeben",
+                    "text": "Drück ⌘ und Leertaste, tippe „Terminal“ und drück Enter. Füge dort diesen Befehl ein, drück Enter und gib dein Mac-Passwort ein. Beim Tippen siehst du keine Zeichen, das ist normal.",
+                    "why": "Warum? FrameTrain ist noch nicht von Apple signiert. Der Befehl hebt die Sperre nur für diese eine App auf."
+                },
+                "windows": {
+                    "title": "Windows-Hinweis bestätigen",
+                    "text": "Zeigt Windows „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Folge danach dem Installationsfenster.",
+                    "why": "Warum? FrameTrain ist noch nicht für Windows signiert, deshalb fragt Windows nach."
+                }
+            },
+            "open": {
+                "title": "FrameTrain öffnen",
+                "mac": "Du findest die App im Ordner „Programme“.",
+                "windows": "Du findest die App im Startmenü.",
+                "linux": "Du findest die App in deinem Programm-Menü oder startest sie wie oben im Terminal."
+            },
+            "next": "FrameTrain ist offen",
+            "again": "Noch einmal laden",
+            "video": "Lieber als Video ansehen"
+        },
+        "login": {
+            "badge": "Ab hier geht es in der App weiter",
+            "title": "In der App anmelden",
+            "text": "Beim ersten Start richtet sich FrameTrain ein. Das kann je nach Internet 10 bis 30 Minuten dauern. Danach fragt die App nach diesen beiden Angaben.",
+            "window": "FrameTrain, Desktop-App",
+            "key": "API-Key",
+            "keyMissing": "Du hast gerade keinen aktiven Key. Im Dashboard kannst du einen anlegen.",
+            "keyError": "Dein Key konnte nicht geladen werden. Wir versuchen es weiter.",
+            "password": "Passwort",
+            "passwordNew": "Du bist ohne eigenes Passwort angemeldet. Leg hier eins für die App fest, mindestens 8 Zeichen.",
+            "passwordShow": "Passwort anzeigen",
+            "passwordSave": "Passwort speichern",
+            "passwordError": "Das Passwort konnte nicht gespeichert werden. Versuch es noch einmal.",
+            "passwordAccount": "Dasselbe Passwort wie bei deiner Registrierung.",
+            "passwordDesktop": "Dein App-Passwort, das du festgelegt hast.",
+            "waiting": "Sobald du in der App angemeldet bist, geht es hier von selbst weiter.",
+            "back": "Zurück zur Installation",
+            "browser": {
+                "text": "Beim ersten Start richtet sich FrameTrain ein. Das kann je nach Internet 10 bis 30 Minuten dauern. Danach genügt ein Klick.",
+                "click": "„Im Browser anmelden“ anklicken",
+                "clickText": "Den Knopf findest du in FrameTrain. Dein Browser öffnet sich von selbst.",
+                "confirm": "Code vergleichen und bestätigen",
+                "confirmText": "App und Browser zeigen denselben Code. Bestätige, und du bist drin. Ohne Key und ohne Passwort."
+            },
+            "toKey": "Die App fragt nach einem API-Key",
+            "toBrowser": "Die App zeigt „Im Browser anmelden“"
+        },
+        "done": {
+            "title": "Du bist drin",
+            "text": "Die App ist mit deinem Konto verbunden. Jetzt trainierst du dein erstes Modell.",
+            "trial": "Kostenlos bis {date}, der Test endet von selbst.",
+            "video": "Erstes Modell trainieren (Video)",
+            "dashboard": "Zum Dashboard"
+        }
+    },
+    "Connect": {
+        "loading": "Lädt …",
+        "title": "Mit FrameTrain verbinden?",
+        "text": "Die Desktop-App möchte sich mit deinem Konto {email} anmelden.",
+        "code": "Dieser Code steht auch in der App",
+        "device": "Gerät",
+        "warning": "Bestätige nur, wenn du die Anmeldung gerade selbst in FrameTrain gestartet hast und der Code übereinstimmt.",
+        "approve": "Code stimmt, verbinden",
+        "deny": "Das war ich nicht",
+        "other": "Anderes Konto verwenden",
+        "doneTitle": "Verbunden",
+        "doneText": "FrameTrain meldet sich jetzt an. Du kannst diese Seite schließen und zur App wechseln.",
+        "deniedTitle": "Anmeldung abgelehnt",
+        "deniedText": "Das Gerät hat keinen Zugang zu deinem Konto bekommen.",
+        "enterTitle": "Code aus der App eingeben",
+        "enterText": "FrameTrain zeigt nach dem Klick auf „Im Browser anmelden“ einen Code mit acht Buchstaben.",
+        "enterLabel": "Code",
+        "enterButton": "Weiter",
+        "notFound": "Dieser Code ist abgelaufen oder wurde schon benutzt. Starte die Anmeldung in der App noch einmal.",
+        "rateLimited": "Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.",
+        "error": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+        "retry": "Erneut versuchen",
+        "noAccessTitle": "Dein Zugang ist abgelaufen",
+        "noAccessText": "Aktiviere dein Abo, dann kannst du die App wieder verbinden. Deine Modelle und Daten bleiben auf deinem Computer.",
+        "noAccessButton": "Abo aktivieren",
+        "dashboard": "Zum Dashboard"
     }
 }

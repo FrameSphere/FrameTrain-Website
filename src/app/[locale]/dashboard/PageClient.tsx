@@ -12,6 +12,7 @@ import { DeleteAccountCard } from '@/components/DeleteAccountCard'
 import { TermsUpdateBanner } from '@/components/TermsUpdateBanner'
 import { Footer } from '@/components/Footer'
 import { EmailVerificationBanner } from '@/components/EmailVerificationBanner'
+import { ConnectedDevices, type ConnectedDevice } from '@/components/ConnectedDevices'
 import { GettingStartedChecklist, DOWNLOAD_FLAG } from '@/components/GettingStartedChecklist'
 import { TeamSection } from '@/components/TeamSection'
 import {
@@ -126,6 +127,8 @@ function DashboardPageInner() {
   const locale = useLocale()
   const dateLocale = locale === 'de' ? 'de-DE' : 'en-US'
   const [apiKeys, setApiKeys] = useState<ApiKey[]>([])
+  const [devices, setDevices] = useState<ConnectedDevice[]>([])
+  const [downloaded, setDownloaded] = useState(false)
   const [hasPaid, setHasPaid] = useState(true)
   const [subscriptionCancelAt, setSubscriptionCancelAt] = useState<string | null>(null)
   const [lifetimeAccess, setLifetimeAccess] = useState(false)
@@ -249,6 +252,8 @@ function DashboardPageInner() {
       if (!res.ok) throw new Error()
       const data = await res.json()
       setApiKeys(data.apiKeys || [])
+      setDevices(data.devices || [])
+      setDownloaded(!!data.lastDownload)
       setHasPaid(data.hasPaid ?? true)
       setSubscriptionCancelAt(data.subscriptionCancelAt ?? null)
       setLifetimeAccess(!!data.lifetimeAccess)
@@ -389,7 +394,7 @@ function DashboardPageInner() {
     const activeKey = apiKeys.find(k => k.isActive)
     if (!activeKey) { alert(t('apiKeys.noKeyAlert')); return }
     try {
-      const res = await fetch(`/api/download-app?platform=${platform}&key=${activeKey.key}`, { credentials: 'include' })
+      const res = await fetch(`/api/download-app?platform=${platform}&source=dashboard`, { credentials: 'include' })
       if (!res.ok) { const e = await res.json(); alert(t('download.downloadFailedAlert', { message: e.message || '' })); return }
       const data = await res.json()
       if (data.download_url) {
@@ -550,7 +555,7 @@ function DashboardPageInner() {
 
           {/* ── Erste Schritte ──────────────────────────────────────── */}
           {hasPaid && user?.id && (
-            <GettingStartedChecklist userId={user.id} appConnected={apiKeys.some(k => !!k.lastUsedAt)} />
+            <GettingStartedChecklist userId={user.id} appConnected={devices.length > 0 || apiKeys.some(k => !!k.lastUsedAt)} appDownloaded={downloaded} />
           )}
 
           {/* ── Gratiszeit (Promo-Code ohne Abo) läuft ab ──────────── */}
@@ -617,9 +622,11 @@ function DashboardPageInner() {
             )
           })()}
 
+          <ConnectedDevices devices={devices} onRemoved={id => setDevices(d => d.filter(x => x.id !== id))} />
+
           {/* ── API Keys ─────────────────────────────────────────── */}
           <div className="bg-surface border border-line rounded-lg p-8 mb-8 border border-line">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div className="flex items-center">
                 <Key className="w-6 h-6 text-indigo-text mr-3" />
                 <h2 className="text-2xl font-semibold text-ink">{t('apiKeys.title')}</h2>
@@ -655,9 +662,9 @@ function DashboardPageInner() {
                     apiKey.isActive ? 'border-line' : 'border-danger bg-ghost-fill'
                   }`}>
                     <div className="flex items-center justify-between">
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <div className="flex items-center space-x-2 mb-2">
-                          <code className={`font-mono text-sm px-3 py-1 rounded border ${
+                          <code className={`font-mono text-sm px-3 py-1 rounded border min-w-0 break-all ${
                             apiKey.isActive
                               ? 'text-indigo-text bg-bg border-line'
                               : 'text-ink-faint bg-bg border-line line-through'
@@ -668,7 +675,7 @@ function DashboardPageInner() {
                             </button>
                           )}
                         </div>
-                        <div className="flex items-center space-x-4 text-sm text-ink-muted">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
                           <span>{t('apiKeys.created', { date: new Date(apiKey.createdAt).toLocaleDateString(dateLocale) })}</span>
                           {apiKey.lastUsedAt && <span>{t('apiKeys.lastUsed', { date: new Date(apiKey.lastUsedAt).toLocaleDateString(dateLocale) })}</span>}
                           {apiKey.isActive && isOAuthUser && !hasDesktopPassword ? (

@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
+  // Schlüssel-Raten verhindern: pro IP begrenzen
+  const limit = await rateLimit(`keys-verify:${getClientIp(req.headers)}`, 30, 10 * 60 * 1000)
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: 'Zu viele Anfragen', valid: false },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+    )
+  }
+
   try {
     const body = await req.json()
     const { key } = body
@@ -17,7 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Grundlegende Format-Prüfung
-    if (!key.startsWith('ft_') || key.length < 24) {
+    if (typeof key !== 'string' || !key.startsWith('ft_') || key.length < 24) {
       return NextResponse.json(
         { error: 'Ungültiges Key-Format', valid: false },
         { status: 400 }

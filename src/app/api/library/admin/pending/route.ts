@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { secretEquals } from '@/lib/secure-compare';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ function corsHeaders() {
 
 function checkAuth(req: NextRequest) {
   const token = req.headers.get('x-admin-token');
-  return token === process.env.LIBRARY_ADMIN_SECRET;
+  return secretEquals(token, process.env.LIBRARY_ADMIN_SECRET);
 }
 
 export async function OPTIONS() {

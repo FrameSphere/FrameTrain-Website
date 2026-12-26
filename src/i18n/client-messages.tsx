@@ -88,6 +88,8 @@ export const ROUTE_CLIENT_MESSAGES: Record<string, string[]> = {
   '/payment/success': ['Payment'],
   '/redeem': ['Checkout', 'Payment'],
   '/sso-welcome': ['SsoWelcome'],
+  '/start': ['Start'],
+  '/connect': ['Connect'],
 }
 
 type Msgs = Record<string, unknown>

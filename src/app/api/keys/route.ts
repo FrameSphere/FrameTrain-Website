@@ -37,10 +37,19 @@ export async function GET(req: NextRequest) {
           select: {
             id: true,
             key: true,
+            kind: true,
+            deviceName: true,
+            os: true,
+            appVersion: true,
             isActive: true,
             createdAt: true,
             lastUsedAt: true,
           },
+        },
+        appDownloads: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: { platform: true, format: true, version: true, createdAt: true },
         },
       },
     })
@@ -53,7 +62,16 @@ export async function GET(req: NextRequest) {
     const hasDesktopPassword = !!dbUser.desktopPasswordHash
 
     return NextResponse.json({
-      apiKeys: dbUser.apiKeys,
+      apiKeys: dbUser.apiKeys
+        .filter((k) => k.kind !== 'device')
+        .map(({ id, key, isActive, createdAt, lastUsedAt }) => ({ id, key, isActive, createdAt, lastUsedAt })),
+      // Geräte aus dem Browser-Login – ihr Schlüssel verlässt den Server nur einmal
+      devices: dbUser.apiKeys
+        .filter((k) => k.kind === 'device')
+        .map(({ id, deviceName, os, appVersion, isActive, createdAt, lastUsedAt }) => ({
+          id, deviceName, os, appVersion, isActive, createdAt, lastUsedAt,
+        })),
+      lastDownload: dbUser.appDownloads[0] ?? null,
       hasPaid: dbUser.hasPaid,
       subscriptionCancelAt: dbUser.subscriptionCancelAt?.toISOString() ?? null,
       subscriptionTrialEnd: dbUser.subscriptionTrialEnd?.toISOString() ?? null,

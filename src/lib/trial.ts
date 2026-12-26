@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { generateApiKey } from '@/lib/api-key'
+import { restoreKeys } from '@/lib/desktop-login'
 
 /**
  * Kostenlose Testphase ohne Zahlungsdaten.
@@ -57,10 +57,7 @@ export async function grantTrialIfEligible(userId: string): Promise<Date | null>
         data: { hasPaid: true, promoAccessUntil: until },
       })
 
-      const existingKey = await tx.apiKey.findFirst({ where: { userId, isActive: true, seat: null } })
-      if (!existingKey) {
-        await tx.apiKey.create({ data: { userId, key: generateApiKey(), isActive: true } })
-      }
+      await restoreKeys(tx, userId)
       return until
     })
   } catch (err) {

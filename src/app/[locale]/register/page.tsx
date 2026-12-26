@@ -13,13 +13,17 @@ import { useTranslations, useLocale } from 'next-intl'
 const oauthCls =
   'w-full flex items-center gap-3 h-12 px-4 rounded-pill bg-ghost-fill border border-ghost-edge text-ink hover:bg-surface-raised transition-colors duration-150 ease-out'
 
+// Heller Google-Button nach Googles Vorgaben (Farben, Logo unverändert)
+const googleCls =
+  'w-full flex items-center gap-3 h-12 px-4 rounded-pill bg-white border border-[#747775] text-[#1f1f1f] hover:bg-[#f2f2f2] transition-colors duration-150 ease-out'
+
 function OAuthButtons() {
   const t = useTranslations('Auth.oauth')
   const tRegister = useTranslations('Auth.register')
   return (
     <div>
       <div className="flex flex-col gap-2.5">
-        <a href="/api/auth/oauth/google" className={oauthCls} onClick={() => trackEvent('trial_click', { from: 'register_google' })}>
+        <a href="/api/auth/oauth/google?source=register" className={googleCls} onClick={() => trackEvent('trial_click', { from: 'register_google' })}>
           <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -29,7 +33,7 @@ function OAuthButtons() {
           <span className="font-medium text-[15px]">{t('googleRegister')}</span>
         </a>
 
-        <a href="/api/auth/oauth/github" className={oauthCls} onClick={() => trackEvent('trial_click', { from: 'register_github' })}>
+        <a href="/api/auth/oauth/github?source=register" className={oauthCls} onClick={() => trackEvent('trial_click', { from: 'register_github' })}>
           <svg className="w-5 h-5 flex-shrink-0 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
           </svg>
@@ -42,7 +46,7 @@ function OAuthButtons() {
             FS
           </span>
           <span className="font-medium text-[15px]">{t('frameSphereRegister')}</span>
-          <span className="ml-auto ft-label !text-[10px]">{t('ssoBadge')}</span>
+          <span className="ml-auto hidden sm:inline ft-label !text-[10px]">{t('ssoBadge')}</span>
         </a>
       </div>
       <p className="mt-3 text-center text-[13px] leading-5 text-ink-faint">
@@ -60,7 +64,9 @@ export default function RegisterPage() {
   const t = useTranslations('Auth.register')
   const tFields = useTranslations('Auth.fields')
   const tOauth = useTranslations('Auth.oauth')
-  const [formData, setFormData] = useState({ email: '', password: '', confirmPassword: '' })
+  const [formData, setFormData] = useState({ email: '', password: '' })
+  const [showPassword, setShowPassword] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [promoCode, setPromoCode] = useState('')
   const [promoFromLink, setPromoFromLink] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -76,17 +82,17 @@ export default function RegisterPage() {
     if (code) {
       setPromoCode(code)
       setPromoFromLink(true)
+      setMoreOpen(true)
     }
+    // Abgebrochener oder fehlgeschlagener Anbieter-Login kommt hierher zurück
+    const oauthError = new URLSearchParams(window.location.search).get('error')
+    if (oauthError && t.has(`errors.${oauthError}`)) setError(t(`errors.${oauthError}` as any))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
-
-    if (formData.password !== formData.confirmPassword) {
-      setError(t('errors.passwordMismatch'))
-      return
-    }
 
     if (!acceptedTerms) {
       setError(t('consentRequired'))
@@ -202,36 +208,58 @@ export default function RegisterPage() {
                 <label htmlFor="password" className={labelCls}>
                   {tFields('passwordLabel')}
                 </label>
+                <div className="relative">
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   autoComplete="new-password"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="ft-input"
+                  className="ft-input !pr-28"
                   placeholder={t('passwordPlaceholder')}
                   minLength={8}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-controls="password"
+                  className="absolute right-1 inset-y-0 px-3 text-[14px] font-medium text-ink-muted hover:text-ink"
+                >
+                  {showPassword ? t('passwordHide') : t('passwordShow')}
+                </button>
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="confirmPassword" className={labelCls}>
-                  {t('confirmPasswordLabel')}
+              <div className="flex flex-col gap-3 pt-1">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--indigo-button)]"
+                  />
+                  <span className="text-[14px] leading-[22px] text-ink-muted">
+                    {t.rich('consentLabel', {
+                      terms: (chunks) => <Link href="/terms" target="_blank" className="ft-link">{chunks}</Link>,
+                      privacy: (chunks) => <Link href="/privacy" target="_blank" className="ft-link">{chunks}</Link>,
+                    })}
+                  </span>
                 </label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  required
-                  autoComplete="new-password"
-                  value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  className="ft-input"
-                  placeholder={t('confirmPasswordPlaceholder')}
-                />
               </div>
 
-              {/* Gutscheincode – sichtbar, über Kanal-Links vorausgefüllt */}
+              <button type="submit" disabled={loading || !acceptedTerms} className="ft-btn ft-btn--primary w-full mt-1">
+                {loading ? t('submitLoading') : t('submit')}
+              </button>
+
+              {/* Seltener Gebrauchtes eingeklappt, damit der Weg kurz bleibt */}
+              <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+                <summary className="min-h-[44px] flex items-center justify-center text-[14px] text-ink-muted hover:text-ink cursor-pointer">
+                  {t('moreOptions')}
+                </summary>
+                <div className="flex flex-col gap-4 pt-2">
+              {/* Gutscheincode – über Kanal-Links vorausgefüllt und dann aufgeklappt */}
               <div>
                 <label htmlFor="promo" className={`${labelCls} flex items-center gap-2`}>
                   <Ticket className="w-4 h-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
@@ -258,24 +286,6 @@ export default function RegisterPage() {
                   {t('promoNote')}
                 </p>
               </div>
-
-              <div className="flex flex-col gap-3 pt-1">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--indigo-button)]"
-                  />
-                  <span className="text-[14px] leading-[22px] text-ink-muted">
-                    {t.rich('consentLabel', {
-                      terms: (chunks) => <Link href="/terms" target="_blank" className="ft-link">{chunks}</Link>,
-                      privacy: (chunks) => <Link href="/privacy" target="_blank" className="ft-link">{chunks}</Link>,
-                    })}
-                  </span>
-                </label>
-
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -285,11 +295,8 @@ export default function RegisterPage() {
                   />
                   <span className="text-[13px] leading-5 text-ink-faint">{t('diagnosticsLabel')}</span>
                 </label>
-              </div>
-
-              <button type="submit" disabled={loading || !acceptedTerms} className="ft-btn ft-btn--primary w-full mt-1">
-                {loading ? t('submitLoading') : t('submit')}
-              </button>
+                </div>
+              </details>
             </form>
 
             <p className="mt-4 mb-0 text-[12px] leading-5 text-ink-faint">{t('onboardingNotice')}</p>

@@ -16,7 +16,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  if (!rateLimit(`support-link:${user.userId}`, 30, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`support-link:${user.userId}`, 30, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   const body = await req.json().catch(() => ({}))

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
+import { secretEquals } from '@/lib/secure-compare'
 
 const prisma = new PrismaClient()
 const CODEX_SECRET = process.env.CODEX_API_KEY || ''
@@ -56,7 +57,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = req.headers.get('authorization') || ''
   const key = auth.startsWith('Bearer ') ? auth.slice(7) : ''
-  if (!CODEX_SECRET || key !== CODEX_SECRET) {
+  if (!secretEquals(key, CODEX_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

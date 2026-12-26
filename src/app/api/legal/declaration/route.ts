@@ -35,7 +35,7 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`legal-decl:${ip}`, 5, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`legal-decl:${ip}`, 5, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
 

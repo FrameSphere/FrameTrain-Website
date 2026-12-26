@@ -148,12 +148,13 @@ export async function GET(req: NextRequest) {
     const token = signToken({ userId: user.id, email: user.email })
     const cookieValue = `auth-token=${token}; HttpOnly; Path=/; Max-Age=${60 * 60 * 24 * 7}; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
 
-    // Redirect: new users go to /payment, existing paid users go to /dashboard
+    // Neue Konten (mit Testphase) → /start: laden, installieren, anmelden.
+    // Bestehende Nutzer mit Zugang → /dashboard, ohne Zugang → /payment.
     // ?signup=google signalisiert der Zielseite eine Neuregistrierung — sie
     // feuert daraufhin (nur mit Consent) genau ein sign_up-Event.
     const nextPath = safeNextPath(req.cookies.get(POST_LOGIN_COOKIE)?.value)
     const destination =
-      nextPath ?? (user.hasPaid ? '/dashboard' : '/payment') + (isNewUser ? '?signup=google' : '')
+      nextPath ?? (!user.hasPaid ? '/payment' : isNewUser ? '/start' : '/dashboard') + (isNewUser ? '?signup=google' : '')
 
     const response = NextResponse.redirect(`${baseUrl}${destination}`, {
       headers: { 'Set-Cookie': cookieValue },

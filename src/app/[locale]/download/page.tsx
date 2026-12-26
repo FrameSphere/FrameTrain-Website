@@ -94,7 +94,7 @@ export default function DownloadPage() {
     try {
       // Angemeldet: das Login-Cookie reicht. Sonst über den API-Key.
       const keyParam = useKey ? `&key=${encodeURIComponent(apiKey.trim())}` : '';
-      const response = await fetch(`/api/download-app?platform=${platform}${keyParam}`, { credentials: 'include' });
+      const response = await fetch(`/api/download-app?platform=${platform}${keyParam}&source=download`, { credentials: 'include' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || data.error || t('downloadFailedError'));
 
@@ -206,31 +206,8 @@ export default function DownloadPage() {
 
           {showDesktop && (
             <>
-              {/* ── Launch-kritischer Hinweis 1: Python ──
-                  Die Desktop-App bricht beim Pre-Flight-Check ab, wenn kein
-                  Python 3.10–3.13 installiert ist (vor allem unter Windows). Der
-                  Kasten steht bewusst ÜBER der Download-Karte. */}
-              <div className="mb-6 rounded-lg border border-warning bg-surface p-5 sm:p-6 flex items-start gap-4">
-                <AlertTriangle className="w-5 h-5 mt-0.5 text-warning flex-none" strokeWidth={1.5} aria-hidden="true" />
-                <div className="min-w-0">
-                  <h2 className="text-ink font-semibold text-[15px] m-0">
-                    {tReq('pythonLabel')} {tReq('python')}
-                  </h2>
-                  <p className="text-ink-muted text-[14px] leading-[22px] mt-1.5 mb-0">{tReq('pythonNote')}</p>
-                  <a
-                    href="https://www.python.org/downloads/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ft-link inline-flex items-center gap-1.5 mt-3 text-[14px] font-medium"
-                  >
-                    {tReq('pythonCta')}
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
               {/* ── Download-Karte ── */}
-              <div className="rounded-xl border border-line bg-surface p-6 sm:p-8 mb-8">
+              <div className="rounded-xl border border-line bg-surface p-6 sm:p-8 mb-6">
                 {/* Plattformwahl */}
                 <div className="mb-7">
                   <span className={labelCls}>{t('platformLabel')}</span>
@@ -396,6 +373,30 @@ export default function DownloadPage() {
                     <p className="m-0 text-danger text-[14px]">{error}</p>
                   </div>
                 )}
+              </div>
+
+              {/* ── Launch-kritischer Hinweis 1: Python ──
+                  Die Desktop-App bricht beim Pre-Flight-Check ab, wenn kein
+                  Python 3.10–3.13 installiert ist (vor allem unter Windows). Der
+                  Kasten steht direkt unter der Download-Karte: sichtbar, aber der
+                  Download bleibt das Erste auf der Seite. */}
+              <div className="mb-8 rounded-lg border border-warning bg-surface p-5 sm:p-6 flex items-start gap-4">
+                <AlertTriangle className="w-5 h-5 mt-0.5 text-warning flex-none" strokeWidth={1.5} aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="text-ink font-semibold text-[15px] m-0">
+                    {tReq('pythonLabel')} {tReq('python')}
+                  </h2>
+                  <p className="text-ink-muted text-[14px] leading-[22px] mt-1.5 mb-0">{tReq('pythonNote')}</p>
+                  <a
+                    href="https://www.python.org/downloads/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ft-link inline-flex items-center gap-1.5 mt-3 text-[14px] font-medium"
+                  >
+                    {tReq('pythonCta')}
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </>
           )}

@@ -53,6 +53,8 @@ model User {
   oauthAuthCodes   OAuthAuthCode[]
   oauthTokens      OAuthToken[]
   ownedTeam        Team?
+  appDownloads     AppDownload[]
+  loginRequests    DesktopLoginRequest[]
 
   @@map("users")
 }
@@ -103,6 +105,11 @@ model ApiKey {
   id         String    @id @default(cuid())
   userId     String    @map("user_id")
   key        String    @unique
+  kind       String    @default("account") // "account" = Schlüssel aus dem Dashboard (plus Passwort) | "device" = nach Browser-Login, gilt ohne Passwort nur für deviceId
+  deviceId   String?   @map("device_id")   // nur kind = "device"
+  deviceName String?   @map("device_name")
+  os         String?                       // "mac" | "windows" | "linux"
+  appVersion String?   @map("app_version")
   isActive   Boolean   @default(true) @map("is_active")
   expiresAt  DateTime? @map("expires_at")
   createdAt  DateTime  @default(now()) @map("created_at")
@@ -111,9 +118,50 @@ model ApiKey {
   user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
   seat       TeamSeat?
 
+  @@unique([userId, deviceId])
   @@index([key])
   @@index([userId])
   @@map("api_keys")
+}
+
+// Browser-Login der Desktop-App (docs/desktop-login-contract.md): Die App fragt
+// mit einem geheimen Code (nur als Hash gespeichert) nach, bis der Nutzer die
+// Anmeldung im Browser bestätigt. Nach 15 Minuten ungültig.
+model DesktopLoginRequest {
+  id             String   @id @default(cuid())
+  deviceCodeHash String   @unique @map("device_code_hash")
+  userCode       String   @unique @map("user_code") // "BCDF-GHJK", steht in App und Browser
+  status         String   @default("pending") // pending | approved | denied | consumed
+  deviceId       String   @map("device_id")
+  deviceName     String   @map("device_name")
+  os             String
+  appVersion     String   @map("app_version")
+  userId         String?  @map("user_id") // wer bestätigt hat
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("desktop_login_requests")
+}
+
+// Gestartete App-Downloads pro Konto (Klick auf der Website oder per API-Key).
+model AppDownload {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  platform  String // "mac" | "windows" | "linux"
+  format    String // Dateiendung: "dmg" | "exe" | "msi" | "deb" | "appimage" | …
+  version   String // Release-Tag, z. B. "v1.12.9"
+  source    String // "start" | "download" | "dashboard" | "api"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("app_downloads")
 }
 
 model Model {
@@ -457,6 +505,18 @@ model TeamActivity {
 
   @@index([teamId, createdAt])
   @@map("team_activities")
+}
+
+// Zentraler Rate-Limit-Zähler (src/lib/rate-limit.ts), gemeinsam für alle
+// Server-Instanzen. key = SHA-256 des Limit-Schlüssels – keine E-Mails oder IPs
+// im Klartext. Abgelaufene Zeilen räumt der Limiter selbst auf.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime @map("reset_at")
+
+  @@index([resetAt])
+  @@map("rate_limits")
 }
 
 // Anonyme Tagessummen zum Cookie-Banner (src/app/api/consent-stats).

@@ -34,6 +34,8 @@ export type OnboardingContext = {
   locale: Locale
   /** Hat sich die App schon einmal mit dem Konto angemeldet? */
   appConnected: boolean
+  /** Hat das Konto die App schon geladen? Dann führt Mail 1 zur Installation. */
+  downloaded?: boolean
   /** Ende der Testphase, nur für Mail 4 */
   trialEndsAt?: Date | null
   registeredAt: Date
@@ -88,7 +90,9 @@ function step1(ctx: OnboardingContext): Mail {
         ]
       : [
           `Install Python 3.10 to 3.13 if you don't have it yet – FrameTrain checks this on first launch.`,
-          'Download FrameTrain and sign in with your account (or the API key from your dashboard).',
+          ctx.downloaded
+            ? 'Open the installer you already downloaded and sign in with your account. The page behind the button shows every step.'
+            : 'Download FrameTrain and sign in with your account. The page behind the button shows every step.',
           'Pick a small base model and start a training run with the default settings.',
         ]
     const intro = ctx.appConnected
@@ -97,10 +101,10 @@ function step1(ctx: OnboardingContext): Mail {
     return {
       subject: 'Your first model in 15 minutes',
       html: layout(locale, ctx, `${h('Your first model in 15 minutes')}${p(intro)}${list(items)}${
-        ctx.appConnected ? button(url(locale, '/docs#first-training', 1), 'First training, step by step') : button(url(locale, '/download', 1), 'Download FrameTrain')
+        ctx.appConnected ? button(url(locale, '/docs#first-training', 1), 'First training, step by step') : button(url(locale, '/start', 1), ctx.downloaded ? 'Continue the installation' : 'Download FrameTrain')
       }${p(`Stuck during setup? The <a href="${video}" style="color:${C.indigo};">2-minute install video</a> covers the usual pitfalls.`)}`),
       text: `Your first model in 15 minutes\n\n${intro}\n\n${items.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\n${
-        ctx.appConnected ? url(locale, '/docs#first-training', 1) : url(locale, '/download', 1)
+        ctx.appConnected ? url(locale, '/docs#first-training', 1) : url(locale, '/start', 1)
       }\n\nInstall video: ${video}\n\nKarol\n\nUnsubscribe: ${ctx.unsubscribeUrl}`,
     }
   }
@@ -112,7 +116,9 @@ function step1(ctx: OnboardingContext): Mail {
       ]
     : [
         'Installiere Python 3.10 bis 3.13, falls noch nicht vorhanden – FrameTrain prüft das beim ersten Start.',
-        'Lade FrameTrain herunter und melde dich mit deinem Konto an (oder mit dem API-Key aus dem Dashboard).',
+        ctx.downloaded
+          ? 'Öffne die Datei, die du schon geladen hast, und melde dich mit deinem Konto an. Die Seite hinter dem Knopf zeigt jeden Handgriff.'
+          : 'Lade FrameTrain herunter und melde dich mit deinem Konto an. Die Seite hinter dem Knopf zeigt jeden Handgriff.',
         'Wähl ein kleines Basismodell und starte ein Training mit den Standardwerten.',
       ]
   const intro = ctx.appConnected
@@ -121,10 +127,10 @@ function step1(ctx: OnboardingContext): Mail {
   return {
     subject: 'Dein erstes Modell in 15 Minuten',
     html: layout(locale, ctx, `${h('Dein erstes Modell in 15 Minuten')}${p(intro)}${list(items)}${
-      ctx.appConnected ? button(url(locale, '/docs#first-training', 1), 'Erstes Training Schritt für Schritt') : button(url(locale, '/download', 1), 'FrameTrain herunterladen')
+      ctx.appConnected ? button(url(locale, '/docs#first-training', 1), 'Erstes Training Schritt für Schritt') : button(url(locale, '/start', 1), ctx.downloaded ? 'Installation fortsetzen' : 'FrameTrain herunterladen')
     }${p(`Hängst du bei der Installation? Das <a href="${video}" style="color:${C.indigo};">2-Minuten-Video</a> zeigt die üblichen Stolperstellen.`)}`),
     text: `Dein erstes Modell in 15 Minuten\n\n${intro}\n\n${items.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\n${
-      ctx.appConnected ? url(locale, '/docs#first-training', 1) : url(locale, '/download', 1)
+      ctx.appConnected ? url(locale, '/docs#first-training', 1) : url(locale, '/start', 1)
     }\n\nInstallations-Video: ${video}\n\nKarol\n\nAbbestellen: ${ctx.unsubscribeUrl}`,
   }
 }

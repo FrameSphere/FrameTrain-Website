@@ -10,10 +10,11 @@ import { youtubeWatchUrl, VIDEOS } from '@/lib/videos'
  * Erste-Schritte-Checkliste im Dashboard.
  *
  * Automatisch abgehakt wird nur, was die Website ohnehin weiß: Download
- * geklickt (Flag im Browser) und App angemeldet (lastUsedAt am API-Key).
+ * gestartet (am Konto gespeichert, dazu ein Flag im Browser) und App angemeldet
+ * (verbundenes Gerät oder lastUsedAt am API-Key).
  * Was in der App passiert, erfährt die Website bewusst nicht (keine
  * Nutzungs-Telemetrie) – diese Schritte hakt der Nutzer selbst ab.
- * Zustand liegt pro Nutzer im localStorage, keine DB-Änderung nötig.
+ * Diese Häkchen liegen pro Nutzer im localStorage.
  */
 export const DOWNLOAD_FLAG = 'ft_app_downloaded'
 
@@ -21,13 +22,13 @@ type StepKey = 'download' | 'connect' | 'dataset' | 'train' | 'test'
 
 const STEPS: { key: StepKey; href: string; external?: boolean }[] = [
   { key: 'download', href: '/download' },
-  { key: 'connect', href: youtubeWatchUrl(VIDEOS.install), external: true },
+  { key: 'connect', href: '/start' },
   { key: 'dataset', href: '/docs#dataset-builder' },
   { key: 'train', href: youtubeWatchUrl(VIDEOS.train), external: true },
   { key: 'test', href: '/docs/ai-training-guide/trainingsverlauf' },
 ]
 
-export function GettingStartedChecklist({ userId, appConnected }: { userId: string; appConnected: boolean }) {
+export function GettingStartedChecklist({ userId, appConnected, appDownloaded }: { userId: string; appConnected: boolean; appDownloaded: boolean }) {
   const t = useTranslations('Dashboard.checklist')
   const storeKey = `ft_checklist_${userId}`
   const [manual, setManual] = useState<Partial<Record<StepKey, boolean>>>({})
@@ -51,7 +52,7 @@ export function GettingStartedChecklist({ userId, appConnected }: { userId: stri
     } catch {}
   }
 
-  const auto: Partial<Record<StepKey, boolean>> = { download: downloaded || appConnected, connect: appConnected }
+  const auto: Partial<Record<StepKey, boolean>> = { download: downloaded || appDownloaded || appConnected, connect: appConnected }
   const isDone = (k: StepKey) => !!(auto[k] || manual[k])
   const done = STEPS.filter((s) => isDone(s.key)).length
   const total = STEPS.length

@@ -3,6 +3,16 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { signToken, setAuthCookie } from '@/lib/auth'
 import { CURRENT_TERMS_VERSION } from '@/lib/legal-version'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
+
+// Gültiger bcrypt-Hash eines zufälligen Werts: Bei unbekannter E-Mail wird
+// trotzdem verglichen, damit die Antwortzeit nicht verrät, ob es das Konto gibt.
+const DUMMY_HASH = '$2a$10$CwTycUXWue0Thq9StjUM0uJ8.b1tQvVhYQ5o0/6sQ5S7Zx8ZQdQ6G'
+
+// Eine Meldung für alle Fehlschläge (unbekannte E-Mail, falsches Passwort,
+// Konto nur per Google/GitHub) – sonst ließe sich abfragen, welche Konten existieren.
+const INVALID_CREDENTIALS =
+  'Ungültige Anmeldedaten. Falls du dich mit Google, GitHub oder FrameSphere registriert hast, melde dich bitte darüber an.'
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
@@ -12,7 +22,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { email, password, acceptedTerms } = body
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return NextResponse.json(
         { error: 'E-Mail und Passwort sind erforderlich' },
         { status: 400 }
@@ -32,33 +42,29 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // Brute-Force-Schutz: pro IP und pro Konto begrenzen
+    const ip = getClientIp(req.headers)
+    const byIp = await rateLimit(`login:ip:${ip}`, 20, 15 * 60 * 1000)
+    const byEmail = await rateLimit(`login:email:${email.trim().toLowerCase()}`, 10, 15 * 60 * 1000)
+    if (!byIp.ok || !byEmail.ok) {
+      const retryAfter = Math.max(byIp.retryAfterSeconds, byEmail.retryAfterSeconds)
+      return NextResponse.json(
+        { error: `Zu viele Anmeldeversuche. Bitte warte ${Math.ceil(retryAfter / 60)} Minuten.`, code: 'rate_limited' },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      )
+    }
+
     // Find user
     const user = await prisma.user.findUnique({
       where: { email },
     })
 
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Ungültige Anmeldedaten' },
-        { status: 401 }
-      )
-    }
+    // Immer einen bcrypt-Vergleich ausführen (gleiche Laufzeit für alle Fälle)
+    const validPassword = await bcrypt.compare(password, user?.passwordHash || DUMMY_HASH)
 
-    // OAuth-only user has no password
-    if (!user.passwordHash) {
-      const providerName = user.provider === 'google' ? 'Google' : user.provider === 'github' ? 'GitHub' : 'OAuth'
+    if (!user || !user.passwordHash || !validPassword) {
       return NextResponse.json(
-        { error: `Dieser Account wurde über ${providerName} erstellt. Bitte melde dich mit ${providerName} an.` },
-        { status: 401 }
-      )
-    }
-
-    // Check password
-    const validPassword = await bcrypt.compare(password, user.passwordHash)
-
-    if (!validPassword) {
-      return NextResponse.json(
-        { error: 'Ungültige Anmeldedaten' },
+        { error: INVALID_CREDENTIALS },
         { status: 401 }
       )
     }

@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Lösche ALLE eigenen Keys dieses Users (aktive & inaktive) — Schlüssel
+    // Lösche ALLE eigenen Keys dieses Users (aktive & inaktive, auch die der
+    // verbundenen Geräte: dort muss man sich neu anmelden) — Schlüssel
     // von Business-Plätzen bleiben, die verwaltet der Inhaber im Team-Bereich
     await prisma.apiKey.deleteMany({
       where: { userId: user.userId, seat: null },

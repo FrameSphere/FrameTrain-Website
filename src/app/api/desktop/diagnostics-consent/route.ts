@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 // (Art. 7 Abs. 1 DSGVO: Zeitpunkt in diagnosticsConsentAt).
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`diag-consent:${ip}`, 20, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`diag-consent:${ip}`, 20, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   const { apiKey, consent } = await req.json().catch(() => ({}))

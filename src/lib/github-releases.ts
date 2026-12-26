@@ -42,9 +42,12 @@ const INSTALLER_PATTERNS: Record<Platform, RegExp> = {
   linux: /\.AppImage$/i,
 }
 
-/** Installer für ein System – Quellcode-Archive zählen nicht. */
-export function findInstaller(assets: ReleaseAsset[], platform: string): ReleaseAsset | null {
-  const pattern = INSTALLER_PATTERNS[platform as Platform]
+/**
+ * Installer für ein System – Quellcode-Archive zählen nicht.
+ * `format: 'deb'` liefert unter Linux das Debian-Paket statt des AppImage.
+ */
+export function findInstaller(assets: ReleaseAsset[], platform: string, format?: string | null): ReleaseAsset | null {
+  const pattern = platform === 'linux' && format === 'deb' ? /\.deb$/i : INSTALLER_PATTERNS[platform as Platform]
   if (!pattern) return null
   return assets.find((a) => !a.name.includes('Source code') && pattern.test(a.name)) ?? null
 }

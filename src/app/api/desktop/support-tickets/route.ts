@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers)
-  if (!rateLimit(`desktop-support:${ip}`, 30, 10 * 60 * 1000).ok) {
+  if (!(await rateLimit(`desktop-support:${ip}`, 30, 10 * 60 * 1000)).ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
   const body = await req.json().catch(() => ({}))

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getCurrentUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { generateApiKey } from '@/lib/api-key'
+import { restoreKeys } from '@/lib/desktop-login'
 import { validatePromoCode, consumeRedemptionSlot, addFreeMonths } from '@/lib/promo'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
 
@@ -24,8 +24,8 @@ export async function POST(req: NextRequest) {
 
     // Gleiche Limits wie bei validate — redeem ist der sensiblere Endpunkt
     const ip = getClientIp(req.headers)
-    const byUser = rateLimit(`promo:user:${user.userId}`, 10, 10 * 60 * 1000)
-    const byIp = rateLimit(`promo:ip:${ip}`, 30, 10 * 60 * 1000)
+    const byUser = await rateLimit(`promo:user:${user.userId}`, 10, 10 * 60 * 1000)
+    const byIp = await rateLimit(`promo:ip:${ip}`, 30, 10 * 60 * 1000)
     if (!byUser.ok || !byIp.ok) {
       const retryAfter = Math.max(byUser.retryAfterSeconds, byIp.retryAfterSeconds)
       return NextResponse.json(
@@ -113,14 +113,7 @@ export async function POST(req: NextRequest) {
         }
 
         // API Key anlegen (idempotent, gleiche Logik wie im Stripe-Webhook)
-        const existingKey = await tx.apiKey.findFirst({
-          where: { userId: user.userId, isActive: true },
-        })
-        if (!existingKey) {
-          await tx.apiKey.create({
-            data: { userId: user.userId, key: generateApiKey(), isActive: true },
-          })
-        }
+        await restoreKeys(tx, user.userId)
       })
     } catch (err: any) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {

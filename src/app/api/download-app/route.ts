@@ -31,9 +31,10 @@ const PLATFORM_NOTES: Record<string, string> = {
 
 
 /**
- * Verify API key and check if user has access
+ * Konto mit gültigem Zugang ermitteln: über das Login (Website) oder einen
+ * aktiven API-Key. null = kein Zugang.
  */
-async function verifyAccess(apiKey?: string, token?: string): Promise<boolean> {
+async function accountWithAccess(apiKey?: string, token?: string): Promise<string | null> {
   try {
     // Check JWT token (logged in user)
     if (token) {
@@ -41,9 +42,10 @@ async function verifyAccess(apiKey?: string, token?: string): Promise<boolean> {
       if (decoded?.userId) {
         const user = await prisma.user.findUnique({
           where: { id: decoded.userId },
-          select: { hasPaid: true },
+          select: { id: true, hasPaid: true },
         });
-        return user?.hasPaid || false;
+        if (user?.hasPaid) return user.id;
+        if (!apiKey) return null;
       }
     }
 
@@ -51,15 +53,15 @@ async function verifyAccess(apiKey?: string, token?: string): Promise<boolean> {
     if (apiKey) {
       const key = await prisma.apiKey.findUnique({
         where: { key: apiKey },
-        select: { isActive: true },
+        select: { isActive: true, userId: true },
       });
-      return key?.isActive || false;
+      return key?.isActive ? key.userId : null;
     }
 
-    return false;
+    return null;
   } catch (error) {
     console.error('Access verification error:', error);
-    return false;
+    return null;
   }
 }
 
@@ -68,15 +70,22 @@ async function getCurrentUserToken(): Promise<string | undefined> {
   return (await cookies()).get('auth-token')?.value;
 }
 
-/**
- * Log download for analytics
- */
-async function logDownload(platform: string, userId?: string, apiKey?: string) {
+const SOURCES = ['start', 'download', 'dashboard'];
+
+/** Download am Konto speichern. Ein Fehler hier darf den Download nie verhindern. */
+async function saveDownload(userId: string, platform: string, filename: string, version: string, source: string | null) {
   try {
-    // You can implement download tracking here
-    console.log(`Download: platform=${platform}, userId=${userId}, apiKey=${apiKey?.substring(0, 8)}...`);
+    await prisma.appDownload.create({
+      data: {
+        userId,
+        platform,
+        format: filename.split('.').pop()?.toLowerCase().slice(0, 20) || 'unbekannt',
+        version: version.slice(0, 40),
+        source: source && SOURCES.includes(source) ? source : 'api',
+      },
+    });
   } catch (error) {
-    console.error('Failed to log download:', error);
+    console.error('Download konnte nicht gespeichert werden:', error);
   }
 }
 
@@ -99,9 +108,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Verify access (API key or JWT token)
-    const hasAccess = await verifyAccess(apiKey || undefined, token || undefined);
+    const userId = await accountWithAccess(apiKey || undefined, token || undefined);
     
-    if (!hasAccess) {
+    if (!userId) {
       return NextResponse.json(
         { 
           error: 'Zugriff verweigert',
@@ -125,7 +134,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Find the correct asset for the platform
-    const asset = findInstaller(release.assets, platform);
+    const asset = findInstaller(release.assets, platform, searchParams.get('format'));
     
     if (!asset) {
       return NextResponse.json(
@@ -137,8 +146,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Log the download
-    await logDownload(platform, token || undefined, apiKey || undefined);
+    await saveDownload(userId, platform, asset.name, release.tag_name, searchParams.get('source'));
 
     // Return download URL (redirect or JSON)
     const returnUrl = searchParams.get('redirect') === 'true';

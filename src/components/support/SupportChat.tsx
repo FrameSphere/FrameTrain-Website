@@ -104,6 +104,9 @@ export function SupportChat() {
   // Auf der OAuth-Zustimmung soll nichts ablenken.
   if (!mounted || pathname.startsWith('/oauth')) return null
 
+  // Registrierung und Startweg: am Handy nur das Symbol, damit keine Taste verdeckt wird
+  const compact = ['/register', '/start', '/connect'].includes(pathname)
+
   const launcher = (
     <button
       type="button"
@@ -115,10 +118,10 @@ export function SupportChat() {
       }}
       aria-expanded={open}
       aria-controls="ft-support-panel"
-      className={`${open ? 'hidden sm:inline-flex' : 'inline-flex'} ft-support-launcher fixed bottom-5 right-5 z-[90] items-center gap-2 h-11 px-4 rounded-full bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge font-medium text-sm transition-[background-color,bottom] duration-200 ease-out`}
+      className={`${open ? 'hidden sm:inline-flex' : 'inline-flex'} ft-support-launcher fixed bottom-5 right-5 z-[90] items-center gap-2 h-11 ${compact ? 'min-w-11 px-3 justify-center sm:px-4' : 'px-4'} rounded-full bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge font-medium text-sm transition-[background-color,bottom] duration-200 ease-out`}
     >
       {open ? <X className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
-      <span>{open ? t('close') : t('launcher')}</span>
+      <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>{open ? t('close') : t('launcher')}</span>
       {!open && unread > 0 && (
         <span className="min-w-5 h-5 px-1.5 rounded-full bg-on-indigo text-indigo text-xs font-semibold inline-flex items-center justify-center" aria-label={t('unread', { count: unread })}>
           {unread}

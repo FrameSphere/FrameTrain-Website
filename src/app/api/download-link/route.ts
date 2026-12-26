@@ -17,8 +17,8 @@ export async function POST(req: NextRequest) {
   const session = await getCurrentUser()
   if (!session) return NextResponse.json({ error: 'not_authenticated' }, { status: 401 })
 
-  const byUser = rateLimit(`download-link:user:${session.userId}`, 3, 60 * 60 * 1000)
-  const byIp = rateLimit(`download-link:ip:${getClientIp(req.headers)}`, 10, 60 * 60 * 1000)
+  const byUser = await rateLimit(`download-link:user:${session.userId}`, 3, 60 * 60 * 1000)
+  const byIp = await rateLimit(`download-link:ip:${getClientIp(req.headers)}`, 10, 60 * 60 * 1000)
   if (!byUser.ok || !byIp.ok) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }

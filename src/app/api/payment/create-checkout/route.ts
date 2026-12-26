@@ -1,3 +1,4 @@
+import { stripeTrialEnd } from '@/lib/checkout-trial'
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import type { PromoCode } from '@prisma/client'
@@ -104,8 +105,8 @@ export async function POST(req: NextRequest) {
     let promo: PromoCode | null = null
     if (body.promoCode !== undefined && body.promoCode !== null && body.promoCode !== '') {
       const ip = getClientIp(req.headers)
-      const byUser = rateLimit(`promo:user:${user.userId}`, 10, 10 * 60 * 1000)
-      const byIp = rateLimit(`promo:ip:${ip}`, 30, 10 * 60 * 1000)
+      const byUser = await rateLimit(`promo:user:${user.userId}`, 10, 10 * 60 * 1000)
+      const byIp = await rateLimit(`promo:ip:${ip}`, 30, 10 * 60 * 1000)
       if (!byUser.ok || !byIp.ok) {
         return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
       }
@@ -174,11 +175,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Stripe verlangt trial_end mindestens ~48 h in der Zukunft
-    const MIN_TRIAL_LEAD_SEC = 60 * 60
-    if (trialEnd && trialEnd < Math.floor(Date.now() / 1000) + MIN_TRIAL_LEAD_SEC) {
-      trialEnd = undefined
-    }
+    // Stripe verlangt trial_end mindestens 48 h in der Zukunft
+    trialEnd = stripeTrialEnd(trialEnd)
 
     // Erstelle Stripe Checkout Session (Subscription)
     const session = await stripe.checkout.sessions.create({

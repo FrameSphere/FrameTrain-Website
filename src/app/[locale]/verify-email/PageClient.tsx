@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Link } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -13,23 +13,24 @@ type Status = 'verifying' | 'success' | 'error'
 // Wohin es nach der Bestätigung weitergeht. Der Mail-Link wird oft in einem
 // Browser ohne Session geöffnet (z. B. auf dem Handy) – dann führt der Button
 // zur Anmeldung statt in einen geschützten Bereich.
-type Destination = 'payment' | 'dashboard' | 'login'
+type Destination = 'payment' | 'start' | 'login'
 
 const DESTINATION_HREF: Record<Destination, string> = {
   payment: '/payment',
-  dashboard: '/dashboard',
-  login: '/login',
+  start: '/start',
+  login: '/login?next=/start',
 }
 
 const DESTINATION_LABEL: Record<Destination, string> = {
   payment: 'continuePayment',
-  dashboard: 'continueButton',
+  start: 'continueButton',
   login: 'continueLogin',
 }
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams()
   const { refreshUser } = useAuth()
+  const router = useRouter()
   const t = useTranslations('Auth.verifyEmail.page')
   const [status, setStatus] = useState<Status>('verifying')
   const [message, setMessage] = useState('')
@@ -70,7 +71,12 @@ function VerifyEmailContent() {
           if (cancelled) return
           if (meRes.ok) {
             const me = await meRes.json()
-            if (!cancelled) setDestination(me.user?.hasPaid ? 'dashboard' : 'payment')
+            if (!cancelled) {
+              const to: Destination = me.user?.hasPaid ? 'start' : 'payment'
+              setDestination(to)
+              // Kein Zwischenklick nötig: kurz die Bestätigung zeigen, dann weiter
+              if (to === 'start') setTimeout(() => { if (!cancelled) router.replace('/start') }, 1200)
+            }
           }
         } catch {
           // Session unbekannt → Button führt zur Anmeldung (Default)

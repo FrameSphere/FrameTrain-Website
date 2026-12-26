@@ -149,7 +149,7 @@ export async function sendDownloadLinkEmail(to: string, locale: Locale = 'de') {
     console.error('RESEND_API_KEY ist nicht gesetzt – Download-Link-Mail wurde NICHT versendet.')
     return { sent: false as const }
   }
-  const downloadUrl = `${siteUrl}/${locale}/download?utm_source=email&utm_medium=download_link`
+  const downloadUrl = `${siteUrl}/${locale}/start?utm_source=email&utm_medium=download_link`
   const copy = downloadLinkCopy(locale, downloadUrl)
   const { error } = await resend.emails.send({ from: EMAIL_FROM, to, subject: copy.subject, html: copy.html, text: copy.text })
   if (error) {

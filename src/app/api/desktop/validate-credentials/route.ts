@@ -1,42 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { CURRENT_TERMS_VERSION } from '@/lib/legal-version'
+import { issueDeviceKey, parseDevice } from '@/lib/desktop-login'
 import { cleanDeviceName, decideDevice, isTeamRole, teamHasAccess, type TeamInfo } from '@/lib/team'
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
 
-// Rate limiting map (in production, use Redis or similar)
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>()
-
+// Zentrales Rate-Limit (gemeinsam für alle Server-Instanzen, siehe lib/rate-limit)
 const MAX_ATTEMPTS = 5
+// Ohne Passwort (Geräteschlüssel) gibt es nichts zu raten, jeder App-Start zählt aber mit
+const MAX_ATTEMPTS_NO_PASSWORD = 60
 const WINDOW_MS = 15 * 60 * 1000 // 15 minutes
 
-function checkRateLimit(identifier: string): { allowed: boolean; retryAfter?: number } {
-  const now = Date.now()
-  const record = rateLimitMap.get(identifier)
-
-  if (!record || now > record.resetTime) {
-    rateLimitMap.set(identifier, { count: 1, resetTime: now + WINDOW_MS })
-    return { allowed: true }
-  }
-
-  if (record.count >= MAX_ATTEMPTS) {
-    const retryAfter = Math.ceil((record.resetTime - now) / 1000)
-    return { allowed: false, retryAfter }
-  }
-
-  record.count++
-  return { allowed: true }
+async function checkRateLimit(identifier: string, max: number): Promise<{ allowed: boolean; retryAfter?: number }> {
+  const result = await rateLimit(`validate-credentials:${identifier}`, max, WINDOW_MS)
+  return result.ok ? { allowed: true } : { allowed: false, retryAfter: result.retryAfterSeconds }
 }
 
 export async function POST(req: NextRequest) {
   try {
     // Get client IP for rate limiting
-    const clientIp = req.headers.get('x-forwarded-for') || 
-                     req.headers.get('x-real-ip') || 
-                     'unknown'
+    const clientIp = getClientIp(req.headers)
 
     // Parse request body
     const body = await req.json()
@@ -57,11 +44,15 @@ export async function POST(req: NextRequest) {
     // Pro IP und Schluessel: In einer Firma melden sich bis zu 5 Personen hinter
     // derselben IP an (jeder App-Start zaehlt) — die sollen sich nicht
     // gegenseitig aussperren. Passwort-Raten bleibt je Schluessel begrenzt.
-    const rateLimitCheck = checkRateLimit(`${clientIp}|${String(apiKey).slice(0, 24)}`)
+    const rateLimitCheck = await checkRateLimit(
+      `${clientIp}|${String(apiKey).slice(0, 24)}${password ? '' : '|ohne-passwort'}`,
+      password ? MAX_ATTEMPTS : MAX_ATTEMPTS_NO_PASSWORD
+    )
     if (!rateLimitCheck.allowed) {
       return NextResponse.json(
         { 
           error: `Zu viele Versuche. Bitte warte ${rateLimitCheck.retryAfter} Sekunden.`,
+          code: 'rate_limited',
           isValid: false 
         },
         { 
@@ -74,7 +65,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Validate API-Key format
-    if (!apiKey.startsWith('ft_') || apiKey.length < 24) {
+    if (typeof apiKey !== 'string' || !apiKey.startsWith('ft_') || apiKey.length < 24) {
       return NextResponse.json(
         { 
           error: 'Ungültiges API-Key Format',
@@ -112,6 +103,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { 
           error: 'API-Key nicht gefunden oder ungültig',
+          code: 'invalid_key',
           isValid: false 
         },
         { status: 401 }
@@ -125,10 +117,39 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       )
     }
+
+    // Team: Abo des Inhabers oder Rechnung bis accessUntil
+    const seat = apiKeyRecord.seat
+    const team = seat ? seat.team : apiKeyRecord.user.ownedTeam
+    const hasAccess = team
+      ? teamHasAccess(apiKeyRecord.user.hasPaid, team.accessUntil)
+      : apiKeyRecord.user.hasPaid
+
+    // 3b. Geräteschlüssel aus dem Browser-Login: gilt ohne Passwort, aber nur
+    // für sein Gerät (Vertrag: docs/desktop-login-contract.md)
+    const isDevice = apiKeyRecord.kind === 'device'
+    if (isDevice) {
+      if (apiKeyRecord.deviceId !== deviceId) {
+        return NextResponse.json(
+          { error: 'Diese Anmeldung gehört zu einem anderen Gerät.', code: 'device_mismatch', isValid: false },
+          { status: 401 }
+        )
+      }
+      if (!hasAccess) {
+        return NextResponse.json(
+          { error: 'Deine Testphase oder dein Abo ist beendet.', code: 'access_expired', isValid: false },
+          { status: 403 }
+        )
+      }
+    }
+
     if (!apiKeyRecord.isActive) {
       return NextResponse.json(
         { 
           error: 'API-Key ist deaktiviert',
+          // Beim Ablauf von Test oder Abo werden auch die Schlüssel gesperrt
+          code: hasAccess ? 'invalid_key' : 'access_expired',
+          ...(!hasAccess && seat ? { seat: true } : {}),
           isValid: false 
         },
         { status: 401 }
@@ -140,13 +161,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { 
           error: 'API-Key ist abgelaufen',
+          code: 'invalid_key',
           isValid: false 
         },
         { status: 401 }
       )
     }
-
-    const seat = apiKeyRecord.seat
 
     // 4b. Business-Platz: Passwort noch nicht festgelegt
     if (seat) {
@@ -170,48 +190,51 @@ export async function POST(req: NextRequest) {
     const { desktopPasswordHash, passwordHash } = apiKeyRecord.user
     const hashToCheck = seat ? seat.desktopPasswordHash : (desktopPasswordHash || passwordHash)
 
-    if (!hashToCheck) {
-      // OAuth-User ohne gesetztes Desktop-Passwort
-      return NextResponse.json(
-        {
-          error: 'Kein Desktop-Passwort gesetzt. Bitte besuche frame-train.com/dashboard und setze ein Desktop-Passwort unter "Desktop-App".',
-          isValid: false,
-          needsDesktopPassword: true,
-        },
-        { status: 403 }
-      )
+    if (!isDevice) {
+      if (!hashToCheck) {
+        // OAuth-User ohne gesetztes Desktop-Passwort
+        return NextResponse.json(
+          {
+            error: 'Kein Desktop-Passwort gesetzt. Bitte besuche frame-train.com/dashboard und setze ein Desktop-Passwort unter "Desktop-App".',
+            isValid: false,
+            needsDesktopPassword: true,
+          },
+          { status: 403 }
+        )
+      }
+
+      if (!password) {
+        return NextResponse.json(
+          {
+            error: 'Passwort ist erforderlich',
+            code: 'password_required',
+            isValid: false
+          },
+          { status: 400 }
+        )
+      }
+
+      const passwordValid = await bcrypt.compare(password, hashToCheck)
+      if (!passwordValid) {
+        return NextResponse.json(
+          {
+            error: 'Falsches Passwort',
+            code: 'wrong_password',
+            isValid: false
+          },
+          { status: 401 }
+        )
+      }
     }
 
-    if (!password) {
-      return NextResponse.json(
-        {
-          error: 'Passwort ist erforderlich',
-          isValid: false
-        },
-        { status: 400 }
-      )
-    }
-
-    const passwordValid = await bcrypt.compare(password, hashToCheck)
-    if (!passwordValid) {
-      return NextResponse.json(
-        {
-          error: 'Falsches Passwort',
-          isValid: false
-        },
-        { status: 401 }
-      )
-    }
-
-    // 6. Check if user has paid (Team: Abo des Inhabers oder Rechnung bis accessUntil)
-    const team = seat ? seat.team : apiKeyRecord.user.ownedTeam
-    const hasAccess = team
-      ? teamHasAccess(apiKeyRecord.user.hasPaid, team.accessUntil)
-      : apiKeyRecord.user.hasPaid
+    // 6. Check if user has paid
     if (!hasAccess) {
       return NextResponse.json(
         { 
           error: 'Account ist nicht aktiv. Bitte schließe eine Lizenz ab.',
+          code: 'access_expired',
+          // Die App verweist einen Business-Platz an den Inhaber statt zur Zahlung
+          ...(seat ? { seat: true } : {}),
           isValid: false 
         },
         { status: 403 }
@@ -245,10 +268,21 @@ export async function POST(req: NextRequest) {
     }
 
     // 7. Update last_used_at
+    const device = parseDevice(body)
     await prisma.apiKey.update({
       where: { id: apiKeyRecord.id },
-      data: { lastUsedAt: new Date() }
+      data: {
+        lastUsedAt: new Date(),
+        ...(isDevice && device ? { deviceName: device.deviceName, os: device.os, appVersion: device.appVersion } : {}),
+      }
     })
+
+    // 7b. Bestehende Nutzer umstellen: Die neue App tauscht Key + Passwort
+    // einmalig gegen einen Geräteschlüssel. Business-Plätze behalten ihren Weg.
+    const deviceKey =
+      body.issueDeviceKey === true && !isDevice && !seat && device
+        ? await issueDeviceKey(prisma, apiKeyRecord.user.id, device)
+        : undefined
 
     const teamInfo: TeamInfo | null = team
       ? {
@@ -276,6 +310,7 @@ export async function POST(req: NextRequest) {
       // Business: Team, Rolle und Platz; null = Einzelkonto
       team: teamInfo,
       memberName: seat ? seat.name : null,
+      ...(deviceKey ? { deviceKey } : {}),
       message: 'Validierung erfolgreich'
     })
 

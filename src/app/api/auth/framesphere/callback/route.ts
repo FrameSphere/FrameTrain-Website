@@ -55,6 +55,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Find or create local FrameTrain user
+    let isNewUser = false
     let user = await prisma.user.findFirst({ where: { framesphereUserId: fsUser.id } })
 
     if (!user) {
@@ -82,6 +83,7 @@ export async function GET(req: NextRequest) {
         })
       } else {
         // Brand new user via FrameSphere SSO
+        isNewUser = true
         user = await prisma.user.create({
           data: {
             email: fsUser.email,
@@ -104,10 +106,10 @@ export async function GET(req: NextRequest) {
     // Sign JWT
     const token = signToken({ userId: user.id, email: user.email })
 
-    // Always go to /sso-welcome — the page decides based on hasPaid –
+    // Neue Konten direkt in den Startweg, bestehende auf /sso-welcome –
     // ausser es wartet ein Ruecksprung (z. B. OAuth-Zustimmung).
     const nextPath = safeNextPath(req.cookies.get(POST_LOGIN_COOKIE)?.value)
-    const response = NextResponse.redirect(`${appUrl}${nextPath ?? '/sso-welcome'}`)
+    const response = NextResponse.redirect(`${appUrl}${nextPath ?? (isNewUser && user.hasPaid ? '/start?signup=framesphere' : '/sso-welcome')}`)
     response.cookies.delete(POST_LOGIN_COOKIE)
 
     response.cookies.set('auth-token', token, {

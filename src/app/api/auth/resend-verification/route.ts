@@ -20,8 +20,8 @@ export async function POST(req: NextRequest) {
 
     // Zwei Limits: pro Account (verhindert Mail-Flooding eines einzelnen
     // Postfachs) und pro IP (verhindert Missbrauch über viele Accounts).
-    const userLimit = rateLimit(`resend-verification:user:${currentUser.userId}`, LIMIT, WINDOW_MS)
-    const ipLimit = rateLimit(`resend-verification:ip:${getClientIp(req.headers)}`, LIMIT * 3, WINDOW_MS)
+    const userLimit = await rateLimit(`resend-verification:user:${currentUser.userId}`, LIMIT, WINDOW_MS)
+    const ipLimit = await rateLimit(`resend-verification:ip:${getClientIp(req.headers)}`, LIMIT * 3, WINDOW_MS)
 
     if (!userLimit.ok || !ipLimit.ok) {
       const retryAfterSeconds = Math.max(userLimit.retryAfterSeconds, ipLimit.retryAfterSeconds)
