@@ -107,6 +107,9 @@ const nextConfig = {
   // Redirects for SEO (if needed for old URLs)
   async redirects() {
     return [
+      // Kurzlink fuer Videos, Bios und Posts. Ziel wie CLAUDE_DIRECTORY_URL
+      // (src/lib/mcp/links.ts); nicht permanent, damit es aenderbar bleibt.
+      { source: '/:locale(de|en)?/claude', destination: 'https://claude.ai/directory/connectors/frametrain', permanent: false },
       // Example: redirect old paths to new ones
       // {
       //   source: '/old-guide',

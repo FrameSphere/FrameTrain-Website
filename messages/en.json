@@ -1076,7 +1076,16 @@
                 "success": "Your email address has been verified successfully.",
                 "continueButton": "Continue to the app",
                 "continuePayment": "Continue to checkout",
-                "continueLogin": "Go to sign-in"
+                "continueLogin": "Go to sign-in",
+                "mobileNote": "FrameTrain runs on your computer. Send yourself the download link and continue there.",
+                "continueOnComputer": "Done. Go back to your computer: the page there continues on its own.",
+                "continueLoginHere": "Or sign in here",
+                "mobile_send": "Email me the download link",
+                "mobile_sending": "Sending …",
+                "mobile_sent": "Sent to {email}. Open the email on your computer.",
+                "mobile_rateLimited": "You just requested the link. Check your inbox.",
+                "mobile_error": "The email could not be sent. Please try again in a moment.",
+                "continueAssistant": "Continue connecting your assistant"
             },
             "pending": {
                 "heading": "Confirm your email address",
@@ -1096,7 +1105,9 @@
                 "spamHint": "No email? Check your spam folder too. This page detects your confirmation automatically – you can also open the link on your phone.",
                 "wrongEmail": "Wrong email address?",
                 "logoutLink": "Sign out",
-                "loadingText": "Loading..."
+                "loadingText": "Loading...",
+                "verifiedTextAssistant": "All set. Taking you back to approve the connection.",
+                "assistantNote": "After that you can finish connecting your AI assistant right here."
             }
         }
     },
@@ -1231,6 +1242,12 @@
         "backToDashboard": "Back to Dashboard"
     },
     "Download": {
+        "claude": {
+            "heading": "Control FrameTrain from Claude",
+            "text": "Once the app is running, turn on remote access under Settings > AI Connections. Then add FrameTrain in Claude and describe in the chat what you want to train.",
+            "cta": "Add to Claude",
+            "guide": "Setup guide"
+        },
         "metaTitle": "Download – FrameTrain for macOS, Windows & Linux",
         "metaDescription": "Download FrameTrain for macOS, Windows, or Linux and start local LLM fine-tuning with LoRA and QLoRA on your own GPU.",
         "heading": "Download FrameTrain",
@@ -1279,6 +1296,7 @@
             ],
             "linux": [
                 "Download the .AppImage file",
+                "Install FUSE if it is missing: sudo apt install libfuse2 (Ubuntu 24.04 or newer: libfuse2t64)",
                 "Make it executable: chmod +x FrameTrain*.AppImage",
                 "Run: ./FrameTrain*.AppImage",
                 "Optional: create a desktop shortcut"
@@ -1400,9 +1418,10 @@
             "infoTitle": "AppImage format",
             "infoText": "FrameTrain is distributed as an AppImage – portable and works on most Linux distributions.",
             "step1": {
-                "title": "Install FUSE (if needed)",
-                "ubuntu22": "On Ubuntu 22.04+:",
-                "ubuntu20": "On Ubuntu 20.04:"
+                "title": "Install Python and FUSE",
+                "python": "Python with venv (Ubuntu and Debian ship venv separately):",
+                "ubuntu22": "FUSE, if the AppImage does not start. On Ubuntu 24.04 or newer:",
+                "ubuntu20": "On Ubuntu 22.04 and older:"
             },
             "step2": {
                 "title": "Download",
@@ -1420,7 +1439,7 @@
             },
             "step3b": {
                 "title": "Make it executable (Terminal)",
-                "hint": "Adjust the filename to match your downloaded file."
+                "hint": "Run the command in the folder that contains the file, usually Downloads."
             },
             "step4": {
                 "title": "Launch the app",
@@ -2262,7 +2281,7 @@
                     },
                     {
                         "q": "Is there a free trial?",
-                        "a": "There is no open self-service trial, but there are voucher codes: a free-months code lets you use FrameTrain in full at no cost – either with no payment method at all (access then ends automatically) or with a card on file for a seamless continuation. There are also discount codes and lifetime codes. Redeem any code at /redeem. We hand out codes through promotions and partners – just email us. Without a code, the Early Access price starts at €4.99/month, cancellable monthly.",
+                        "a": "Yes. New accounts can try FrameTrain free for 14 days with every feature and no payment details. If you sign up by email, the trial starts once you confirm your email address. It ends automatically and does not turn into a subscription. After that, the Early Access price starts at €4.99/month, cancel monthly. If you have a voucher code (free months, discount or lifetime), redeem it at /redeem.",
                         "tags": [
                             "free",
                             "trial",
@@ -2301,7 +2320,7 @@
                     },
                     {
                         "q": "Is there a money-back guarantee?",
-                        "a": "There is no blanket money-back guarantee: since this is digital content made available immediately, the statutory right of withdrawal is limited. If you want to try before you buy, use a free-months code at /redeem – \"Redeem without subscription\" needs no payment method and ends automatically. Our support team will help with any issues.",
+                        "a": "There is no blanket money-back guarantee: since this is digital content made available immediately, the statutory right of withdrawal is limited. You can try FrameTrain free for 14 days before you buy, though: no payment details, and the trial ends automatically. Our support team will help with any issues.",
                         "tags": [
                             "guarantee",
                             "refund"
@@ -8460,6 +8479,7 @@
     },
     "Landing": {
         "hero": {
+            "claudeListing": "FrameTrain is in the Claude directory",
             "eyebrow": "FrameTrain {version} · macOS, Windows & Linux",
             "titleA": "Train the AI model you can't buy anywhere.",
             "titleB": "",
@@ -8633,35 +8653,41 @@
             "titleB": "",
             "lead": "Connect Claude or ChatGPT to FrameTrain. The assistant prepares datasets, starts training runs and evaluates them, and the app carries everything out on your computer.",
             "points": [
-                "Works with Claude (web, desktop, Code) and ChatGPT. All you need is the connector URL and your FrameTrain account.",
+                "Listed in the Claude directory, for Claude on the web, desktop and in Claude Code. ChatGPT connects through the connector URL.",
                 "Training and data stay local. Only the calls and their results pass through frame-train.com.",
                 "You confirm deleting or starting a training run yourself in the app, and every connection can be disconnected at any time."
             ],
-            "urlLabel": "Connector URL",
+            "urlLabel": "Connector URL for ChatGPT and other clients",
             "cta": "How to connect Claude and ChatGPT",
             "secondary": "Privacy for AI connections",
             "window": {
-                "label": "Example",
+                "label": "Real run",
                 "client": "Claude",
-                "prompt": "Train a LoRA on my support-tickets dataset and tell me whether it fits my GPU.",
+                "prompt": "Train SmolLM2 on my dataset llm-kategorien for 20 epochs and show it to me live.",
                 "calls": [
-                    {
-                        "tool": "datasets_info",
-                        "note": "support-tickets · 4,812 rows"
-                    },
-                    {
-                        "tool": "training_estimate_resources",
-                        "note": "Llama 3.2 3B · approx. 7.1 GB VRAM"
-                    },
                     {
                         "tool": "training_start",
                         "note": "confirmed in FrameTrain"
+                    },
+                    {
+                        "tool": "training_live_view",
+                        "note": "card in the chat"
                     }
                 ],
-                "status": "run-021 · epoch 1/3",
-                "reply": "Fits your RTX 4070 (12 GB). Training is running, I'll report back once the val loss is in."
+                "reply": "Finished. The validation loss was lowest after 42 steps at 0.2799, so fewer epochs would have been enough. Would you like to try the model on an example of your own?",
+                "source": "Values from a real run on 20 December 2026 on a Mac. Chat recreated and shortened.",
+                "card": {
+                    "state": "Done",
+                    "epoch": "Epoch",
+                    "train": "Train loss",
+                    "val": "Val loss",
+                    "duration": "Duration",
+                    "steps": "Steps",
+                    "aria": "Loss curve over 140 steps: train loss falls from 3.02 to 0.25, validation loss from 1.49 to 0.30."
+                }
             },
-            "worksWith": "Works with"
+            "worksWith": "Works with",
+            "claudeCta": "Add to Claude"
         },
         "trust": {
             "eyebrow": "Who's behind it",
@@ -10081,16 +10107,16 @@
             }
         },
         "guide": {
+            "claudeCta": "Add to Claude",
             "heading": "How to connect an assistant",
-            "urlLabel": "Connector URL",
+            "urlLabel": "Connector URL for ChatGPT and other clients",
             "copy": "Copy",
             "copied": "Copied",
             "claudeTitle": "Claude (claude.ai, desktop, mobile)",
             "claudeSteps": [
-                "In Claude open Settings > Connectors and choose \"Add custom connector\".",
-                "Enter FrameTrain as the name and paste the connector URL above. Leave OAuth client ID and secret empty.",
-                "Click Connect, sign in to frame-train.com and allow access.",
-                "Enable FrameTrain in a chat from the tools menu."
+                "Open FrameTrain in the Claude directory and add it.",
+                "Sign in to frame-train.com with this account and allow access.",
+                "Enable FrameTrain in a chat from the tools menu and describe what you want to train."
             ],
             "chatgptTitle": "ChatGPT",
             "chatgptSteps": [
@@ -10107,6 +10133,51 @@
             ],
             "localHint": "For Claude Desktop, Claude Code and Cursor on the same computer there is also a local connection that does not go through frame-train.com – in the app under Settings > AI Connections.",
             "docsLink": "Full guide and tool overview"
+        },
+        "setup": {
+            "heading": "Get started",
+            "progress": "{done} of {total}",
+            "done": "Done",
+            "steps": {
+                "install": {
+                    "title": "Install FrameTrain and turn on remote access",
+                    "text": "Sign in to the app with this account, then turn on remote access under Settings > AI Connections.",
+                    "cta": "Download the app"
+                },
+                "online": {
+                    "title": "Open the app",
+                    "text": "FrameTrain has to be running while an assistant works with it. This page updates on its own."
+                },
+                "connect": {
+                    "title": "Connect Claude",
+                    "text": "Add FrameTrain in the Claude directory and allow access. The steps for ChatGPT are further down.",
+                    "cta": "Add to Claude"
+                },
+                "first": {
+                    "title": "Send your first request",
+                    "text": "Enable FrameTrain in a chat and copy one of the prompts below."
+                }
+            }
+        },
+        "prompts": {
+            "heading": "Prompts to start with",
+            "intro": "Copy one into a chat where FrameTrain is enabled.",
+            "copy": "Copy",
+            "copied": "Copied",
+            "items": [
+                {
+                    "label": "Train a first model",
+                    "text": "Find a small, suitable dataset for text classification, train a small model on it with FrameTrain and show me the training live."
+                },
+                {
+                    "label": "See what your computer can handle",
+                    "text": "Check my hardware with FrameTrain and tell me which kinds of models I can train on it."
+                },
+                {
+                    "label": "Check a dataset",
+                    "text": "Show me my datasets in FrameTrain, check the newest one and tell me what I should fix before training."
+                }
+            ]
         }
     },
     "McpDocs": {
@@ -10132,9 +10203,8 @@
         ],
         "claudeHeading": "Set up in Claude",
         "claudeSteps": [
-            "In Claude (claude.ai, desktop or mobile) open Settings > Connectors and choose \"Add custom connector\".",
-            "Name: FrameTrain. URL: the connector URL above. Leave OAuth client ID and secret empty.",
-            "Click Connect, sign in to frame-train.com and allow access.",
+            "Open the FrameTrain listing in the Claude directory (button below) and add it.",
+            "Sign in to frame-train.com and allow access.",
             "Enable FrameTrain in a chat from the tools menu and describe what you want to train."
         ],
         "chatgptHeading": "Set up in ChatGPT",
@@ -10210,7 +10280,10 @@
             }
         ],
         "dashboardCta": "Manage connections in the dashboard",
-        "supportText": "Questions? Contact us through support in the dashboard."
+        "supportText": "Questions? Contact us through support in the dashboard.",
+        "claudeCta": "Add to Claude",
+        "claudeAlt": "If you can't find the listing, add FrameTrain in Claude under Settings > Connectors as a custom connector with the connector URL above. Leave OAuth client ID and secret empty.",
+        "promptsHeading": "Prompts to start with"
     },
     "SupportChat": {
         "launcher": "Help",

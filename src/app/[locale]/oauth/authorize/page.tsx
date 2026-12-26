@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer'
 import { Link } from '@/i18n/navigation'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
+import { pendingVerificationHref } from '@/lib/post-login'
 import { utilityMetadata } from '@/lib/seo'
 import { onlyLoopbackRedirects, resolveClient } from '@/lib/mcp/clients'
 import { checkAuthorizeRequest, signConsentTicket } from '@/lib/mcp/authorize'
@@ -68,18 +69,21 @@ export default async function OAuthAuthorizePage({ params, searchParams }: Props
   if (check.kind === 'redirect_error') redirect(check.url)
   const p = check.params
 
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(searchParams)) if (typeof v === 'string') qs.set(k, v)
+  const self = `/oauth/authorize?${qs.toString()}`
+
   const user = await getCurrentUser()
-  if (!user) {
-    const qs = new URLSearchParams()
-    for (const [k, v] of Object.entries(searchParams)) if (typeof v === 'string') qs.set(k, v)
-    redirect(`/${locale}/login?next=${encodeURIComponent(`/oauth/authorize?${qs.toString()}`)}`)
-  }
+  if (!user) redirect(`/${locale}/login?next=${encodeURIComponent(self)}`)
 
   const dbUser = await prisma.user.findUnique({
     where: { id: user.userId },
-    select: { email: true, hasPaid: true },
+    select: { email: true, hasPaid: true, emailVerified: true },
   })
   if (!dbUser) redirect(`/${locale}/login`)
+  // Neues Konto ohne bestaetigte E-Mail: die Testphase startet erst mit der
+  // Bestaetigung – dorthin statt zur Meldung "kein Abo", danach zurueck hierher.
+  if (!dbUser.hasPaid && !dbUser.emailVerified) redirect(`/${locale}${pendingVerificationHref(self)}`)
 
   const ticket = signConsentTicket(user.userId, p)
   const clientName = client!.clientName

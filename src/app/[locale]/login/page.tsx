@@ -197,7 +197,7 @@ function LoginContent() {
 
       <p className="mt-6 text-center text-sm text-ink-muted">
         {t('noAccount')}{' '}
-        <Link href="/register" className="text-indigo-text hover:text-indigo-text font-medium transition">
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="text-indigo-text hover:text-indigo-text font-medium transition">
           {t('registerLink')}
         </Link>
       </p>

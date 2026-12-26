@@ -2,20 +2,22 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import {
   MCP_PROTOCOL_VERSIONS,
-  offlineText,
   resourceUrl,
-  SUBSCRIPTION_TEXT,
 } from '@/lib/mcp/config'
 import { bearerToken, corsJson, unauthorized, withCors } from '@/lib/mcp/http'
 import { dispatchJsonRpc, RPC, type McpHandlers, SCOPED_SERVER_INSTRUCTIONS } from '@/lib/mcp/jsonrpc'
 import { normalizeResource, verifyAccessToken } from '@/lib/mcp/tokens'
 import { prismaTokenStore } from '@/lib/mcp/tokens-prisma'
 import { deviceManifest, isOnline, latestDevice } from '@/lib/mcp/devices'
-import { FALLBACK_STATUS_TEXT, FALLBACK_TOOLS } from '@/lib/mcp/fallback'
-import { hiddenToolsFor, isChatGptClient, isRemoteHidden, publicTool, textResult } from '@/lib/mcp/types'
+import { FALLBACK_TOOLS } from '@/lib/mcp/fallback'
+import { storedTrainingProgress } from '@/lib/mcp/training-history'
+import { setupResult, setupStep, setupText, STATUS_TOOL, STATUS_TOOL_MANIFEST } from '@/lib/mcp/setup-status'
+import { hiddenToolsFor, isChatGptClient, isClaudeClient, isRemoteHidden, publicTool, textResult, type ManifestTool } from '@/lib/mcp/types'
 import { timeoutResult, waitForJobResult } from '@/lib/mcp/jobs'
 import { prismaJobStore } from '@/lib/mcp/jobs-prisma'
 import { isAllowedOrigin } from '@/lib/mcp/origin'
+import { callViewTool, isViewTool, listViewResources, readViewResource, VIEW_INSTRUCTIONS, viewToolsFor } from '@/lib/mcp/app-views'
+import { ADMIN_STATS_MANIFEST, ADMIN_STATS_TOOL, adminStatsResult, isAdminEmail, type StatsDb } from '@/lib/mcp/admin-stats'
 
 // Remote-MCP (Streamable HTTP, zustandslos, JSON-Antworten). Vertrag Abschnitt 6.
 export const dynamic = 'force-dynamic'
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest) {
 
   const connection = await prisma.mcpConnection.findUnique({
     where: { id: grant.connectionId },
-    select: { id: true, clientId: true, clientName: true, revokedAt: true, lastUsedAt: true, user: { select: { hasPaid: true, email: true } } },
+    select: { id: true, clientId: true, clientName: true, revokedAt: true, lastUsedAt: true, user: { select: { hasPaid: true, email: true, emailVerified: true } } },
   })
   if (!connection || connection.revokedAt) return unauthorized('invalid_token', 'The connection was disconnected')
 
@@ -94,33 +96,60 @@ export async function POST(req: NextRequest) {
 
   const userId = grant.userId
   const hidden = hiddenToolsFor(connection)
+  const isAdmin = isAdminEmail(connection.user.email)
+  // Karten im Chat (MCP Apps) vorerst nur fuer Claude; ChatGPT behaelt seine eingereichte Liste.
+  const withViews = isClaudeClient(connection)
   const handlers: McpHandlers = {
-    instructions: isChatGptClient(connection) ? undefined : SCOPED_SERVER_INSTRUCTIONS,
+    instructions: isChatGptClient(connection) ? undefined : SCOPED_SERVER_INSTRUCTIONS + (withViews ? VIEW_INSTRUCTIONS : ''),
+    resources: withViews ? { list: listViewResources, read: (uri) => readViewResource(uri, resourceUrl()) } : undefined,
     async listTools() {
       const device = await latestDevice(userId)
-      const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden))
-      return (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden) && t.name !== ADMIN_STATS_TOOL)
+      const listed: ManifestTool[] = (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      // publicTool entfernt _meta; die Karten brauchen den UI-Verweis.
+      if (withViews && !listed.some((t) => t.name === STATUS_TOOL)) listed.unshift(publicTool(STATUS_TOOL_MANIFEST, hidden))
+      if (withViews) for (const v of viewToolsFor(tools.map((t) => t.name))) listed.push({ ...publicTool(v, hidden), _meta: v._meta })
+      return isAdmin ? [...listed, publicTool(ADMIN_STATS_MANIFEST, hidden)] : listed
     },
     async callTool(name, args) {
+      // Betreiber-Kennzahlen: nur für MCP_ADMIN_EMAILS, ohne Desktop-App.
+      if (name === ADMIN_STATS_TOOL) {
+        if (!isAdmin) return textResult(`Unknown tool: ${name}`, true)
+        try {
+          return await adminStatsResult(prisma as unknown as StatsDb, args || {})
+        } catch {
+          return textResult('Admin stats are not available right now.', true)
+        }
+      }
       if (isRemoteHidden(name, hidden)) {
         return textResult(`The tool "${name}" is not available through the FrameTrain connector. It only works in the desktop app or a local connection.`, true)
       }
-      if (!connection.user.hasPaid) return textResult(SUBSCRIPTION_TEXT, true)
       const device = await latestDevice(userId)
-      const offline = offlineText(connection.user.email)
-      if (!device) {
-        return name === 'system_status' ? textResult(FALLBACK_STATUS_TEXT) : textResult(offline, true)
+      const setup = {
+        email: connection.user.email,
+        hasPaid: connection.user.hasPaid,
+        emailVerified: connection.user.emailVerified,
+        device: device && {
+          appVersion: device.appVersion,
+          lastSeenAt: device.lastSeenAt,
+          online: isOnline(device.lastSeenAt),
+          toolCount: Array.isArray(device.manifest) ? device.manifest.length : 0,
+        },
       }
-      if (!isOnline(device.lastSeenAt)) {
-        if (name === 'system_status') return textResult(`${offline}\n\n${FALLBACK_STATUS_TEXT}`, true)
-        return textResult(offline, true)
+      if (name === STATUS_TOOL) return setupResult(setup)
+      if (!device || setupStep(setup) !== 'ready') return textResult(setupText(setup), true)
+      const callApp = async (tool: string, toolArgs: Record<string, unknown>) => {
+        const job = await prismaJobStore.create(
+          { userId, deviceId: device.id, connectionId: connection.id, clientName: connection.clientName, tool, args: toolArgs },
+          new Date(),
+        )
+        const outcome = await waitForJobResult(prismaJobStore, job.id, { signal: req.signal })
+        return outcome.status === 'done' ? outcome.result : timeoutResult()
       }
-      const job = await prismaJobStore.create(
-        { userId, deviceId: device.id, connectionId: connection.id, clientName: connection.clientName, tool: name, args },
-        new Date(),
-      )
-      const outcome = await waitForJobResult(prismaJobStore, job.id, { signal: req.signal })
-      return outcome.status === 'done' ? outcome.result : timeoutResult()
+      if (withViews && isViewTool(name)) {
+        return callViewTool(name, args, callApp, (id) => storedTrainingProgress(userId, id))
+      }
+      return callApp(name, args)
     },
   }
 

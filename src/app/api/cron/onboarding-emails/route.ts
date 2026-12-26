@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { sendEmail } from '@/lib/resend'
+import { sendEmail, sendVerificationEmail } from '@/lib/resend'
+import { generateVerificationToken } from '@/lib/email-verification'
 import { ONBOARDING_STEPS, onboardingMail, type Locale } from '@/lib/onboarding-emails'
 import { unsubscribeApiUrl, unsubscribePageUrl } from '@/lib/email-unsubscribe'
 import { bearerEquals } from '@/lib/secure-compare'
@@ -12,6 +13,47 @@ const DAY = 24 * 60 * 60 * 1000
 // Nie zwei Mails kurz hintereinander, auch wenn ein Lauf ausgefallen ist
 const MIN_GAP = 40 * 60 * 60 * 1000
 const MAX_PER_RUN = 100
+// Erinnerung an unbestaetigte Konten: fruehestens nach REMIND_AFTER, nur fuer
+// Konten juenger als REMIND_WINDOW, genau einmal pro Konto.
+const REMIND_AFTER = 20 * 60 * 60 * 1000
+const REMIND_WINDOW = 7 * DAY
+
+/**
+ * Einmalige Erinnerung an Konten, deren E-Mail nach einem Tag noch nicht
+ * bestaetigt ist – mit neuem Link, weil der erste nach 24 h ablaeuft.
+ *
+ * "Schon erinnert" steht in onboardingLastSentAt: Unbestaetigte Konten bekommen
+ * sonst keine Mails dieser Serie, und /api/auth/verify-email setzt das Feld bei
+ * der Bestaetigung zurueck, damit die Onboarding-Serie danach normal startet.
+ */
+async function remindUnverified(now: Date) {
+  const users = await prisma.user.findMany({
+    where: {
+      emailVerified: false,
+      passwordHash: { not: null }, // OAuth-Konten sind von Anfang an bestaetigt
+      onboardingEmails: true,
+      onboardingLastSentAt: null,
+      createdAt: { gte: new Date(now.getTime() - REMIND_WINDOW), lte: new Date(now.getTime() - REMIND_AFTER) },
+    },
+    select: { id: true, email: true, emailLocale: true },
+    orderBy: { createdAt: 'asc' },
+    take: MAX_PER_RUN,
+  })
+
+  let sent = 0
+  for (const u of users) {
+    const { token, tokenHash, expiresAt } = generateVerificationToken()
+    // Erst markieren, dann senden: lieber keine Erinnerung als zwei
+    await prisma.user.update({
+      where: { id: u.id },
+      data: { emailVerificationTokenHash: tokenHash, emailVerificationExpires: expiresAt, onboardingLastSentAt: now },
+    })
+    const res = await sendVerificationEmail(u.email, token, u.emailLocale === 'en' ? 'en' : 'de', { reminder: true })
+    if (res.sent) sent++
+    await new Promise((r) => setTimeout(r, 600))
+  }
+  return { checked: users.length, sent }
+}
 
 // Täglicher Cron (siehe vercel.json): verschickt die nächste fällige
 // Onboarding-Mail. Pro Nutzer und Lauf höchstens eine Mail.
@@ -26,10 +68,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const since = process.env.ONBOARDING_SINCE ? new Date(process.env.ONBOARDING_SINCE) : null
-  if (!since || isNaN(since.getTime())) return NextResponse.json({ skipped: 'ONBOARDING_SINCE nicht gesetzt' })
-
   const now = new Date()
+  // Unabhaengig von ONBOARDING_SINCE: die Erinnerung gehoert zur Anmeldung,
+  // nicht zur Tipp-Serie
+  const reminders = await remindUnverified(now)
+
+  const since = process.env.ONBOARDING_SINCE ? new Date(process.env.ONBOARDING_SINCE) : null
+  if (!since || isNaN(since.getTime())) return NextResponse.json({ reminders, skipped: 'ONBOARDING_SINCE nicht gesetzt' })
+
   const lastStep = ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1]
   const oldest = new Date(Math.max(since.getTime(), now.getTime() - (lastStep.afterDays + 4) * DAY))
 
@@ -100,5 +146,5 @@ export async function GET(req: NextRequest) {
     await new Promise((r) => setTimeout(r, 600))
   }
 
-  return NextResponse.json({ checked: users.length, sent })
+  return NextResponse.json({ reminders, checked: users.length, sent })
 }

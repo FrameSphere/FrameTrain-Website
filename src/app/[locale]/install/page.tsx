@@ -1,17 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { Download, AlertCircle, Terminal, FileCheck } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
+import { detectPlatform } from '@/lib/platform'
 
 type Platform = 'macos' | 'windows' | 'linux'
 
 export default function InstallPage() {
   const [selectedPlatform, setSelectedPlatform] = useState<Platform>('macos')
   const t = useTranslations('Install')
+
+  // Gleich den Tab des erkannten Systems zeigen; am Handy bleibt macOS.
+  useEffect(() => {
+    const { os } = detectPlatform()
+    if (os) setSelectedPlatform(os === 'mac' ? 'macos' : os)
+  }, [])
 
   const macLines1 = t.raw('macos.step1.lines') as string[]
   const winLines2 = t.raw('windows.step2.lines') as string[]
@@ -280,6 +287,12 @@ export default function InstallPage() {
                     <h3 className="text-xl font-semibold text-ink">{t('linux.step1.title')}</h3>
                   </div>
                   <div className="ml-11 space-y-3">
+                    <p className="text-ink">{t('linux.step1.python')}</p>
+                    <div className="bg-surface rounded-sm p-4 border border-line">
+                      <code className="text-success text-sm font-mono block">
+                        sudo apt install python3 python3-venv
+                      </code>
+                    </div>
                     <p className="text-ink">{t('linux.step1.ubuntu22')}</p>
                     <div className="bg-surface rounded-sm p-4 border border-line">
                       <code className="text-success text-sm font-mono block">
@@ -332,7 +345,7 @@ export default function InstallPage() {
                   <div className="ml-11 space-y-3">
                     <div className="bg-surface rounded-sm p-4 border border-line">
                       <code className="text-success text-sm font-mono block">
-                        chmod +x FrameTrain.2_1.0.1_amd64.AppImage
+                        chmod +x FrameTrain*.AppImage
                       </code>
                     </div>
                     <p className="text-ink-muted text-sm">
@@ -354,7 +367,7 @@ export default function InstallPage() {
                     <p className="text-sm text-ink-muted">{t('linux.step4.orTerminal')}</p>
                     <div className="bg-surface rounded-sm p-4 border border-line">
                       <code className="text-success text-sm font-mono block">
-                        ./FrameTrain.2_1.0.1_amd64.AppImage
+                        ./FrameTrain*.AppImage
                       </code>
                     </div>
                   </div>

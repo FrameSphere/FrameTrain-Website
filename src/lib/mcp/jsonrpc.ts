@@ -27,10 +27,12 @@ export const RPC = {
 } as const
 
 export interface McpHandlers {
-  listTools(): Promise<Omit<ManifestTool, '_meta'>[]>
+  listTools(): Promise<ManifestTool[]>
   callTool(name: string, args: Record<string, unknown>): Promise<CallToolResult>
   /** Abweichende Server-Anleitung fuer diesen Client (z. B. Claude ohne ausgeblendete Werkzeuge). */
   instructions?: string
+  /** UI-Ressourcen der Karten (MCP Apps); fehlt = Server meldet keine Ressourcen. */
+  resources?: { list(): unknown[]; read(uri: string): unknown | null }
 }
 
 export const SERVER_INSTRUCTIONS =
@@ -126,7 +128,7 @@ export async function dispatchJsonRpc(msg: unknown, handlers: McpHandlers): Prom
           id,
           result: {
             protocolVersion: negotiateProtocolVersion(params.protocolVersion),
-            capabilities: { tools: { listChanged: false } },
+            capabilities: { tools: { listChanged: false }, ...(handlers.resources ? { resources: {} } : {}) },
             serverInfo: SERVER_INFO,
             instructions: handlers.instructions ?? SERVER_INSTRUCTIONS,
           },
@@ -146,7 +148,13 @@ export async function dispatchJsonRpc(msg: unknown, handlers: McpHandlers): Prom
       }
       // Nicht angebotene, aber haeufig abgefragte Listen: leer statt Fehler.
       case 'resources/list':
-        return { jsonrpc: '2.0', id, result: { resources: [] } }
+        return { jsonrpc: '2.0', id, result: { resources: handlers.resources?.list() ?? [] } }
+      case 'resources/read': {
+        const uri = params.uri
+        if (typeof uri !== 'string' || !uri) return rpcError(id, RPC.INVALID_PARAMS, 'Missing resource uri')
+        const found = handlers.resources?.read(uri)
+        return found ? { jsonrpc: '2.0', id, result: found } : rpcError(id, -32002, 'Resource not found', { uri })
+      }
       case 'resources/templates/list':
         return { jsonrpc: '2.0', id, result: { resourceTemplates: [] } }
       case 'prompts/list':
