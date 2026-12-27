@@ -11872,7 +11872,7 @@
             "stuck": {
                 "title": "Stuck?",
                 "text": "If you use Claude Code, it can install FrameTrain for you. Copy this request and paste it there.",
-                "prompt": "Install the FrameTrain desktop app on this computer and open it. Use the installer in my Downloads folder, or the latest one from {url}. FrameTrain needs Python 3.10 to 3.13, so install Python first if it is missing. Explain each step briefly and ask me before you change any security setting."
+                "prompt": "Install the latest version of the FrameTrain desktop app from {url} on this computer and open it. If that version is already in my Downloads folder, use that file. If an older FrameTrain is installed, close and replace it, but keep my data. FrameTrain needs Python 3.10 to 3.13, so install Python first if it is missing. The app is not signed yet, so macOS or Windows may block it. In that case, lift the block for FrameTrain only, and ask me first. Explain each step briefly."
             }
         },
         "login": {

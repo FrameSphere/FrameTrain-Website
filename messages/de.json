@@ -11875,7 +11875,7 @@
             "stuck": {
                 "title": "Klappt etwas nicht?",
                 "text": "Nutzt du Claude Code? Dann kann es FrameTrain für dich installieren. Kopiere diesen Auftrag und füge ihn dort ein.",
-                "prompt": "Installiere die Desktop-App FrameTrain auf diesem Computer und öffne sie. Nimm die Installationsdatei aus meinem Ordner „Downloads“ oder die neueste von {url}. FrameTrain braucht Python 3.10 bis 3.13, installiere Python also zuerst, falls es fehlt. Erkläre kurz jeden Schritt und frag mich, bevor du eine Sicherheitseinstellung änderst."
+                "prompt": "Installiere die neueste Version der Desktop-App FrameTrain von {url} auf diesem Computer und öffne sie. Liegt genau diese Version schon in meinem Ordner „Downloads“, nimm die Datei. Ist ein älteres FrameTrain installiert, beende und ersetze es, aber behalte meine Daten. FrameTrain braucht Python 3.10 bis 3.13, installiere Python also zuerst, falls es fehlt. Die App ist noch nicht signiert, deshalb kann macOS oder Windows sie blockieren. Hebe die Sperre dann nur für FrameTrain auf und frag mich vorher. Erkläre kurz jeden Schritt."
             }
         },
         "login": {
