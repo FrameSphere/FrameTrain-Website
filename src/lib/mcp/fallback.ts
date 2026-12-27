@@ -1,15 +1,9 @@
-import type { ManifestTool } from './types'
+import { sanitizeManifest, type ManifestTool } from './types'
+import defaultManifest from './default-manifest.json'
 
-// Statisches Manifest, solange noch nie ein Geraet des Nutzers gesehen wurde.
-export const FALLBACK_TOOLS: ManifestTool[] = [
-  {
-    name: 'system_status',
-    title: 'FrameTrain status',
-    description:
-      'Explains how to connect the FrameTrain desktop app. Relevant when no other FrameTrain tools are ' +
-      'available: it returns setup steps (install the app, sign in, enable remote access). FrameTrain runs ' +
-      'training and data locally on the user\'s computer, so the app must be running.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  },
-]
+// Werkzeugliste, solange sich noch keine App des Nutzers gemeldet hat. Claude merkt
+// sich die Liste vom Verbinden: Bekam es dort nur system_status, fehlten alle anderen
+// Werkzeuge auch dann noch, als die App laengst online war (27.12.2026). Darum gleich
+// die volle Liste; Aufrufe ohne App beantwortet callTool mit dem naechsten Schritt.
+// Stand: App 1.15.0 (frametrain-desktop --mcp-stdio, tools/list).
+export const FALLBACK_TOOLS: ManifestTool[] = sanitizeManifest(defaultManifest) ?? []

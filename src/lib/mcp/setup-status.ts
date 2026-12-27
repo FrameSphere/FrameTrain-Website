@@ -63,7 +63,7 @@ export function setupText(s: SetupInput, now = new Date()): string {
     case 'enable_remote':
       return (
         'FrameTrain is connected and the app is installed, but remote access is still off. Next step: in the FrameTrain app open ' +
-        'Settings > AI Connections and turn on remote access via frame-train.com. Then keep the app open and start a new chat.'
+        'Settings > AI Connections and turn on remote access via frame-train.com. Then keep the app open and ask again.'
       )
     case 'open_app':
       return (
@@ -71,9 +71,11 @@ export function setupText(s: SetupInput, now = new Date()): string {
         `computer. If it is already open, check that remote access is on (Settings > AI Connections) and that the app is signed in with ${account}.`
       )
     default:
-      return s.device!.toolCount > 0
-        ? `FrameTrain ${s.device!.appVersion} is online and ready. Everything runs on the user's computer.`
-        : `FrameTrain ${s.device!.appVersion} is online. If its tools are missing here, start a new chat so the tool list is loaded again.`
+      return (
+        `FrameTrain ${s.device!.appVersion} is online and ready. Everything runs on the user's computer. ` +
+        'If this status check is the only FrameTrain tool here, the tool list was saved before the app was set up: ' +
+        'disconnect FrameTrain once in the connector settings, connect it again and start a new chat.'
+      )
   }
 }
 

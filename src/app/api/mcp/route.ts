@@ -104,10 +104,12 @@ export async function POST(req: NextRequest) {
     resources: withViews ? { list: listViewResources, read: (uri) => readViewResource(uri, resourceUrl()) } : undefined,
     async listTools() {
       const device = await latestDevice(userId)
-      const tools = (deviceManifest(device) ?? []).filter((t) => !isRemoteHidden(t.name, hidden) && t.name !== ADMIN_STATS_TOOL)
-      const listed: ManifestTool[] = (tools.length > 0 ? tools : FALLBACK_TOOLS).map((t) => publicTool(t, hidden))
+      const own = deviceManifest(device) ?? []
+      const tools = (own.length > 0 ? own : FALLBACK_TOOLS).filter((t) => !isRemoteHidden(t.name, hidden) && t.name !== ADMIN_STATS_TOOL)
+      const listed: ManifestTool[] = tools.map((t) => publicTool(t, hidden))
+      // Ohne App braucht jeder Client die Statusabfrage, Claude immer.
+      if ((withViews || own.length === 0) && !listed.some((t) => t.name === STATUS_TOOL)) listed.unshift(publicTool(STATUS_TOOL_MANIFEST, hidden))
       // publicTool entfernt _meta; die Karten brauchen den UI-Verweis.
-      if (withViews && !listed.some((t) => t.name === STATUS_TOOL)) listed.unshift(publicTool(STATUS_TOOL_MANIFEST, hidden))
       if (withViews) for (const v of viewToolsFor(tools.map((t) => t.name))) listed.push({ ...publicTool(v, hidden), _meta: v._meta })
       return isAdmin ? [...listed, publicTool(ADMIN_STATS_MANIFEST, hidden)] : listed
     },
