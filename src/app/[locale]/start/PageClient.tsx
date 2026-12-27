@@ -9,7 +9,7 @@ import { ZoneTrack } from '@/components/ZoneTrack'
 import { readStoredPromoCode } from '@/components/PromoCapture'
 import { DOWNLOAD_FLAG } from '@/components/GettingStartedChecklist'
 import { OpenAppLink } from '@/components/OpenAppLink'
-import { APP_SIGNED, canOpenApp, hasBrowserLogin, opensByLink } from '@/lib/app-signing'
+import { APP_SIGNED, canOpenApp, hasBrowserLogin, macOpensAnyway, opensByLink } from '@/lib/app-signing'
 import { trackEvent } from '@/lib/events'
 import { RELEASES_PAGE_URL } from '@/lib/github-releases'
 import { detectPlatform, type DesktopOS } from '@/lib/platform'
@@ -317,6 +317,8 @@ export default function StartPage() {
   // Nur anbieten, wenn die App für diesen Computer gedacht ist und den Link kennt
   const byLink = here === os && opensByLink(account?.lastDownload?.version || latest)
   // Das AppImage meldet den Link erst beim ersten Start an; der Befehl startet es schon
+  // Welcher Freigabe-Schritt passt: Terminal-Befehl oder „Dennoch öffnen“
+  const unsigned = os === 'mac' && macOpensAnyway(account?.lastDownload?.version || latest) ? 'macSettings' : os
   const openToInstall = byLink && !(os === 'linux' && linux === 'appimage')
   const needsPassword = !!account?.isOAuthUser && !account.hasDesktopPassword
   // Aus Claude oder ChatGPT gekommen: Ohne Fernzugriff erreicht der Chat die App nicht
@@ -498,10 +500,10 @@ export default function StartPage() {
                   {/* Entfällt, sobald die App signiert ist (lib/app-signing.ts) */}
                   {os !== 'linux' && !APP_SIGNED[os] && (
                     <>
-                      <p className={titleCls}>{t(`install.unsigned.${os}.title`)}</p>
-                      <p className={textCls}>{t(`install.unsigned.${os}.text`)}</p>
-                      {os === 'mac' && <CopyRow value={COMMANDS.mac} label={t('copy')} copied={t('copied')} />}
-                      <p className="m-0 mt-2 text-[14px] leading-[22px] text-ink-faint">{t(`install.unsigned.${os}.why`)}</p>
+                      <p className={titleCls}>{t(`install.unsigned.${unsigned}.title`)}</p>
+                      <p className={textCls}>{t(`install.unsigned.${unsigned}.text`)}</p>
+                      {unsigned === 'mac' && <CopyRow value={COMMANDS.mac} label={t('copy')} copied={t('copied')} />}
+                      <p className="m-0 mt-2 text-[14px] leading-[22px] text-ink-faint">{t(`install.unsigned.${unsigned}.why`)}</p>
                     </>
                   )}
                   <>

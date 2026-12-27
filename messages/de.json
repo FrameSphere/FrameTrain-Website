@@ -11856,6 +11856,11 @@
                     "text": "Drück ⌘ und Leertaste, tippe „Terminal“ und drück Enter. Füge dort diesen Befehl ein, drück Enter und gib dein Mac-Passwort ein. Beim Tippen siehst du keine Zeichen, das ist normal.",
                     "why": "Warum? FrameTrain ist noch nicht von Apple signiert. Der Befehl hebt die Sperre nur für diese eine App auf."
                 },
+                "macSettings": {
+                    "title": "App einmal freigeben",
+                    "text": "Öffne FrameTrain im Ordner „Programme“ und schließ die Warnung mit „Fertig“. Geh dann zu Systemeinstellungen > Datenschutz & Sicherheit, scroll nach unten, klick auf „Dennoch öffnen“ und bestätige mit deinem Mac-Passwort.",
+                    "why": "Warum? FrameTrain ist noch nicht von Apple geprüft. Die Freigabe gilt nur für diese eine App."
+                },
                 "windows": {
                     "title": "Windows-Hinweis bestätigen",
                     "text": "Zeigt Windows „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Folge danach dem Installationsfenster.",

@@ -11853,6 +11853,11 @@
                     "text": "Press ⌘ and Space, type “Terminal” and press Enter. Paste this command, press Enter and type your Mac password. You won't see any characters while typing, that's normal.",
                     "why": "Why? FrameTrain isn't signed by Apple yet. The command lifts the block for this one app only."
                 },
+                "macSettings": {
+                    "title": "Allow the app once",
+                    "text": "Open FrameTrain from your Applications folder and close the warning with “Done”. Then go to System Settings > Privacy & Security, scroll down, click “Open Anyway” and confirm with your Mac password.",
+                    "why": "Why? FrameTrain hasn't been checked by Apple yet. This allows this one app only."
+                },
                 "windows": {
                     "title": "Confirm the Windows notice",
                     "text": "If Windows says “Windows protected your PC”, click “More info” and then “Run anyway”. Then follow the installer.",

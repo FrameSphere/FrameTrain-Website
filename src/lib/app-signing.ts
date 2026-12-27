@@ -15,6 +15,8 @@ export const APP_SIGNED = {
 const BROWSER_LOGIN_SINCE = [1, 13, 0]
 /** Ab dieser App-Version öffnen frametrain://-Links die App. */
 const APP_LINK_SINCE = [1, 14, 0]
+/** Ab dieser App-Version ist das Mac-Paket vollständig (ad hoc) signiert: macOS bietet „Dennoch öffnen“ an. */
+const MAC_OPEN_ANYWAY_SINCE = [1, 15, 1]
 
 function atLeast(version: string | null | undefined, since: number[]): boolean {
   const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(version || '')
@@ -26,6 +28,7 @@ function atLeast(version: string | null | undefined, since: number[]): boolean {
 
 export const hasBrowserLogin = (version: string | null | undefined) => atLeast(version, BROWSER_LOGIN_SINCE)
 export const opensByLink = (version: string | null | undefined) => atLeast(version, APP_LINK_SINCE)
+export const macOpensAnyway = (version: string | null | undefined) => atLeast(version, MAC_OPEN_ANYWAY_SINCE)
 
 /** Ist an diesem Computer eine App angemeldet, die der Link öffnen kann? */
 export const canOpenApp = (devices: { os: string | null; appVersion: string | null }[], os: string | null) =>
