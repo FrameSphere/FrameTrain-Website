@@ -8,18 +8,22 @@ import type { CallToolResult, ManifestTool } from './types'
 
 export const STATUS_TOOL = 'system_status'
 
-export type SetupStep = 'confirm_email' | 'activate_access' | 'install_app' | 'open_app' | 'ready'
+export type SetupStep = 'confirm_email' | 'activate_access' | 'install_app' | 'enable_remote' | 'open_app' | 'ready'
 
 export interface SetupInput {
   email?: string | null
   hasPaid: boolean
   emailVerified: boolean
+  /** App war schon mit dem Konto angemeldet, auch ohne Fernzugriff */
+  appUsed?: boolean
+  /** Anfrage kommt aus Claude: dann Claude Code als Hilfe nennen */
+  claude?: boolean
   device: { appVersion: string; lastSeenAt: Date; online: boolean; toolCount: number } | null
 }
 
 export function setupStep(s: SetupInput): SetupStep {
   if (!s.hasPaid) return s.emailVerified ? 'activate_access' : 'confirm_email'
-  if (!s.device) return 'install_app'
+  if (!s.device) return s.appUsed ? 'enable_remote' : 'install_app'
   return s.device.online ? 'ready' : 'open_app'
 }
 
@@ -46,13 +50,21 @@ export function setupText(s: SetupInput, now = new Date()): string {
         'Next step: activate access at https://frame-train.com/payment. Models and datasets on the computer are kept.'
       )
     case 'install_app':
-      return [
-        'FrameTrain is connected. Training runs in the FrameTrain desktop app on the user\'s computer, and the app has not been seen yet. Next steps:',
-        '1. Download and install FrameTrain: https://frame-train.com/download',
-        `2. Open the app and sign in with ${account}.`,
-        '3. In the app open Settings > AI Connections and turn on remote access via frame-train.com.',
-        '4. Keep the app open and start a new chat. The FrameTrain tools then appear.',
-      ].join('\n')
+      // Bewusst nur ein Schritt: /start fuehrt durch Laden, Installieren und Anmelden.
+      return (
+        "FrameTrain is connected. Training runs in the FrameTrain app on the user's computer, and the app is not set up there yet. " +
+        `Next step: open https://frame-train.com/start on that computer and sign in with ${account}. The page guides through every step. ` +
+        'Tell the user only this one step.' +
+        (s.claude
+          ? ' Only if they get stuck with the installation: Claude Code can install the app for them (this chat cannot). ' +
+            'The request to copy is on the same page under "Stuck?".'
+          : '')
+      )
+    case 'enable_remote':
+      return (
+        'FrameTrain is connected and the app is installed, but remote access is still off. Next step: in the FrameTrain app open ' +
+        'Settings > AI Connections and turn on remote access via frame-train.com. Then keep the app open and start a new chat.'
+      )
     case 'open_app':
       return (
         `The FrameTrain app is not reachable right now (last seen ${ago(s.device!.lastSeenAt, now)}). Next step: open FrameTrain on the ` +

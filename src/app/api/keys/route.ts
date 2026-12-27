@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
+import { assistantName } from '@/lib/mcp/assistant'
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,14 @@ export async function GET(req: NextRequest) {
             lastUsedAt: true,
           },
         },
+        mcpConnections: {
+          where: { revokedAt: null },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: { clientId: true, clientName: true },
+        },
+        // Fernzugriff lief schon einmal? Dann fehlt nach der Anmeldung nichts mehr
+        mcpDevices: { select: { id: true }, take: 1 },
         appDownloads: {
           orderBy: { createdAt: 'desc' },
           take: 1,
@@ -72,6 +81,8 @@ export async function GET(req: NextRequest) {
           id, deviceName, os, appVersion, isActive, createdAt, lastUsedAt,
         })),
       lastDownload: dbUser.appDownloads[0] ?? null,
+      assistant: assistantName(dbUser.mcpConnections[0]?.clientId, dbUser.mcpConnections[0]?.clientName),
+      remoteUsed: dbUser.mcpDevices.length > 0,
       hasPaid: dbUser.hasPaid,
       subscriptionCancelAt: dbUser.subscriptionCancelAt?.toISOString() ?? null,
       subscriptionTrialEnd: dbUser.subscriptionTrialEnd?.toISOString() ?? null,

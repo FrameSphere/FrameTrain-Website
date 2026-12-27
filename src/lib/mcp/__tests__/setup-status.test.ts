@@ -25,8 +25,20 @@ describe('setup status', () => {
     expect(r.content[0].text).not.toContain('karol@example.com')
   })
 
+  it('sends newcomers to one page and offers Claude Code only in Claude', () => {
+    const chat = setupText(base, now)
+    expect(chat).toContain('https://frame-train.com/start')
+    expect(chat).not.toContain('Claude Code')
+    expect(setupText({ ...base, claude: true }, now)).toContain('Claude Code')
+  })
+
+  it('does not ask to install an app that is already in use', () => {
+    expect(setupStep({ ...base, appUsed: true })).toBe('enable_remote')
+    expect(setupText({ ...base, appUsed: true }, now)).toContain('Settings > AI Connections')
+  })
+
   it('works without an email and links to the right page', () => {
-    expect(setupText({ ...base, email: null }, now)).toContain('https://frame-train.com/download')
+    expect(setupText({ ...base, email: null }, now)).toContain('https://frame-train.com/start')
     expect(setupText({ ...base, hasPaid: false }, now)).toContain('https://frame-train.com/payment')
     expect(setupText({ ...base, hasPaid: false, emailVerified: false }, now)).toContain('/verify-email/pending')
     expect(STATUS_TOOL_MANIFEST.annotations?.readOnlyHint).toBe(true)

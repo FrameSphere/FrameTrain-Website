@@ -73,6 +73,15 @@ export async function touchDevice(id: string) {
   await prisma.mcpDevice.update({ where: { id }, data: { lastSeenAt: new Date() } }).catch(() => {})
 }
 
+/** Hat der Nutzer die Desktop-App schon benutzt (angemeldet oder mit Fernzugriff gesehen)? */
+export async function hasUsedApp(userId: string): Promise<boolean> {
+  const [key, device] = await Promise.all([
+    prisma.apiKey.findFirst({ where: { userId, seat: null, lastUsedAt: { not: null } }, select: { id: true } }),
+    prisma.mcpDevice.findFirst({ where: { userId }, select: { id: true } }),
+  ])
+  return !!key || !!device
+}
+
 /** Zuletzt gesehenes Geraet des Nutzers (online oder nicht). */
 export async function latestDevice(userId: string) {
   return prisma.mcpDevice.findFirst({

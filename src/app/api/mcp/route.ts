@@ -8,7 +8,7 @@ import { bearerToken, corsJson, unauthorized, withCors } from '@/lib/mcp/http'
 import { dispatchJsonRpc, RPC, type McpHandlers, SCOPED_SERVER_INSTRUCTIONS } from '@/lib/mcp/jsonrpc'
 import { normalizeResource, verifyAccessToken } from '@/lib/mcp/tokens'
 import { prismaTokenStore } from '@/lib/mcp/tokens-prisma'
-import { deviceManifest, isOnline, latestDevice } from '@/lib/mcp/devices'
+import { deviceManifest, hasUsedApp, isOnline, latestDevice } from '@/lib/mcp/devices'
 import { FALLBACK_TOOLS } from '@/lib/mcp/fallback'
 import { storedTrainingProgress } from '@/lib/mcp/training-history'
 import { setupResult, setupStep, setupText, STATUS_TOOL, STATUS_TOOL_MANIFEST } from '@/lib/mcp/setup-status'
@@ -129,6 +129,8 @@ export async function POST(req: NextRequest) {
         email: connection.user.email,
         hasPaid: connection.user.hasPaid,
         emailVerified: connection.user.emailVerified,
+        appUsed: !!device || (await hasUsedApp(userId)),
+        claude: withViews,
         device: device && {
           appVersion: device.appVersion,
           lastSeenAt: device.lastSeenAt,

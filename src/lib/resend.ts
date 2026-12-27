@@ -150,11 +150,28 @@ export async function sendVerificationEmail(to: string, token: string, locale: L
 }
 
 /**
- * Download-Link für den Rechner – angefordert vom Handy aus (Download-Seite).
+ * Download-Link für den Rechner – vom Handy angefordert oder nach dem Verbinden
+ * von Claude/ChatGPT, wenn die App noch fehlt.
  * Geht ausschließlich an die Adresse des angemeldeten Kontos, siehe
- * /api/download-link.
+ * /api/download-link und /api/oauth/authorize.
  */
-function downloadLinkCopy(locale: Locale, downloadUrl: string) {
+function downloadLinkCopy(locale: Locale, downloadUrl: string, assistant: string | null) {
+  // Gleiche Mail, zwei Anlässe: vom Handy geschickt oder gerade Claude/ChatGPT verbunden
+  const en = locale === 'en'
+  const subject = assistant
+    ? en ? `${assistant} is connected. Now get the FrameTrain app` : `${assistant} ist verbunden. Jetzt fehlt nur die FrameTrain-App`
+    : en ? 'Your FrameTrain download for your computer' : 'Dein FrameTrain-Download für den Rechner'
+  const title = assistant
+    ? en ? `${assistant} is connected. One step left` : `${assistant} ist verbunden. Ein Schritt fehlt noch`
+    : en ? 'Continue on your computer' : 'Am Rechner weitermachen'
+  const intro = assistant
+    ? en
+      ? 'Your models train in the FrameTrain app on your computer. Open this link there and we will walk you through every step.'
+      : 'Deine Modelle trainieren in der FrameTrain-App auf deinem Computer. Öffne diesen Link dort, dann führen wir dich durch jeden Schritt.'
+    : en
+      ? 'You sent yourself this link from your phone. Open it on the computer you want to train on – the right installer is picked automatically.'
+      : 'Du hast dir diesen Link vom Handy geschickt. Öffne ihn an dem Rechner, auf dem du trainieren willst – der passende Installer wird automatisch vorgewählt.'
+  const label = assistant ? (en ? 'Get the app' : 'App holen') : en ? 'Open the download page' : 'Zur Download-Seite'
   const button = (label: string) => `
           <p style="margin: 24px 0;">
             <a href="${downloadUrl}" style="background: #3b3ed6; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
@@ -163,43 +180,43 @@ function downloadLinkCopy(locale: Locale, downloadUrl: string) {
           </p>`
   if (locale === 'en') {
     return {
-      subject: 'Your FrameTrain download for your computer',
+      subject,
       html: `
         <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #111;">
-          <h2 style="margin-bottom: 8px;">Continue on your computer</h2>
-          <p>You sent yourself this link from your phone. Open it on the computer you want to train on – the right installer is picked automatically.</p>
-          ${button('Open the download page')}
+          <h2 style="margin-bottom: 8px;">${title}</h2>
+          <p>${intro}</p>
+          ${button(label)}
           <p style="color: #666; font-size: 13px;">Requirements: macOS with Apple Silicon (M1–M4), Windows 10/11 or Linux, plus Python 3.10 to 3.13.</p>
           <p style="color: #666; font-size: 13px;">Or copy this link:<br>${downloadUrl}</p>
           ${installVideoBlock('en')}
         </div>
       `,
-      text: `Continue on your computer: ${downloadUrl}\n\nRequirements: macOS with Apple Silicon (M1–M4), Windows 10/11 or Linux, plus Python 3.10 to 3.13.\n\nInstall tutorial: ${installVideoUrl}`,
+      text: `${title}\n\n${intro}\n\n${downloadUrl}\n\nRequirements: macOS with Apple Silicon (M1–M4), Windows 10/11 or Linux, plus Python 3.10 to 3.13.\n\nInstall tutorial: ${installVideoUrl}`,
     }
   }
   return {
-    subject: 'Dein FrameTrain-Download für den Rechner',
+    subject,
     html: `
       <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #111;">
-        <h2 style="margin-bottom: 8px;">Am Rechner weitermachen</h2>
-        <p>Du hast dir diesen Link vom Handy geschickt. Öffne ihn an dem Rechner, auf dem du trainieren willst – der passende Installer wird automatisch vorgewählt.</p>
-        ${button('Zur Download-Seite')}
+        <h2 style="margin-bottom: 8px;">${title}</h2>
+        <p>${intro}</p>
+        ${button(label)}
         <p style="color: #666; font-size: 13px;">Voraussetzungen: macOS mit Apple Silicon (M1–M4), Windows 10/11 oder Linux, dazu Python 3.10 bis 3.13.</p>
         <p style="color: #666; font-size: 13px;">Oder kopiere diesen Link:<br>${downloadUrl}</p>
         ${installVideoBlock('de')}
       </div>
     `,
-    text: `Am Rechner weitermachen: ${downloadUrl}\n\nVoraussetzungen: macOS mit Apple Silicon (M1–M4), Windows 10/11 oder Linux, dazu Python 3.10 bis 3.13.\n\nInstallations-Tutorial: ${installVideoUrl}`,
+    text: `${title}\n\n${intro}\n\n${downloadUrl}\n\nVoraussetzungen: macOS mit Apple Silicon (M1–M4), Windows 10/11 oder Linux, dazu Python 3.10 bis 3.13.\n\nInstallations-Tutorial: ${installVideoUrl}`,
   }
 }
 
-export async function sendDownloadLinkEmail(to: string, locale: Locale = 'de') {
+export async function sendDownloadLinkEmail(to: string, locale: Locale = 'de', assistant: string | null = null) {
   if (!resend) {
     console.error('RESEND_API_KEY ist nicht gesetzt – Download-Link-Mail wurde NICHT versendet.')
     return { sent: false as const }
   }
-  const downloadUrl = `${siteUrl}/${locale}/start?utm_source=email&utm_medium=download_link`
-  const copy = downloadLinkCopy(locale, downloadUrl)
+  const downloadUrl = `${siteUrl}/${locale}/start?utm_source=email&utm_medium=${assistant ? 'assistant_connect' : 'download_link'}`
+  const copy = downloadLinkCopy(locale, downloadUrl, assistant)
   const { error } = await resend.emails.send({ from: EMAIL_FROM, replyTo: EMAIL_REPLY_TO, to, subject: copy.subject, html: copy.html, text: copy.text })
   if (error) {
     console.error('Resend: Download-Link-Mail konnte nicht gesendet werden:', error)

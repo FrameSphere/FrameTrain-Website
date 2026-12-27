@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Check, Copy, Download, Loader2, Mail } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Copy, Download, Loader2, Mail } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useAuth } from '@/contexts/AuthContext'
@@ -11,6 +11,7 @@ import { DOWNLOAD_FLAG } from '@/components/GettingStartedChecklist'
 import { OpenAppLink } from '@/components/OpenAppLink'
 import { APP_SIGNED, canOpenApp, hasBrowserLogin, opensByLink } from '@/lib/app-signing'
 import { trackEvent } from '@/lib/events'
+import { RELEASES_PAGE_URL } from '@/lib/github-releases'
 import { detectPlatform, type DesktopOS } from '@/lib/platform'
 import { useOAuthSignupTracking } from '@/lib/use-oauth-signup-tracking'
 import { VIDEOS, youtubeWatchUrl } from '@/lib/videos'
@@ -39,13 +40,16 @@ interface Account {
   apiKeys: { key: string; isActive: boolean; lastUsedAt: string | null }[]
   devices: { os: string | null; appVersion: string | null; lastUsedAt: string | null }[]
   lastDownload: { version: string } | null
+  /** Verbundener KI-Assistent ("Claude", "ChatGPT") oder null */
+  assistant: string | null
+  remoteUsed: boolean
   isTrial: boolean
   promoAccessUntil: string | null
   isOAuthUser: boolean
   hasDesktopPassword: boolean
 }
 
-function CopyRow({ value, shown, label, copied }: { value: string; shown?: string; label: string; copied: string }) {
+function CopyRow({ value, shown, label, copied, prose }: { value: string; shown?: string; label: string; copied: string; prose?: boolean }) {
   const [ok, setOk] = useState(false)
   const copy = async () => {
     try {
@@ -57,8 +61,12 @@ function CopyRow({ value, shown, label, copied }: { value: string; shown?: strin
     }
   }
   return (
-    <div className="mt-2 flex items-center gap-2 rounded-sm border border-line bg-bg p-1.5 pl-3">
-      <code className="flex-1 min-w-0 break-all select-all font-mono text-[13px] leading-5 text-ink">{shown ?? value}</code>
+    <div className={`mt-2 flex gap-2 ${prose ? 'flex-col items-start' : 'items-center'} rounded-sm border border-line bg-bg p-1.5 pl-3`}>
+      {prose ? (
+        <p className="m-0 pt-1.5 pr-1.5 min-w-0 break-words select-all text-[14px] leading-[22px] text-ink">{value}</p>
+      ) : (
+        <code className="flex-1 min-w-0 break-all select-all font-mono text-[13px] leading-5 text-ink">{shown ?? value}</code>
+      )}
       <button type="button" onClick={copy} className="ft-btn ft-btn--ghost ft-btn--sm !h-11 flex-none">
         {ok ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />}
         <span aria-live="polite">{ok ? copied : label}</span>
@@ -311,6 +319,8 @@ export default function StartPage() {
   // Das AppImage meldet den Link erst beim ersten Start an; der Befehl startet es schon
   const openToInstall = byLink && !(os === 'linux' && linux === 'appimage')
   const needsPassword = !!account?.isOAuthUser && !account.hasDesktopPassword
+  // Aus Claude oder ChatGPT gekommen: Ohne Fernzugriff erreicht der Chat die App nicht
+  const needsRemote = !!account?.assistant && !account.remoteUsed
   const until =
     account?.isTrial && account.promoAccessUntil
       ? new Date(account.promoAccessUntil).toLocaleDateString(locale === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long' })
@@ -409,7 +419,11 @@ export default function StartPage() {
             {step === 'load' && !onPhone && (
               <>
                 {h1(t('load.title', { os: names[os] }))}
-                <p className="ft-lead mt-4 mb-0 text-center">{until ? t('load.trial', { date: until }) : t('load.text')}</p>
+                <p className="ft-lead mt-4 mb-0 text-center">{account?.assistant
+                    ? t('load.assistant', { name: account.assistant })
+                    : until
+                      ? t('load.trial', { date: until })
+                      : t('load.text')}</p>
                 {os === 'mac' && (
                   <p
                     role={intel ? 'alert' : undefined}
@@ -495,6 +509,17 @@ export default function StartPage() {
                     <p className={textCls}>{t(openToInstall ? 'install.open.link' : `install.open.${os}`)}</p>
                   </>
                 </Steps>
+                {/* Nur für den Notfall, deshalb zugeklappt */}
+                <details className="group mt-7 rounded-md border border-line px-4 text-left">
+                  <summary className="min-h-[48px] flex items-center justify-between list-none [&::-webkit-details-marker]:hidden cursor-pointer text-[15px] font-medium text-ink">
+                    {t('install.stuck.title')}
+                    <ChevronDown className="w-5 h-5 flex-none text-ink-muted group-open:rotate-180" strokeWidth={1.5} aria-hidden="true" />
+                  </summary>
+                  <div className="pb-4">
+                    <p className="m-0 text-[15px] leading-6 text-ink-muted">{t('install.stuck.text')}</p>
+                    <CopyRow value={t('install.stuck.prompt', { url: RELEASES_PAGE_URL })} prose label={t('copy')} copied={t('copied')} />
+                  </div>
+                </details>
                 {openToInstall ? (
                   <OpenAppLink to="login" onOpen={() => go('login')} className="ft-btn ft-btn--accent w-full mt-9">
                     {t('openApp')}
@@ -649,7 +674,7 @@ export default function StartPage() {
                   <Check className="w-12 h-12" strokeWidth={2.5} aria-hidden="true" />
                 </div>
                 {h1(t('done.title'))}
-                <p className="ft-lead mt-4 mb-0 text-center">{t('done.text')}</p>
+                <p className="ft-lead mt-4 mb-0 text-center">{needsRemote ? t('done.assistant', { name: account.assistant! }) : t('done.text')}</p>
                 <div className="mt-8 flex flex-col gap-3">
                   {canOpenApp(account?.devices ?? [], here) && (
                     <OpenAppLink className="ft-btn ft-btn--accent w-full">{t('openApp')}</OpenAppLink>

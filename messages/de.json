@@ -10100,6 +10100,21 @@
         "errors": {
             "unknown_client": "Der anfragende Client ist unbekannt oder seine Angaben konnten nicht geladen werden. Starte die Verbindung im KI-Assistenten bitte neu.",
             "invalid_redirect_uri": "Die Rücksprungadresse des Clients ist nicht registriert. Aus Sicherheitsgründen wird die Anfrage abgebrochen."
+        },
+        "getApp": {
+            "title": "{client} verbinden, dann die App holen",
+            "allow": {
+                "title": "{client} erlauben",
+                "text": "{client} darf FrameTrain auf deinem Computer nutzen. Heikle Aktionen bestätigst du selbst."
+            },
+            "install": {
+                "title": "FrameTrain installieren",
+                "text": "Deine Modelle trainieren dort, nicht im Chat."
+            },
+            "button": "Erlauben und App holen",
+            "buttonPhone": "Erlauben und Link per Mail",
+            "only": "Nur erlauben",
+            "note": "Danach geht es zurück zu {host}. Trennen kannst du jederzeit."
         }
     },
     "AiConnections": {
@@ -11808,7 +11823,8 @@
             "intel": "Dein Mac scheint einen Intel-Chip zu haben. FrameTrain läuft auf dem Mac nur mit Apple-Chip (M1 oder neuer).",
             "linuxLabel": "Paketformat",
             "deb": "Ubuntu, Debian (.deb)",
-            "appimage": "Andere (.AppImage)"
+            "appimage": "Andere (.AppImage)",
+            "assistant": "{name} ist verbunden. Jetzt fehlt nur noch die App."
         },
         "install": {
             "title": "Jetzt installieren",
@@ -11855,7 +11871,12 @@
             },
             "next": "FrameTrain ist offen",
             "again": "Noch einmal laden",
-            "video": "Lieber als Video ansehen"
+            "video": "Lieber als Video ansehen",
+            "stuck": {
+                "title": "Klappt etwas nicht?",
+                "text": "Nutzt du Claude Code? Dann kann es FrameTrain für dich installieren. Kopiere diesen Auftrag und füge ihn dort ein.",
+                "prompt": "Installiere die Desktop-App FrameTrain auf diesem Computer und öffne sie. Nimm die Installationsdatei aus meinem Ordner „Downloads“ oder die neueste von {url}. FrameTrain braucht Python 3.10 bis 3.13, installiere Python also zuerst, falls es fehlt. Erkläre kurz jeden Schritt und frag mich, bevor du eine Sicherheitseinstellung änderst."
+            }
         },
         "login": {
             "badge": "Ab hier geht es in der App weiter",
@@ -11896,7 +11917,8 @@
                 "subscribe": "Abo sichern",
                 "later": "Erst kostenlos testen",
                 "note": "Ohne Abo endet der Test von selbst, es wird nichts abgebucht."
-            }
+            },
+            "assistant": "Noch ein Schalter, damit {name} die App erreicht: Öffne in FrameTrain Einstellungen > KI-Verbindungen und schalte den Fernzugriff ein. Starte danach einen neuen Chat."
         },
         "openApp": "FrameTrain öffnen",
         "openHelp": "Nichts passiert? Dann öffne die App von Hand."

@@ -10097,6 +10097,21 @@
         "errors": {
             "unknown_client": "The requesting client is unknown or its details could not be loaded. Please start the connection again in your AI assistant.",
             "invalid_redirect_uri": "The client's redirect address is not registered. For security reasons the request was stopped."
+        },
+        "getApp": {
+            "title": "Connect {client}, then get the app",
+            "allow": {
+                "title": "Allow {client}",
+                "text": "{client} can use FrameTrain on your computer. You confirm sensitive actions yourself."
+            },
+            "install": {
+                "title": "Install FrameTrain",
+                "text": "Your models train there, not in the chat."
+            },
+            "button": "Allow and get the app",
+            "buttonPhone": "Allow and email me the link",
+            "only": "Allow only",
+            "note": "You'll return to {host}. You can disconnect at any time."
         }
     },
     "AiConnections": {
@@ -11805,7 +11820,8 @@
             "intel": "Your Mac seems to have an Intel chip. On a Mac, FrameTrain only runs with an Apple chip (M1 or newer).",
             "linuxLabel": "Package format",
             "deb": "Ubuntu, Debian (.deb)",
-            "appimage": "Other (.AppImage)"
+            "appimage": "Other (.AppImage)",
+            "assistant": "{name} is connected. All you need now is the app."
         },
         "install": {
             "title": "Now install it",
@@ -11852,7 +11868,12 @@
             },
             "next": "FrameTrain is open",
             "again": "Download again",
-            "video": "Watch it as a video"
+            "video": "Watch it as a video",
+            "stuck": {
+                "title": "Stuck?",
+                "text": "If you use Claude Code, it can install FrameTrain for you. Copy this request and paste it there.",
+                "prompt": "Install the FrameTrain desktop app on this computer and open it. Use the installer in my Downloads folder, or the latest one from {url}. FrameTrain needs Python 3.10 to 3.13, so install Python first if it is missing. Explain each step briefly and ask me before you change any security setting."
+            }
         },
         "login": {
             "badge": "From here on, you're in the app",
@@ -11893,7 +11914,8 @@
                 "subscribe": "Subscribe",
                 "later": "Try it free first",
                 "note": "Without a subscription the trial ends by itself and nothing is charged."
-            }
+            },
+            "assistant": "One switch left so {name} can reach the app: in FrameTrain, open Settings > AI Connections and turn on remote access. Then start a new chat."
         },
         "openApp": "Open FrameTrain",
         "openHelp": "Nothing happened? Open the app yourself."

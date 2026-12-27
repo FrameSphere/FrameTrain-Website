@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { AlertTriangle, Check, ExternalLink, Lock, ShieldCheck } from 'lucide-react'
@@ -11,6 +12,9 @@ import { pendingVerificationHref } from '@/lib/post-login'
 import { utilityMetadata } from '@/lib/seo'
 import { onlyLoopbackRedirects, resolveClient } from '@/lib/mcp/clients'
 import { checkAuthorizeRequest, signConsentTicket } from '@/lib/mcp/authorize'
+import { hasUsedApp } from '@/lib/mcp/devices'
+import { assistantName, isKnownAssistantHost } from '@/lib/mcp/assistant'
+import { AllowAndGetApp } from '@/components/mcp/AllowAndGetApp'
 import { PartnerLogos, partnerOf } from '@/components/mcp/PartnerLogos'
 
 // OAuth-2.1-Authorize-Endpunkt fuer Claude.ai / ChatGPT (Vertrag Abschnitt 6).
@@ -89,6 +93,58 @@ export default async function OAuthAuthorizePage({ params, searchParams }: Props
   const clientName = client!.clientName
   const redirectHost = hostOf(p.redirectUri)
   const loopbackOnly = onlyLoopbackRedirects(client!.redirectUris)
+
+  // Neu hier und die App noch nie benutzt: Erlauben und App holen in einem Schritt.
+  // Nur bei Rücksprung zu Claude oder ChatGPT; alle anderen Clients behalten die ausführliche Seite mit Warnungen.
+  const needsApp = dbUser.hasPaid && isKnownAssistantHost(redirectHost) && !(await hasUsedApp(user.userId))
+  const onPhone = /android|iphone|ipad|ipod|mobile/i.test(headers().get('user-agent') || '')
+  const shortName = assistantName(client!.clientId, clientName, redirectHost) ?? clientName
+
+  if (needsApp) {
+    return (
+      <Shell>
+        <div className="mb-6">
+          <PartnerLogos partner={partnerOf(client!.clientId, clientName, redirectHost)} />
+        </div>
+        <h1 className="text-2xl font-semibold text-ink text-center mb-2">{t('getApp.title', { client: shortName })}</h1>
+        <p className="text-sm text-ink-muted text-center mb-6 break-words">{t('signedInAs', { email: dbUser.email })}</p>
+        <ol className="m-0 mb-6 p-0 list-none space-y-4">
+          {(['allow', 'install'] as const).map((k, i) => (
+            <li key={k} className="flex gap-3">
+              <span className="flex-none w-7 h-7 rounded-pill bg-indigo-soft text-indigo-text text-sm font-semibold flex items-center justify-center">
+                {i + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="m-0 font-semibold text-ink">{t(`getApp.${k}.title`, { client: shortName })}</p>
+                <p className="m-0 mt-0.5 text-sm text-ink-muted">{t(`getApp.${k}.text`, { client: shortName })}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <form method="post" action="/api/oauth/authorize">
+          <input type="hidden" name="ticket" value={ticket} />
+          <input type="hidden" name="locale" value={locale} />
+          {onPhone ? (
+            <button type="submit" name="decision" value="approve_mail" className="ft-btn ft-btn--accent w-full">
+              {t('getApp.buttonPhone')}
+            </button>
+          ) : (
+            <AllowAndGetApp label={t('getApp.button')} startHref={`/${locale}/start`} />
+          )}
+          <div className="mt-2 flex justify-center gap-6 text-sm">
+            <button type="submit" name="decision" value="approve" className="ft-link min-h-[44px]">{t('getApp.only')}</button>
+            <button type="submit" name="decision" value="deny" className="min-h-[44px] text-ink-muted hover:text-ink">{t('deny')}</button>
+          </div>
+        </form>
+        <p className="mt-4 mb-0 text-xs text-ink-faint text-center">
+          {t('getApp.note', { host: redirectHost })}{' '}
+          {t.rich('privacyNote', {
+            privacy: (chunks) => <Link href="/privacy" className="text-indigo-text underline">{chunks}</Link>,
+          })}
+        </p>
+      </Shell>
+    )
+  }
 
   const denyForm = (label: string, primary = false) => (
     <form method="post" action="/api/oauth/authorize" className="flex-1">
