@@ -21,6 +21,7 @@ export default function InstallPage() {
   }, [])
 
   const macLines1 = t.raw('macos.step1.lines') as string[]
+  const macLines2 = t.raw('macos.step2.lines') as string[]
   const winLines2 = t.raw('windows.step2.lines') as string[]
   const winLines3 = t.raw('windows.step3.lines') as string[]
   const winLines4 = t.raw('windows.step4.lines') as string[]
@@ -114,7 +115,7 @@ export default function InstallPage() {
                   </div>
                 </div>
 
-                {/* Step 2 - Terminal Method */}
+                {/* Step 2 - Systemeinstellungen */}
                 <div>
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-8 h-8 bg-indigo-button rounded-full flex items-center justify-center text-ink font-semibold">
@@ -123,17 +124,8 @@ export default function InstallPage() {
                     <h3 className="text-xl font-semibold text-ink">{t('macos.step2.title')}</h3>
                   </div>
                   
-                  <div className="ml-11 space-y-3">
-                    <p className="text-ink">
-                      {t('macos.step2.intro')}
-                    </p>
-                    
-                    <div className="bg-surface rounded-sm p-4 border border-line">
-                      <code className="text-success text-sm font-mono block">
-                        sudo xattr -cr "/Applications/FrameTrain.app"
-                      </code>
-                    </div>
-
+                  <div className="ml-11 space-y-2 text-ink">
+                    {macLines2.map((line) => <p key={line}>• {line}</p>)}
                     <p className="text-ink-muted text-sm">
                       {t('macos.step2.hint')}
                     </p>

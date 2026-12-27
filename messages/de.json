@@ -1294,7 +1294,7 @@
             "mac": [
                 "Download die .dmg Datei",
                 "Öffne die heruntergeladene Datei",
-                "Ziehe FrameTrain in den Applications Ordner",
+                "Zieh FrameTrain in den Ordner „Programme“",
                 "Starte FrameTrain aus Applications"
             ],
             "linux": [
@@ -1362,17 +1362,21 @@
                 "lines": [
                     "Lade die .dmg Datei herunter",
                     "Öffne die .dmg Datei",
-                    "Ziehe FrameTrain in den Applications Ordner"
+                    "Zieh FrameTrain in den Ordner „Programme“"
                 ]
             },
             "step2": {
-                "title": "Quarantäne entfernen (Terminal)",
-                "intro": "Öffne Terminal (Programme → Dienstprogramme → Terminal) und führe diesen Befehl aus:",
-                "hint": "Gib dein macOS Passwort ein (wird nicht angezeigt beim Tippen) und drücke Enter."
+                "title": "App einmal freigeben",
+                "lines": [
+                    "Öffne FrameTrain im Ordner „Programme“ und schließ die Warnung mit „Fertig“",
+                    "Öffne Systemeinstellungen > Datenschutz & Sicherheit und scroll nach unten",
+                    "Klick bei FrameTrain auf „Dennoch öffnen“ und bestätige mit deinem Mac-Passwort"
+                ],
+                "hint": "Das ist nur beim ersten Öffnen nötig und gilt nur für diese eine App."
             },
             "step3": {
                 "title": "App starten",
-                "text": "Jetzt kannst du FrameTrain normal öffnen - Doppelklick auf die App im Applications Ordner!"
+                "text": "Ab jetzt öffnest du FrameTrain ganz normal mit einem Doppelklick im Ordner „Programme“."
             },
             "why": {
                 "title": "Warum diese Schritte?",
@@ -3517,7 +3521,7 @@
                     },
                     {
                         "q": "Wie installiere ich FrameTrain auf macOS?",
-                        "a": "1. Herunterladen der .dmg-Datei. 2. DMG öffnen, App in Applications ziehen. 3. Quarantäne-Flag entfernen: sudo xattr -cr '/Applications/FrameTrain.app'. 4. App starten. Detaillierte Anleitung: /install",
+                        "a": "1. Herunterladen der .dmg-Datei. 2. DMG öffnen, App in Applications ziehen. 3. App öffnen und die Warnung mit „Fertig“ schließen. 4. Unter Systemeinstellungen > Datenschutz & Sicherheit auf „Dennoch öffnen“ klicken. Detaillierte Anleitung: /install",
                         "tags": [
                             "installation",
                             "macos"
@@ -3550,7 +3554,7 @@
                     },
                     {
                         "q": "Die App startet nicht – was tun?",
-                        "a": "Häufige Ursachen: 1. API-Key nicht eingegeben oder ungültig. 2. Keine Internetverbindung für Lizenzvalidierung. 3. macOS: Quarantäne-Flag noch aktiv (sudo xattr -cr). 4. Windows: Datei nicht entsperrt (Eigenschaften → Zulassen). Bei weiteren Problemen: framesphere@gmx.net",
+                        "a": "Häufige Ursachen: 1. API-Key nicht eingegeben oder ungültig. 2. Keine Internetverbindung für Lizenzvalidierung. 3. macOS: App noch nicht freigegeben (Systemeinstellungen > Datenschutz & Sicherheit > „Dennoch öffnen“). 4. Windows: Datei nicht entsperrt (Eigenschaften → Zulassen). Bei weiteren Problemen: framesphere@gmx.net",
                         "tags": [
                             "fehler",
                             "start",

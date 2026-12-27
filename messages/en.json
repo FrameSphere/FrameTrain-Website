@@ -1368,13 +1368,17 @@
                 ]
             },
             "step2": {
-                "title": "Remove quarantine flag (Terminal)",
-                "intro": "Open Terminal (Applications → Utilities → Terminal) and run this command:",
-                "hint": "Enter your macOS password (it won't be shown as you type) and press Enter."
+                "title": "Allow the app once",
+                "lines": [
+                    "Open FrameTrain from your Applications folder and close the warning with “Done”",
+                    "Open System Settings > Privacy & Security and scroll down",
+                    "Click “Open Anyway” next to FrameTrain and confirm with your Mac password"
+                ],
+                "hint": "You only need to do this the first time, and it allows this one app only."
             },
             "step3": {
                 "title": "Launch the app",
-                "text": "You can now open FrameTrain normally – just double-click the app in the Applications folder!"
+                "text": "From now on, open FrameTrain as usual with a double-click in the Applications folder."
             },
             "why": {
                 "title": "Why these steps?",
@@ -2807,7 +2811,7 @@
                     },
                     {
                         "q": "How do I install FrameTrain on macOS?",
-                        "a": "1. Download the .dmg file. 2. Open the DMG and drag the app to Applications. 3. Remove the quarantine flag: sudo xattr -cr '/Applications/FrameTrain.app'. 4. Launch the app. Detailed guide: /install",
+                        "a": "1. Download the .dmg file. 2. Open the DMG and drag the app to Applications. 3. Open the app and close the warning with “Done”. 4. In System Settings > Privacy & Security, click “Open Anyway”. Detailed guide: /install",
                         "tags": [
                             "installation",
                             "macos"
@@ -2840,7 +2844,7 @@
                     },
                     {
                         "q": "The app won't start – what can I do?",
-                        "a": "Common causes: 1. API key not entered or invalid. 2. No internet connection for license validation. 3. macOS: quarantine flag still active (sudo xattr -cr). 4. Windows: file not unblocked (Properties → Unblock). For further help: framesphere@gmx.net",
+                        "a": "Common causes: 1. API key not entered or invalid. 2. No internet connection for license validation. 3. macOS: app not allowed yet (System Settings > Privacy & Security > “Open Anyway”). 4. Windows: file not unblocked (Properties → Unblock). For further help: framesphere@gmx.net",
                         "tags": [
                             "error",
                             "startup",
