@@ -11847,7 +11847,8 @@
                 "title": "Open FrameTrain",
                 "mac": "You'll find the app in your Applications folder.",
                 "windows": "You'll find the app in the Start menu.",
-                "linux": "You'll find the app in your application menu, or start it from the terminal as above."
+                "linux": "You'll find the app in your application menu, or start it from the terminal as above.",
+                "link": "Click “Open FrameTrain” below. If your browser asks, allow it."
             },
             "next": "FrameTrain is open",
             "again": "Download again",
@@ -11875,7 +11876,8 @@
                 "click": "Click “Sign in with browser”",
                 "clickText": "The button is inside FrameTrain. Your browser opens by itself.",
                 "confirm": "Compare the code and confirm",
-                "confirmText": "The app and the browser show the same code. Confirm and you are in. No key, no password."
+                "confirmText": "The app and the browser show the same code. Confirm and you are in. No key, no password.",
+                "clickTextLink": "If you open the app from this page, sign-in usually starts by itself. Otherwise you’ll find the button in FrameTrain."
             },
             "toKey": "The app asks for an API key",
             "toBrowser": "The app shows “Sign in with browser”"
@@ -11883,10 +11885,18 @@
         "done": {
             "title": "You're in",
             "text": "The app is connected to your account. Now train your first model.",
-            "trial": "Free until {date}, the trial ends on its own.",
             "video": "Train your first model (video)",
-            "dashboard": "Go to dashboard"
-        }
+            "dashboard": "Go to dashboard",
+            "plan": {
+                "title": "Enjoying FrameTrain?",
+                "text": "€4.99 per month, first charge no earlier than {date}. You keep your trial days.",
+                "subscribe": "Subscribe",
+                "later": "Try it free first",
+                "note": "Without a subscription the trial ends by itself and nothing is charged."
+            }
+        },
+        "openApp": "Open FrameTrain",
+        "openHelp": "Nothing happened? Open the app yourself."
     },
     "Connect": {
         "loading": "Loading …",

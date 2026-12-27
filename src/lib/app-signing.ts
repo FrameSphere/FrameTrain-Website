@@ -26,3 +26,7 @@ function atLeast(version: string | null | undefined, since: number[]): boolean {
 
 export const hasBrowserLogin = (version: string | null | undefined) => atLeast(version, BROWSER_LOGIN_SINCE)
 export const opensByLink = (version: string | null | undefined) => atLeast(version, APP_LINK_SINCE)
+
+/** Ist an diesem Computer eine App angemeldet, die der Link öffnen kann? */
+export const canOpenApp = (devices: { os: string | null; appVersion: string | null }[], os: string | null) =>
+  !!os && devices.some((d) => d.os === os && opensByLink(d.appVersion))

@@ -11850,7 +11850,8 @@
                 "title": "FrameTrain öffnen",
                 "mac": "Du findest die App im Ordner „Programme“.",
                 "windows": "Du findest die App im Startmenü.",
-                "linux": "Du findest die App in deinem Programm-Menü oder startest sie wie oben im Terminal."
+                "linux": "Du findest die App in deinem Programm-Menü oder startest sie wie oben im Terminal.",
+                "link": "Klick unten auf „FrameTrain öffnen“. Fragt dein Browser nach, erlaube es."
             },
             "next": "FrameTrain ist offen",
             "again": "Noch einmal laden",
@@ -11878,7 +11879,8 @@
                 "click": "„Im Browser anmelden“ anklicken",
                 "clickText": "Den Knopf findest du in FrameTrain. Dein Browser öffnet sich von selbst.",
                 "confirm": "Code vergleichen und bestätigen",
-                "confirmText": "App und Browser zeigen denselben Code. Bestätige, und du bist drin. Ohne Key und ohne Passwort."
+                "confirmText": "App und Browser zeigen denselben Code. Bestätige, und du bist drin. Ohne Key und ohne Passwort.",
+                "clickTextLink": "Öffnest du die App über diese Seite, startet die Anmeldung meist von selbst. Sonst findest du den Knopf in FrameTrain."
             },
             "toKey": "Die App fragt nach einem API-Key",
             "toBrowser": "Die App zeigt „Im Browser anmelden“"
@@ -11886,10 +11888,18 @@
         "done": {
             "title": "Du bist drin",
             "text": "Die App ist mit deinem Konto verbunden. Jetzt trainierst du dein erstes Modell.",
-            "trial": "Kostenlos bis {date}, der Test endet von selbst.",
             "video": "Erstes Modell trainieren (Video)",
-            "dashboard": "Zum Dashboard"
-        }
+            "dashboard": "Zum Dashboard",
+            "plan": {
+                "title": "Gefällt dir FrameTrain?",
+                "text": "4,99 € im Monat, erste Abbuchung frühestens am {date}. Deine Testtage behältst du.",
+                "subscribe": "Abo sichern",
+                "later": "Erst kostenlos testen",
+                "note": "Ohne Abo endet der Test von selbst, es wird nichts abgebucht."
+            }
+        },
+        "openApp": "FrameTrain öffnen",
+        "openHelp": "Nichts passiert? Dann öffne die App von Hand."
     },
     "Connect": {
         "loading": "Lädt …",

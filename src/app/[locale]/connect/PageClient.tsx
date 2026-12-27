@@ -83,6 +83,23 @@ export default function ConnectPage() {
     if (view !== 'loading') heading.current?.focus({ preventScroll: true })
   }, [view])
 
+  // Wer gerade im Startweg steckt, kommt von hier auf dessen letzte Seite.
+  // Kurz warten: Die App holt ihren Schlüssel erst nach der Bestätigung ab.
+  const userId = user?.id
+  useEffect(() => {
+    if (view !== 'done' || !userId) return
+    const key = `ft_start_${userId}`
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(key) || '{}')
+      if (saved.step !== 'install' && saved.step !== 'login') return
+      window.localStorage.setItem(key, JSON.stringify({ ...saved, step: 'login' }))
+    } catch {
+      return
+    }
+    const id = setTimeout(() => router.replace('/start'), 4000)
+    return () => clearTimeout(id)
+  }, [view, userId, router])
+
   const decide = async (approve: boolean) => {
     if (!pending) return
     setBusy(approve ? 'approve' : 'deny')

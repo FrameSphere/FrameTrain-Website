@@ -15,7 +15,8 @@ import { EmailVerificationBanner } from '@/components/EmailVerificationBanner'
 import { ConnectedDevices, type ConnectedDevice } from '@/components/ConnectedDevices'
 import { GettingStartedChecklist, DOWNLOAD_FLAG } from '@/components/GettingStartedChecklist'
 import { TeamSection } from '@/components/TeamSection'
-import { opensByLink } from '@/lib/app-signing'
+import { OpenAppLink } from '@/components/OpenAppLink'
+import { canOpenApp } from '@/lib/app-signing'
 import { detectPlatform } from '@/lib/platform'
 import {
   Download, Key, Copy, Check, ExternalLink, X, RefreshCw,
@@ -480,7 +481,7 @@ function DashboardPageInner() {
   const onFreeTime = !lifetimeAccess && !hasSubscription && !!promoAccessUntil
   const freeDays = promoAccessUntil ? Math.max(0, Math.ceil((+new Date(promoAccessUntil) - Date.now()) / 86400000)) : 0
   // Der Link öffnet die App nur auf dem Gerät, an dem sie auch installiert ist
-  const canOpenApp = devices.some((d) => d.os === detectPlatform().os && opensByLink(d.appVersion))
+  const canOpen = canOpenApp(devices, detectPlatform().os)
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -642,8 +643,8 @@ function DashboardPageInner() {
               </p>
               <p className="m-0 mt-1 text-sm text-ink-muted">{appConnected ? t('overview.appConnectedText') : t('overview.appMissingText')}</p>
               <div className="mt-auto pt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                {canOpenApp ? (
-                  <a href="frametrain://open" className="ft-btn ft-btn--primary">{t('overview.openApp')}</a>
+                {canOpen ? (
+                  <OpenAppLink className="ft-btn ft-btn--primary">{t('overview.openApp')}</OpenAppLink>
                 ) : !appConnected && hasPaid ? (
                   <Link href="/start" className="ft-btn ft-btn--primary">{t('overview.setup')}</Link>
                 ) : null}

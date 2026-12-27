@@ -8,7 +8,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { ZoneTrack } from '@/components/ZoneTrack'
 import { readStoredPromoCode } from '@/components/PromoCapture'
 import { DOWNLOAD_FLAG } from '@/components/GettingStartedChecklist'
-import { APP_SIGNED, hasBrowserLogin } from '@/lib/app-signing'
+import { OpenAppLink } from '@/components/OpenAppLink'
+import { APP_SIGNED, canOpenApp, hasBrowserLogin, opensByLink } from '@/lib/app-signing'
 import { trackEvent } from '@/lib/events'
 import { detectPlatform, type DesktopOS } from '@/lib/platform'
 import { useOAuthSignupTracking } from '@/lib/use-oauth-signup-tracking'
@@ -36,7 +37,7 @@ const COMMANDS = {
 
 interface Account {
   apiKeys: { key: string; isActive: boolean; lastUsedAt: string | null }[]
-  devices: { lastUsedAt: string | null }[]
+  devices: { os: string | null; appVersion: string | null; lastUsedAt: string | null }[]
   lastDownload: { version: string } | null
   isTrial: boolean
   promoAccessUntil: string | null
@@ -99,6 +100,8 @@ export default function StartPage() {
 
   const [step, setStep] = useState<Step | null>(null)
   const [os, setOs] = useState<DesktopOS>('mac')
+  /** System dieses Computers; null am Handy */
+  const [here, setHere] = useState<DesktopOS | null>(null)
   const [mobile, setMobile] = useState(false)
   const [intel, setIntel] = useState(false)
   const [linux, setLinux] = useState<LinuxFormat>('deb')
@@ -137,6 +140,7 @@ export default function StartPage() {
     if (!ready || !userId) return
     const info = detectPlatform()
     if (info.os) setOs(info.os)
+    setHere(info.mobile ? null : info.os)
     setMobile(info.mobile)
     setIntel(info.os === 'mac' && info.macChip === 'intel')
     setPromo(readStoredPromoCode())
@@ -302,6 +306,10 @@ export default function StartPage() {
 
   const key = account?.apiKeys.find((k) => k.isActive)?.key
   const browserLogin = loginWay ? loginWay === 'browser' : hasBrowserLogin(account?.lastDownload?.version || latest)
+  // Nur anbieten, wenn die App für diesen Computer gedacht ist und den Link kennt
+  const byLink = here === os && opensByLink(account?.lastDownload?.version || latest)
+  // Das AppImage meldet den Link erst beim ersten Start an; der Befehl startet es schon
+  const openToInstall = byLink && !(os === 'linux' && linux === 'appimage')
   const needsPassword = !!account?.isOAuthUser && !account.hasDesktopPassword
   const until =
     account?.isTrial && account.promoAccessUntil
@@ -484,13 +492,24 @@ export default function StartPage() {
                   )}
                   <>
                     <p className={titleCls}>{t('install.open.title')}</p>
-                    <p className={textCls}>{t(`install.open.${os}`)}</p>
+                    <p className={textCls}>{t(openToInstall ? 'install.open.link' : `install.open.${os}`)}</p>
                   </>
                 </Steps>
-                <button type="button" onClick={() => go('login')} className="ft-btn ft-btn--accent w-full mt-9">
-                  {t('install.next')}
-                </button>
+                {openToInstall ? (
+                  <OpenAppLink to="login" onOpen={() => go('login')} className="ft-btn ft-btn--accent w-full mt-9">
+                    {t('openApp')}
+                  </OpenAppLink>
+                ) : (
+                  <button type="button" onClick={() => go('login')} className="ft-btn ft-btn--accent w-full mt-9">
+                    {t('install.next')}
+                  </button>
+                )}
                 <div className="mt-5 flex flex-wrap justify-center gap-x-6 text-[14px]">
+                  {openToInstall && (
+                    <button type="button" onClick={() => go('login')} className="ft-link min-h-[44px]">
+                      {t('install.next')}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -537,7 +556,7 @@ export default function StartPage() {
                       <Steps>
                         <>
                           <p className={titleCls}>{t('login.browser.click')}</p>
-                          <p className={textCls}>{t('login.browser.clickText')}</p>
+                          <p className={textCls}>{t(byLink ? 'login.browser.clickTextLink' : 'login.browser.clickText')}</p>
                         </>
                         <>
                           <p className={titleCls}>{t('login.browser.confirm')}</p>
@@ -597,6 +616,17 @@ export default function StartPage() {
                   )}
                 </section>
 
+                {byLink && (
+                  <div className="mt-6">
+                    <OpenAppLink to={browserLogin ? 'login' : 'open'} className="ft-btn ft-btn--primary w-full">
+                      {t('openApp')}
+                    </OpenAppLink>
+                    <p className="mt-3 mb-0 text-center text-[14px] leading-[22px] text-ink-muted">
+                      {t('openHelp')} {t(`install.open.${os}`)}
+                    </p>
+                  </div>
+                )}
+
                 <p role="status" className="mt-7 mb-0 flex items-center justify-center gap-3 text-[15px] leading-6 text-ink-muted">
                   <Loader2 className="w-4 h-4 flex-none animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   {t('login.waiting')}
@@ -620,16 +650,37 @@ export default function StartPage() {
                 </div>
                 {h1(t('done.title'))}
                 <p className="ft-lead mt-4 mb-0 text-center">{t('done.text')}</p>
-                {until && <p className="mt-4 mb-0 text-center text-[15px] text-ink-faint">{t('done.trial', { date: until })}</p>}
                 <div className="mt-8 flex flex-col gap-3">
-                  <a href={youtubeWatchUrl(VIDEOS.train)} target="_blank" rel="noopener noreferrer" className="ft-btn ft-btn--accent w-full">
+                  {canOpenApp(account?.devices ?? [], here) && (
+                    <OpenAppLink className="ft-btn ft-btn--accent w-full">{t('openApp')}</OpenAppLink>
+                  )}
+                  <a
+                    href={youtubeWatchUrl(VIDEOS.train)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`ft-btn w-full ${canOpenApp(account?.devices ?? [], here) ? 'ft-btn--ghost' : 'ft-btn--accent'}`}
+                  >
                     {t('done.video')}
                   </a>
-                  <Link href="/dashboard" className="ft-btn ft-btn--ghost w-full">
-                    {t('done.dashboard')}
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                  </Link>
+                  {!until && (
+                    <Link href="/dashboard" className="ft-btn ft-btn--ghost w-full">
+                      {t('done.dashboard')}
+                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
+                {/* Nur in der Testphase: Der Checkout übernimmt die restlichen Tage */}
+                {until && (
+                  <section aria-labelledby="plan-title" className="mt-10 rounded-lg border border-line bg-surface p-5 sm:p-6 text-center">
+                    <h2 id="plan-title" className="m-0 text-[19px] leading-7 font-semibold text-ink">{t('done.plan.title')}</h2>
+                    <p className="m-0 mt-2 text-[15px] leading-6 text-ink-muted">{t('done.plan.text', { date: until })}</p>
+                    <div className="mt-5 grid sm:grid-cols-2 gap-3">
+                      <Link href="/payment?plan=monthly" className="ft-btn ft-btn--primary w-full">{t('done.plan.subscribe')}</Link>
+                      <Link href="/dashboard" className="ft-btn ft-btn--ghost w-full">{t('done.plan.later')}</Link>
+                    </div>
+                    <p className="m-0 mt-4 text-[14px] leading-[22px] text-ink-faint">{t('done.plan.note')}</p>
+                  </section>
+                )}
               </>
             )}
           </div>
