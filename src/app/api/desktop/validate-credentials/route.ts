@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { CURRENT_TERMS_VERSION } from '@/lib/legal-version'
 import { issueDeviceKey, parseDevice } from '@/lib/desktop-login'
+import { freeAccessUntil } from '@/lib/free-access'
 import { cleanDeviceName, decideDevice, isTeamRole, teamHasAccess, type TeamInfo } from '@/lib/team'
 
 // Force dynamic rendering
@@ -86,6 +87,9 @@ export async function POST(req: NextRequest) {
             passwordHash: true,
             desktopPasswordHash: true,
             hasPaid: true,
+            lifetimeAccess: true,
+            promoAccessUntil: true,
+            stripeSubscriptionId: true,
             termsAcceptedAt: true,
             termsVersion: true,
             diagnosticsConsent: true,
@@ -310,6 +314,9 @@ export async function POST(req: NextRequest) {
       // Business: Team, Rolle und Platz; null = Einzelkonto
       team: teamInfo,
       memberName: seat ? seat.name : null,
+      // Ende des kostenlosen Zugangs für die Erinnerung in der App; null = Abo,
+      // dauerhafter Zugang oder Team
+      freeUntil: team ? null : freeAccessUntil(apiKeyRecord.user),
       ...(deviceKey ? { deviceKey } : {}),
       message: 'Validierung erfolgreich'
     })

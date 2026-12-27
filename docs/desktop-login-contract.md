@@ -42,6 +42,9 @@ Wie bisher, aber `password` ist bei einem Geräteschlüssel leer (`""`). `device
 ein Geräteschlüssel gilt nur für sein Gerät. Alle anderen Endpunkte nehmen den
 Geräteschlüssel als `apiKey` wie bisher.
 
+Eine erfolgreiche Antwort nennt in `freeUntil` das Ende des kostenlosen Zugangs (ISO-Zeit, ab App
+1.15.0 genutzt). `null` bei Abo, dauerhaftem Zugang und Business; ältere Server lassen das Feld weg.
+
 Fehler enthalten zusätzlich `code`:
 
 | code | HTTP | App |
