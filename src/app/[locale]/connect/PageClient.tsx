@@ -6,6 +6,8 @@ import { Check, Loader2, Monitor, ShieldAlert, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { pendingVerificationHref } from '@/lib/post-login'
+import { GUEST_KEY } from '@/lib/start-progress'
 
 interface Pending {
   userCode: string
@@ -36,13 +38,19 @@ export default function ConnectPage() {
 
   const toLogin = useCallback(() => {
     const next = `/connect${code ? `?code=${encodeURIComponent(code)}` : ''}`
-    router.replace(`/login?next=${encodeURIComponent(next)}`)
-  }, [code, router])
+    // Frisch eingerichtet und noch ohne Konto: gleich zur Registrierung.
+    // Ältere App-Versionen schicken kein new=1, dann zählt der Startweg als Gast.
+    let fresh = params.get('new') === '1'
+    try {
+      fresh ||= !!window.localStorage.getItem(GUEST_KEY)
+    } catch {}
+    router.replace(`/${fresh && !isAuthenticated ? 'register' : 'login'}?next=${encodeURIComponent(next)}`)
+  }, [code, router, params, isAuthenticated])
 
   const fail = useCallback(
     (reason: string) => {
       if (reason === 'unauthorized') return toLogin()
-      if (reason === 'email_not_verified') return router.replace('/verify-email/pending')
+      if (reason === 'email_not_verified') return router.replace(pendingVerificationHref(`/connect?code=${encodeURIComponent(code)}`))
       if (reason === 'no_access') return setView('no_access')
       if (reason === 'not_found' || reason === 'rate_limited') {
         setError(t(reason === 'not_found' ? 'notFound' : 'rateLimited'))
@@ -50,7 +58,7 @@ export default function ConnectPage() {
       }
       setView('failed')
     },
-    [router, t, toLogin]
+    [router, t, toLogin, code]
   )
 
   const look = useCallback(
@@ -90,9 +98,10 @@ export default function ConnectPage() {
     if (view !== 'done' || !userId) return
     const key = `ft_start_${userId}`
     try {
-      const saved = JSON.parse(window.localStorage.getItem(key) || '{}')
+      const saved = JSON.parse(window.localStorage.getItem(key) || window.localStorage.getItem(GUEST_KEY) || '{}')
       if (saved.step !== 'install' && saved.step !== 'login') return
       window.localStorage.setItem(key, JSON.stringify({ ...saved, step: 'login' }))
+      window.localStorage.removeItem(GUEST_KEY)
     } catch {
       return
     }

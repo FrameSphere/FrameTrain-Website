@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { detectPlatform } from '@/lib/platform'
 import { Link, useRouter } from '@/i18n/navigation'
-import { readOauthReturn } from '@/lib/post-login'
+import { isAppReturn, readOauthReturn } from '@/lib/post-login'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -144,7 +144,7 @@ function VerifyEmailContent() {
           href={toAssistant}
           className="inline-block w-full py-3 bg-indigo-button hover:bg-indigo-hover text-on-indigo shadow-button-edge rounded-md font-semibold transition duration-200 ease-out"
         >
-          {t('continueAssistant')}
+          {t(isAppReturn(oauthReturn) ? 'continueApp' : 'continueAssistant')}
         </a>
       )}
 

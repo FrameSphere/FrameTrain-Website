@@ -43,8 +43,10 @@ export async function GET(req: NextRequest) {
   const days = Math.min(Math.max(Math.round(Number(req.nextUrl.searchParams.get('days'))) || 30, 1), 366)
   const now = Date.now()
 
-  const [downloads, rows, gh] = await Promise.all([
+  const [downloads, guests, rows, gh] = await Promise.all([
     prisma.appDownload.findMany({ select: { userId: true, platform: true, createdAt: true } }),
+    // Fehlt die Tabelle noch, zählen nur Downloads mit Konto
+    prisma.guestDownloadStat.findMany({ select: { day: true, platform: true, count: true } }).catch(() => []),
     prisma.user.findMany({
       where: { createdAt: { gte: new Date(now - days * 86_400_000) } },
       orderBy: { createdAt: 'desc' },
@@ -73,7 +75,7 @@ export async function GET(req: NextRequest) {
     {
       generatedAt: new Date(now).toISOString(),
       days,
-      downloads: { ...downloadStats(downloads, now), github: gh },
+      downloads: { ...downloadStats(downloads, guests, now), github: gh },
       funnel: funnel(users),
       users: users.slice(0, 100),
     },

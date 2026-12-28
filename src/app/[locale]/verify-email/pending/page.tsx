@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from '@/i18n/navigation'
 import { useTranslations, useLocale } from 'next-intl'
-import { clearOauthReturn, readOauthReturn, rememberOauthReturn } from '@/lib/post-login'
+import { clearOauthReturn, isAppReturn, readOauthReturn, rememberOauthReturn } from '@/lib/post-login'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -24,9 +24,11 @@ export default function VerifyEmailPendingPage() {
   const [verified, setVerified] = useState(false)
   // Rueckweg zur KI-Freigabe merken – auch fuer den Tab, den der Mail-Link oeffnet
   const [toAssistant, setToAssistant] = useState(false)
+  const [toApp, setToApp] = useState(false)
   useEffect(() => {
     rememberOauthReturn(new URLSearchParams(window.location.search).get('next'))
     setToAssistant(!!readOauthReturn())
+    setToApp(isAppReturn(readOauthReturn()))
   }, [])
   const [checking, setChecking] = useState(false)
   const [sending, setSending] = useState(false)
@@ -168,12 +170,12 @@ export default function VerifyEmailPendingPage() {
             </h1>
 
             {verified ? (
-              <p className="text-ink-muted mb-6">{toAssistant ? t('verifiedTextAssistant') : t('verifiedText')}</p>
+              <p className="text-ink-muted mb-6">{toAssistant ? t(toApp ? 'verifiedTextApp' : 'verifiedTextAssistant') : t('verifiedText')}</p>
             ) : (
               <>
                 <p className="text-ink-muted mb-1">{t('subtitle')}</p>
                 <p className="text-ink font-semibold break-all mb-6">{user?.email}</p>
-                {toAssistant && <p className="text-sm text-ink-muted mb-6">{t('assistantNote')}</p>}
+                {toAssistant && <p className="text-sm text-ink-muted mb-6">{t(toApp ? 'appNote' : 'assistantNote')}</p>}
 
                 <div className="flex items-center justify-center gap-2 mb-6 px-4 py-3 rounded-md bg-indigo-soft border border-line">
                   <Loader2 className="w-4 h-4 text-indigo-text animate-spin flex-shrink-0" />

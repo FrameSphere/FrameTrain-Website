@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  clearOauthReturn, OAUTH_RETURN_TTL_MS, oauthReturnPath, pendingVerificationHref, readOauthReturn, rememberOauthReturn,
+  clearOauthReturn, isAppReturn, OAUTH_RETURN_TTL_MS, oauthReturnPath, pendingVerificationHref, readOauthReturn, rememberOauthReturn,
 } from '../post-login'
 
 const AUTH = '/oauth/authorize?client_id=https%3A%2F%2Fclaude.ai%2Foauth%2Fmeta&state=a%2Bb&code_challenge=x'
@@ -22,6 +22,9 @@ describe('return to the assistant approval', () => {
   it('keeps the full query through the waiting page', () => {
     const href = pendingVerificationHref(AUTH)
     expect(new URL(href, 'https://x.invalid').searchParams.get('next')).toBe(AUTH)
+    expect(oauthReturnPath('/connect?code=BCDF-GHJK')).toBe('/connect?code=BCDF-GHJK')
+    expect(oauthReturnPath('/connect/x')).toBeNull()
+    expect([isAppReturn('/en/connect?code=A'), isAppReturn(AUTH), isAppReturn('/connected')]).toEqual([true, false, false])
     expect(pendingVerificationHref('/payment')).toBe('/verify-email/pending')
     expect(pendingVerificationHref()).toBe('/verify-email/pending')
   })

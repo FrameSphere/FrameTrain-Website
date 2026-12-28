@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Check, ChevronDown, Copy, Download, Loader2, Mail } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Copy, Download, Loader2, Mail, Share2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useAuth } from '@/contexts/AuthContext'
@@ -13,6 +13,8 @@ import { APP_SIGNED, canOpenApp, hasBrowserLogin, macOpensAnyway, opensByLink } 
 import { trackEvent } from '@/lib/events'
 import { RELEASES_PAGE_URL } from '@/lib/github-releases'
 import { detectPlatform, type DesktopOS } from '@/lib/platform'
+import { GUEST_KEY, progressKey } from '@/lib/start-progress'
+import { AppOrb, SetupProgress } from '@/components/StartMotion'
 import { useOAuthSignupTracking } from '@/lib/use-oauth-signup-tracking'
 import { VIDEOS, youtubeWatchUrl } from '@/lib/videos'
 
@@ -29,6 +31,8 @@ const PLACE: Record<Step, { zone: number; progress: number }> = {
 }
 const OS_LIST: DesktopOS[] = ['mac', 'windows', 'linux']
 const POLL_MS = 5000
+/** Ohne Konto seltener nachsehen: Erst muss die App fertig eingerichtet sein */
+const GUEST_POLL_MS = 15000
 
 const COMMANDS = {
   mac: 'sudo xattr -cr "/Applications/FrameTrain.app"',
@@ -131,21 +135,22 @@ export default function StartPage() {
   const moving = useRef(false)
   const startedAt = useRef(0)
 
-  const ready = !loading && isAuthenticated && !!user && user.emailVerified !== false && user.hasPaid === true
-  useOAuthSignupTracking(ready)
+  // Laden und Einrichten geht ohne Konto; das kommt erst in der fertigen App.
+  const guest = !loading && (!isAuthenticated || user?.emailVerified === false)
+  const member = !loading && isAuthenticated && !!user && user.emailVerified !== false && user.hasPaid === true
+  const ready = guest || member
+  useOAuthSignupTracking(member)
 
   // Zugang prüfen
   useEffect(() => {
     if (loading) return
-    if (!isAuthenticated) router.replace('/login?next=/start')
-    else if (user?.emailVerified === false) router.replace('/verify-email/pending')
-    else if (user && !user.hasPaid) router.replace('/payment')
-  }, [loading, isAuthenticated, user, router])
+    if (user && user.emailVerified !== false && !user.hasPaid) router.replace('/payment')
+  }, [loading, user, router])
 
   // Gerät erkennen und gemerkten Stand laden
-  const userId = user?.id
+  const storeKey = progressKey(member ? user?.id : null)
   useEffect(() => {
-    if (!ready || !userId) return
+    if (!ready) return
     const info = detectPlatform()
     if (info.os) setOs(info.os)
     setHere(info.mobile ? null : info.os)
@@ -154,18 +159,19 @@ export default function StartPage() {
     setPromo(readStoredPromoCode())
     let saved: { step?: Step; at?: number } = {}
     try {
-      saved = JSON.parse(window.localStorage.getItem(`ft_start_${userId}`) || '{}')
+      saved = JSON.parse(window.localStorage.getItem(storeKey) || window.localStorage.getItem(GUEST_KEY) || '{}')
+      if (storeKey !== GUEST_KEY) window.localStorage.removeItem(GUEST_KEY)
     } catch {}
     startedAt.current = saved.at || Date.now()
     setStep(!info.mobile && saved.step && STEPS.includes(saved.step) ? saved.step : 'load')
-  }, [ready, userId])
+  }, [ready, storeKey])
 
   useEffect(() => {
-    if (!step || !userId) return
+    if (!step) return
     try {
-      window.localStorage.setItem(`ft_start_${userId}`, JSON.stringify({ step, at: startedAt.current }))
+      window.localStorage.setItem(storeKey, JSON.stringify({ step, at: startedAt.current }))
     } catch {}
-  }, [step, userId])
+  }, [step, storeKey])
 
   // Szene klappt in den Punkt ein, die nächste klappt daraus auf
   const go = useCallback(async (to: Step) => {
@@ -218,12 +224,12 @@ export default function StartPage() {
 
   useEffect(() => {
     if (!ready) return
-    loadAccount()
+    if (member) loadAccount()
     fetch('/api/app-version')
       .then((r) => r.json())
       .then((d) => setLatest(d.success ? d.version : ''))
       .catch(() => {})
-  }, [ready, loadAccount])
+  }, [ready, member, loadAccount])
 
   // Warten, bis sich die App meldet
   useEffect(() => {
@@ -236,14 +242,14 @@ export default function StartPage() {
       if (used && !stop) go('done')
     }
     check()
-    const id = setInterval(check, POLL_MS)
+    const id = setInterval(check, guest ? GUEST_POLL_MS : POLL_MS)
     document.addEventListener('visibilitychange', check)
     return () => {
       stop = true
       clearInterval(id)
       document.removeEventListener('visibilitychange', check)
     }
-  }, [step, loadAccount, go])
+  }, [step, guest, loadAccount, go])
 
   const startDownload = async () => {
     setDownload('busy')
@@ -259,8 +265,8 @@ export default function StartPage() {
       } catch {}
       window.location.href = data.download_url
       setDownload('started')
-      loadAccount()
-      setTimeout(() => go('install'), 1400)
+      if (member) loadAccount()
+      setTimeout(() => go('install'), 1800)
     } catch {
       setDownload('idle')
       setError(t('load.error'))
@@ -280,6 +286,19 @@ export default function StartPage() {
       if (res.ok) trackEvent('download_start', { platform: 'mobile', via: 'email_link' })
     } catch {
       setMail('error')
+    }
+  }
+
+  // Ohne Konto kennen wir keine Adresse: Der Link geht über das Teilen-Menü des Handys
+  const shareLink = async () => {
+    const url = `${window.location.origin}/${locale}/start`
+    try {
+      if (navigator.share) await navigator.share({ title: 'FrameTrain', url })
+      else await navigator.clipboard.writeText(url)
+      setMail('sent')
+      trackEvent('download_start', { platform: 'mobile', via: 'share' })
+    } catch (e) {
+      if ((e as Error)?.name !== 'AbortError') setMail('error')
     }
   }
 
@@ -313,7 +332,7 @@ export default function StartPage() {
   }
 
   const key = account?.apiKeys.find((k) => k.isActive)?.key
-  const browserLogin = loginWay ? loginWay === 'browser' : hasBrowserLogin(account?.lastDownload?.version || latest)
+  const browserLogin = guest ? true : loginWay ? loginWay === 'browser' : hasBrowserLogin(account?.lastDownload?.version || latest)
   // Nur anbieten, wenn die App für diesen Computer gedacht ist und den Link kennt
   const byLink = here === os && opensByLink(account?.lastDownload?.version || latest)
   // Das AppImage meldet den Link erst beim ersten Start an; der Befehl startet es schon
@@ -366,8 +385,8 @@ export default function StartPage() {
           <img src="/brand/frametrain-icon-indigo.svg" alt="" width={32} height={32} />
           FrameTrain
         </Link>
-        <Link href="/dashboard" className="inline-flex items-center min-h-[44px] text-[14px] text-ink-muted hover:text-ink">
-          {t('later')}
+        <Link href={guest && !account ? '/login?next=/start' : '/dashboard'} className="inline-flex items-center min-h-[44px] text-[14px] text-ink-muted hover:text-ink">
+          {t(guest && !account ? 'guest.haveAccount' : 'later')}
         </Link>
       </header>
 
@@ -380,31 +399,35 @@ export default function StartPage() {
             {onPhone && (
               <>
                 {h1(t('phone.title'))}
-                <p className="ft-lead mt-4 mb-0 text-center">{t('phone.text')}</p>
+                <p className="ft-lead mt-4 mb-0 text-center">{t(guest ? 'guest.phoneText' : 'phone.text')}</p>
                 <div className="mt-8">
                   <button
                     type="button"
-                    onClick={sendLink}
-                    disabled={mail === 'sending' || mail === 'sent'}
+                    onClick={guest ? shareLink : sendLink}
+                    disabled={mail === 'sending' || (mail === 'sent' && !guest)}
                     className="ft-btn ft-btn--accent w-full"
                   >
                     {mail === 'sending' ? (
                       <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                     ) : mail === 'sent' ? (
                       <Check className="w-5 h-5" aria-hidden="true" />
+                    ) : guest ? (
+                      <Share2 className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                     ) : (
                       <Mail className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                     )}
-                    {mail === 'sent' ? t('phone.sentButton') : t('phone.send')}
+                    {guest ? t('guest.share') : mail === 'sent' ? t('phone.sentButton') : t('phone.send')}
                   </button>
                   <p role="status" className="mt-4 mb-0 text-center text-[15px] leading-6 text-ink-muted break-words">
-                    {mail === 'sent'
-                      ? t('phone.sent', { email: user.email })
+                    {guest
+                      ? t(mail === 'sent' ? 'guest.shared' : mail === 'error' ? 'phone.error' : 'guest.noAccount')
+                      : mail === 'sent'
+                      ? t('phone.sent', { email: user?.email ?? '' })
                       : mail === 'rate_limited'
                         ? t('phone.rateLimited')
                         : mail === 'error'
                           ? t('phone.error')
-                          : t('phone.to', { email: user.email })}
+                          : t('phone.to', { email: user?.email ?? '' })}
                   </p>
                 </div>
                 <button
@@ -420,12 +443,13 @@ export default function StartPage() {
             {/* ── 1. Laden (Browser) ── */}
             {step === 'load' && !onPhone && (
               <>
+                <AppOrb state={download} />
                 {h1(t('load.title', { os: names[os] }))}
                 <p className="ft-lead mt-4 mb-0 text-center">{account?.assistant
                     ? t('load.assistant', { name: account.assistant })
                     : until
                       ? t('load.trial', { date: until })
-                      : t('load.text')}</p>
+                      : t(guest ? 'guest.loadText' : 'load.text')}</p>
                 {os === 'mac' && (
                   <p
                     role={intel ? 'alert' : undefined}
@@ -470,6 +494,16 @@ export default function StartPage() {
                     </p>
                   )}
                 </div>
+                {guest && (
+                  <ul className="m-0 mt-5 p-0 list-none flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[14px] leading-6 text-ink-muted">
+                    {(t.raw('guest.points') as string[]).map((p) => (
+                      <li key={p} className="flex items-center gap-1.5">
+                        <Check className="w-4 h-4 text-success" strokeWidth={2} aria-hidden="true" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {osPicker}
               </>
             )}
@@ -567,11 +601,13 @@ export default function StartPage() {
                     {t('login.badge')}
                   </span>
                 </p>
-                {h1(t('login.title'))}
-                <p className="ft-lead mt-4 mb-0 text-center">{t(browserLogin ? 'login.browser.text' : 'login.text')}</p>
+                {h1(t(guest ? 'guest.setupTitle' : 'login.title'))}
+                <p className="ft-lead mt-4 mb-0 text-center">{t(guest ? 'guest.setupText' : browserLogin ? 'login.browser.text' : 'login.text')}</p>
+
+                {guest && <SetupProgress steps={t.raw('guest.steps') as { title: string; text: string }[]} doneLabel={t('guest.stepDone')} />}
 
                 {/* Fensterrahmen: Das hier tippst du in der App ein */}
-                <section className="mt-8 rounded-lg border border-line bg-surface overflow-hidden" aria-label={t('login.window')}>
+                {!guest && <section className="mt-8 rounded-lg border border-line bg-surface overflow-hidden" aria-label={t('login.window')}>
                   <div className="flex items-center gap-1.5 px-4 h-11 border-b border-line" aria-hidden="true">
                     {[0, 1, 2].map((i) => (
                       <span key={i} className="w-2.5 h-2.5 rounded-pill bg-line-strong" />
@@ -641,7 +677,13 @@ export default function StartPage() {
                     </div>
                   </div>
                   )}
-                </section>
+                </section>}
+
+                {guest && (
+                  <a href={youtubeWatchUrl(VIDEOS.train)} target="_blank" rel="noopener noreferrer" className="ft-btn ft-btn--ghost w-full mt-6">
+                    {t('guest.watch')}
+                  </a>
+                )}
 
                 {byLink && (
                   <div className="mt-6">
@@ -656,12 +698,14 @@ export default function StartPage() {
 
                 <p role="status" className="mt-7 mb-0 flex items-center justify-center gap-3 text-[15px] leading-6 text-ink-muted">
                   <Loader2 className="w-4 h-4 flex-none animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                  {t('login.waiting')}
+                  {t(guest ? 'guest.waiting' : 'login.waiting')}
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-x-6 text-[14px]">
-                  <button type="button" onClick={() => setLoginWay(browserLogin ? 'key' : 'browser')} className="ft-link min-h-[44px]">
-                    {t(browserLogin ? 'login.toKey' : 'login.toBrowser')}
-                  </button>
+                  {!guest && (
+                    <button type="button" onClick={() => setLoginWay(browserLogin ? 'key' : 'browser')} className="ft-link min-h-[44px]">
+                      {t(browserLogin ? 'login.toKey' : 'login.toBrowser')}
+                    </button>
+                  )}
                   <button type="button" onClick={() => go('install')} className="ft-link min-h-[44px]">
                     {t('login.back')}
                   </button>

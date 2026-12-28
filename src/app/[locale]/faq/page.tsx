@@ -411,7 +411,7 @@ export default function FAQPage() {
                   <Code2 className="w-4 h-4" />
                   {t('stillQuestions.githubIssues')}
                 </a>
-                <Link href="/register" className="ft-btn ft-btn--accent">
+                <Link href="/start" className="ft-btn ft-btn--accent">
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
                   <span>{t('stillQuestions.ctaStart')}</span>
                 </Link>

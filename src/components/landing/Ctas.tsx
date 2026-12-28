@@ -27,7 +27,7 @@ export function TrialButton({
   const { isAuthenticated } = useAuth()
   return (
     <Link
-      href={isAuthenticated ? '/dashboard' : '/register'}
+      href={isAuthenticated ? '/dashboard' : '/start'}
       onClick={() => !isAuthenticated && trackEvent('trial_click', { from })}
       className={`ft-btn ${variant === 'on-indigo' ? 'ft-btn--on-indigo' : 'ft-btn--accent'} ${className}`}
     >
@@ -106,7 +106,7 @@ export function MobileCtaPill({ cta, price, heroId, endId }: { cta: string; pric
       <div className="flex items-center gap-3 p-1.5 pl-5 rounded-pill bg-surface-raised border border-line shadow-island">
         <span className="ft-data text-ink-muted flex-1">{price}</span>
         <Link
-          href="/register"
+          href="/start"
           tabIndex={visible ? 0 : -1}
           onClick={() => trackEvent('trial_click', { from: 'mobile_pill' })}
           className="ft-btn ft-btn--accent !h-11 !px-5 !text-[15px]"

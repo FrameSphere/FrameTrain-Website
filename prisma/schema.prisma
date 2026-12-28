@@ -531,3 +531,14 @@ model ConsentStat {
 
   @@map("consent_stats")
 }
+
+/// App-Downloads ohne Konto: nur Tagessummen, keine IP, keine Kennung.
+model GuestDownloadStat {
+  day      DateTime @db.Date
+  platform String // "mac" | "windows" | "linux"
+  source   String // "start" | "download" | "dashboard" | "api"
+  count    Int      @default(0)
+
+  @@id([day, platform, source])
+  @@map("guest_download_stats")
+}

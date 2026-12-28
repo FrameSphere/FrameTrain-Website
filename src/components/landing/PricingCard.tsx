@@ -92,7 +92,7 @@ export function PricingCard({ copy, foundingCount, foundingSpots }: Props) {
             ) : (
               <>
                 <Link
-                  href="/register"
+                  href="/start"
                   onClick={() => trackEvent('trial_click', { from: 'pricing', plan })}
                   className="ft-btn ft-btn--primary"
                 >

@@ -156,6 +156,7 @@
                     "For an account we process: email address, password (bcrypt hash only), where applicable a separate desktop password (also hashed), the sign-in method, your email verification status, your chosen email language, the time you accepted the terms and privacy policy, your optional community name, your API keys (licence keys) with the time of last use, the devices connected through the desktop app (device ID, device name, operating system, app version, last use), your app downloads (system, file type, version, time), and information about trial, vouchers and subscription status.",
                     "The legal basis is performance of the contract (Art. 6(1)(b) GDPR). Without this data we cannot provide an account or licence.",
                     "From this information we can also see how far setup has progressed, for example whether the app was downloaded and signed in. We use this internally to improve getting started and to help with problems. We do not collect any additional data for this. The legal basis is our legitimate interest in a working setup process (Art. 6(1)(f) GDPR); you can object at any time.",
+                    "If you download the app without an account, we only count a daily total per operating system and page, without an IP address or identifier. How far you are in the setup guide is remembered only by your browser.",
                     "The database is hosted by Supabase (Supabase Inc., USA) in a data centre in the EU (Ireland).",
                     "We keep the data as long as your account exists. You can delete your account at any time in the dashboard under “Delete account”. Payment records we are required to keep are excluded (see section 6)."
                 ]
@@ -1050,7 +1051,7 @@
             "trialPoints": [
                 "Every feature, for 14 days",
                 "No payment details, no charge",
-                "Download right after confirming"
+                "Then download and get going"
             ],
             "promoLabel": "Voucher code (optional)",
             "promoPlaceholder": "e.g. REDDIT-FT-01",
@@ -1059,7 +1060,17 @@
             "onboardingNotice": "After signing up, we'll send you at most four short getting-started tips in your first two weeks. Unsubscribe with one click in any of them.",
             "passwordShow": "Show",
             "passwordHide": "Hide",
-            "moreOptions": "Voucher code or error reports (optional)"
+            "moreOptions": "Voucher code or error reports (optional)",
+            "app": {
+                "eyebrow": "Last step",
+                "heading": "Your app is ready.",
+                "subtitle": "Create your free account now. FrameTrain then connects and you train your first model.",
+                "points": [
+                    "App downloaded and set up",
+                    "Every feature for 14 days, no payment details",
+                    "The trial ends on its own, no charge"
+                ]
+            }
         },
         "verifyEmail": {
             "banner": {
@@ -1091,7 +1102,8 @@
                 "mobile_sent": "Sent to {email}. Open the email on your computer.",
                 "mobile_rateLimited": "You just requested the link. Check your inbox.",
                 "mobile_error": "The email could not be sent. Please try again in a moment.",
-                "continueAssistant": "Continue connecting your assistant"
+                "continueAssistant": "Continue connecting your assistant",
+                "continueApp": "Continue to your app"
             },
             "pending": {
                 "heading": "Confirm your email address",
@@ -1113,7 +1125,9 @@
                 "logoutLink": "Sign out",
                 "loadingText": "Loading...",
                 "verifiedTextAssistant": "All set. Taking you back to approve the connection.",
-                "assistantNote": "After that you can finish connecting your AI assistant right here."
+                "assistantNote": "After that you can finish connecting your AI assistant right here.",
+                "verifiedTextApp": "We are taking you back to your app.",
+                "appNote": "After that you connect the app you just set up, right here."
             }
         }
     },
@@ -1269,10 +1283,6 @@
             "mac": "macOS",
             "linux": "Linux"
         },
-        "apiKeyLabel": "API Key",
-        "apiKeyPlaceholder": "Enter your API key...",
-        "apiKeyHint": "You can find your API key in your <link>dashboard</link>.",
-        "missingKeyError": "Please enter your API key",
         "downloadFailedError": "Download failed",
         "genericError": "An error occurred",
         "downloading": "Downloading...",
@@ -1326,8 +1336,9 @@
             "sent": "Sent to {email}. Open the email on your computer.",
             "rateLimited": "You just requested the link. Check your inbox.",
             "error": "The email could not be sent. Please try again in a moment.",
-            "guestText": "Start the free trial first. Open the confirmation email on your computer – you continue right there.",
-            "showAnyway": "Show the downloads anyway"
+            "guestText": "No account needed. Send yourself the link and download the app on your computer.",
+            "showAnyway": "Show the downloads anyway",
+            "guestButton": "Continue on your computer"
         },
         "intel": {
             "title": "Your Mac seems to have an Intel chip.",
@@ -1335,13 +1346,10 @@
         },
         "account": {
             "signedInAs": "Signed in as {email} – no API key needed.",
-            "guestTitle": "You need an account to download.",
-            "guestText": "The trial is free for 14 days, no payment details.",
-            "trial": "Try it free",
-            "login": "Log in",
-            "haveKey": "Already have an API key?",
+            "guestTitle": "No account needed.",
+            "guestText": "Download the app and set it up. You create your free account afterwards: 14-day trial, no payment details.",
             "noAccessTitle": "Your account has no access right now.",
-            "noAccessText": "Subscribe or redeem a voucher code and the download works right away.",
+            "noAccessText": "You can still download the app. To use it you need a subscription or a voucher code.",
             "subscribe": "Subscribe",
             "redeem": "Redeem code"
         }
@@ -8518,7 +8526,7 @@
             "titleA": "Train the AI model you can't buy anywhere.",
             "titleB": "",
             "lead": "You have the photos, texts or recordings. FrameTrain turns them into a model that solves exactly your problem. No code, on your own graphics card, and your data stays with you.",
-            "ctaTrial": "Try it free",
+            "ctaTrial": "Download free",
             "ctaDemo": "Watch the demo",
             "ctaDashboard": "Go to dashboard",
             "note": "14 days · No payment details · Ends on its own",
@@ -8816,7 +8824,7 @@
                 "Local API for your models",
                 "Support straight from the developer"
             ],
-            "cta": "Try it free",
+            "cta": "Download free",
             "ctaNote": "Cancel anytime · Trial ends on its own",
             "subscribeDirect": "Subscribe directly",
             "foundingLabel": "Founding members",
@@ -8854,11 +8862,11 @@
         "finalCta": {
             "title": "Train your first model tonight.",
             "lead": "14 days free, no payment details. If it isn't for you, the trial simply ends.",
-            "primary": "Try it free",
+            "primary": "Download free",
             "secondary": "Watch the demo"
         },
         "mobilePill": {
-            "cta": "Try it free",
+            "cta": "Download free",
             "price": "from €3.33/month"
         }
     },
@@ -8876,7 +8884,7 @@
         },
         "login": "Log in",
         "logout": "Log out",
-        "trial": "Try it free",
+        "trial": "Download free",
         "menu": "Open menu",
         "closeMenu": "Close menu",
         "language": "Language",
@@ -8905,7 +8913,7 @@
     },
     "Marketing": {
         "home": "Home",
-        "trial": "Try it free",
+        "trial": "Download free",
         "dashboard": "Go to dashboard",
         "demo": "Watch the demo",
         "trialNote": "14 days · No payment details · Ends on its own",
@@ -10072,7 +10080,7 @@
         },
         "start": {
             "title": "Set up FrameTrain",
-            "description": "Download, install and sign in: your start with FrameTrain."
+            "description": "Download the app, set it up and get going: your start with FrameTrain. The account comes afterwards."
         },
         "connect": {
             "title": "Connect the desktop app",
@@ -11928,7 +11936,43 @@
             "assistant": "One switch left so {name} can reach the app: in FrameTrain, open Settings > AI Connections and turn on remote access. Then start a new chat."
         },
         "openApp": "Open FrameTrain",
-        "openHelp": "Nothing happened? Open the app yourself."
+        "openHelp": "Nothing happened? Open the app yourself.",
+        "guest": {
+            "haveAccount": "I already have an account",
+            "loadText": "Download the app and set it up at your own pace. You only create your free account once everything is running.",
+            "points": [
+                "No sign-up now",
+                "Free for 14 days",
+                "No credit card"
+            ],
+            "phoneText": "FrameTrain trains on your computer. Send yourself the link and download the app there, no sign-up.",
+            "share": "Send myself the link",
+            "shared": "Link shared or copied. Open it on your computer.",
+            "noAccount": "By email, messenger or note, whatever you like.",
+            "setupTitle": "Almost there",
+            "setupText": "Keep FrameTrain open. The app sets itself up, there is nothing for you to do.",
+            "stepDone": "done",
+            "steps": [
+                {
+                    "title": "App downloaded",
+                    "text": "The file is on your computer."
+                },
+                {
+                    "title": "App installed",
+                    "text": "FrameTrain is open."
+                },
+                {
+                    "title": "Setting up the AI environment",
+                    "text": "Runs by itself in the app, 10 to 30 minutes depending on your connection."
+                },
+                {
+                    "title": "Connect your free account",
+                    "text": "At the end the app opens your browser. Sign up, compare the code, done."
+                }
+            ],
+            "watch": "Watch meanwhile: your first model (video)",
+            "waiting": "As soon as your app is connected, this page continues on its own."
+        }
     },
     "Connect": {
         "loading": "Loading …",

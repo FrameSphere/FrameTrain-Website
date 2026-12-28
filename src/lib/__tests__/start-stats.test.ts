@@ -49,10 +49,10 @@ describe('start-stats', () => {
       { userId: 'a', platform: 'mac', createdAt: t(22, 0) },
       { userId: 'b', platform: 'windows', createdAt: t(21, 23) },
     ]
-    expect(downloadStats(rows, +t(28))).toEqual({
-      trackedSince: t(21, 23).toISOString(), total: 3, today: 1, last7: 2, users: 2, byPlatform: { mac: 2, windows: 1, linux: 0 },
+    expect(downloadStats(rows, [{ day: t(28, 0), platform: 'linux', count: 4 }], +t(28))).toEqual({
+      trackedSince: t(21, 23).toISOString(), total: 7, today: 5, last7: 6, guests: 4, users: 2, byPlatform: { mac: 2, windows: 1, linux: 4 },
     })
-    expect(downloadStats([], +t(28)).trackedSince).toBeNull()
+    expect(downloadStats([], [], +t(28)).trackedSince).toBeNull()
   })
 
   it('GitHub: Signaturen und Entwürfe zählen nicht, Updates getrennt', () => {

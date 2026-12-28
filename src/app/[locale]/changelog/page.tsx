@@ -349,7 +349,7 @@ export default function ChangelogPage() {
               <h2 className="text-2xl font-semibold text-ink mb-4">{t('cta.heading')}</h2>
               <p className="text-ink-muted mb-6">{t('cta.text')}</p>
               <div className="flex gap-4 justify-center flex-wrap">
-                <Link href="/register" className="ft-btn ft-btn--accent">
+                <Link href="/start" className="ft-btn ft-btn--accent">
                   {t('cta.ctaStart')}
                 </Link>
                 <Link href="/docs" className="ft-btn ft-btn--ghost">

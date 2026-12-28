@@ -340,7 +340,7 @@ export default function AboutPage() {
                   {t('cta.subtitle')}
                 </p>
                 <div className="flex gap-4 justify-center flex-wrap">
-                  <Link href="/register" className="group ft-btn ft-btn--accent">
+                  <Link href="/start" className="group ft-btn ft-btn--accent">
                     <Sparkles className="w-5 h-5" aria-hidden="true" />
                     <span>{t('cta.ctaStart')}</span>
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />

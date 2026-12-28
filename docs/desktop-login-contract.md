@@ -15,7 +15,7 @@ Antwort 200:
 ```json
 { "deviceCode": "ftdc_…", "userCode": "BCDF-GHJK",
   "verificationUrl": "https://frame-train.com/de/connect?code=BCDF-GHJK",
-  "expiresIn": 900, "interval": 3 }
+  "expiresIn": 2700, "interval": 3 }
 ```
 `deviceCode` ist geheim: nur im Speicher der App, nie anzeigen, loggen oder in eine URL schreiben.
 Fehler: 400 (`invalid_request`), 429 (`rate_limited`, Header `Retry-After`).

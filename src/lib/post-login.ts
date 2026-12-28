@@ -28,17 +28,23 @@ export const postLoginCookieOptions = {
 // Wer aus Claude/ChatGPT kommt und erst ein Konto anlegt, muss seine E-Mail
 // bestaetigen und soll danach wieder bei der Freigabe landen. Der Rueckweg liegt
 // im localStorage: Warteseite und Mail-Link koennen verschiedene Tabs sein.
-// Nur fuer /oauth/authorize; andere Ziele (z. B. /payment) laufen wie bisher.
+// Dasselbe gilt fuer /connect: Dort wartet die frisch eingerichtete App.
+// Nur fuer diese beiden; andere Ziele (z. B. /payment) laufen wie bisher.
 
 const RETURN_KEY = 'ft_oauth_return'
 export const OAUTH_RETURN_TTL_MS = 2 * 60 * 60 * 1000
 
-/** Geprueftes Ziel, wenn `raw` zur KI-Freigabe fuehrt, sonst null. */
+/** Fuehrt der Rueckweg zur wartenden Desktop-App (statt zu einem KI-Assistenten)? */
+export function isAppReturn(path: string | null | undefined): boolean {
+  return !!path && /^(\/(de|en))?\/connect(\?|$)/.test(path)
+}
+
+/** Geprueftes Ziel, wenn `raw` zur KI-Freigabe oder zur App-Verbindung fuehrt, sonst null. */
 export function oauthReturnPath(raw: unknown): string | null {
   const path = safeNextPath(raw)
   if (!path) return null
   const pathname = new URL(path, 'https://frame-train.invalid').pathname
-  return /^(\/(de|en))?\/oauth\/authorize$/.test(pathname) ? path : null
+  return /^(\/(de|en))?\/(oauth\/authorize|connect)$/.test(pathname) ? path : null
 }
 
 export function pendingVerificationHref(next?: unknown): string {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyJWT } from '@/lib/jwt';
 import { cookies } from 'next/headers';
+import { isLikelyBot } from '@/lib/bot-detect';
 import { fetchLatestRelease, findInstaller, type GitHubRelease, type Platform } from '@/lib/github-releases';
 
 // Force dynamic rendering for this route
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic';
 // Releases kommen aus FrameTrain-Releases, mit Rückfall auf FrameTrain-App
 // (siehe lib/github-releases.ts)
 async function getLatestRelease(platform: Platform): Promise<GitHubRelease | null> {
-  const found = await fetchLatestRelease({ cache: 'no-store' }, platform);
+  const found = await fetchLatestRelease({ next: { revalidate: 60 } }, platform);
   if (!found) {
     console.error('[Download] Kein veröffentlichtes Release gefunden');
     return null;
@@ -31,38 +32,24 @@ const PLATFORM_NOTES: Record<string, string> = {
 
 
 /**
- * Konto mit gültigem Zugang ermitteln: über das Login (Website) oder einen
- * aktiven API-Key. null = kein Zugang.
+ * Konto hinter dem Download, falls bekannt (Login oder API-Key). Der Download
+ * selbst ist frei: Ein Konto braucht erst die App nach der Einrichtung.
  */
-async function accountWithAccess(apiKey?: string, token?: string): Promise<string | null> {
+async function knownAccount(apiKey?: string, token?: string): Promise<string | null> {
   try {
-    // Check JWT token (logged in user)
-    if (token) {
-      const decoded = verifyJWT(token);
-      if (decoded?.userId) {
-        const user = await prisma.user.findUnique({
-          where: { id: decoded.userId },
-          select: { id: true, hasPaid: true },
-        });
-        if (user?.hasPaid) return user.id;
-        if (!apiKey) return null;
-      }
+    const decoded = token ? verifyJWT(token) : null;
+    if (decoded?.userId) {
+      const user = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { id: true } });
+      if (user) return user.id;
     }
-
-    // Check API key (CLI users)
     if (apiKey) {
-      const key = await prisma.apiKey.findUnique({
-        where: { key: apiKey },
-        select: { isActive: true, userId: true },
-      });
+      const key = await prisma.apiKey.findUnique({ where: { key: apiKey }, select: { isActive: true, userId: true } });
       return key?.isActive ? key.userId : null;
     }
-
-    return null;
   } catch (error) {
-    console.error('Access verification error:', error);
-    return null;
+    console.error('Konto zum Download nicht ermittelbar:', error);
   }
+  return null;
 }
 
 /** Login-Cookie als JWT, falls der Nutzer auf der Website angemeldet ist. */
@@ -72,17 +59,33 @@ async function getCurrentUserToken(): Promise<string | undefined> {
 
 const SOURCES = ['start', 'download', 'dashboard'];
 
-/** Download am Konto speichern. Ein Fehler hier darf den Download nie verhindern. */
-async function saveDownload(userId: string, platform: string, filename: string, version: string, source: string | null) {
+/**
+ * Download zählen: am Konto, ohne Konto nur als Tagessumme (keine IP, keine
+ * Kennung). Ein Fehler hier darf den Download nie verhindern.
+ */
+async function saveDownload(req: NextRequest, userId: string | null, platform: string, filename: string, version: string) {
+  const wanted = req.nextUrl.searchParams.get('source');
+  const source = wanted && SOURCES.includes(wanted) ? wanted : 'api';
   try {
-    await prisma.appDownload.create({
-      data: {
-        userId,
-        platform,
-        format: filename.split('.').pop()?.toLowerCase().slice(0, 20) || 'unbekannt',
-        version: version.slice(0, 40),
-        source: source && SOURCES.includes(source) ? source : 'api',
-      },
+    if (userId) {
+      await prisma.appDownload.create({
+        data: {
+          userId,
+          platform,
+          format: filename.split('.').pop()?.toLowerCase().slice(0, 20) || 'unbekannt',
+          version: version.slice(0, 40),
+          source,
+        },
+      });
+      return;
+    }
+    if (isLikelyBot(req.headers.get('user-agent'), req.headers.get('accept-language'))) return;
+    const now = new Date();
+    const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    await prisma.guestDownloadStat.upsert({
+      where: { day_platform_source: { day, platform, source } },
+      create: { day, platform, source, count: 1 },
+      update: { count: { increment: 1 } },
     });
   } catch (error) {
     console.error('Download konnte nicht gespeichert werden:', error);
@@ -107,18 +110,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Verify access (API key or JWT token)
-    const userId = await accountWithAccess(apiKey || undefined, token || undefined);
-    
-    if (!userId) {
-      return NextResponse.json(
-        { 
-          error: 'Zugriff verweigert',
-          message: 'Ungültiger API-Key oder fehlende Berechtigung. Bitte kaufe zuerst eine Lizenz auf https://frame-train.com'
-        },
-        { status: 403 }
-      );
-    }
+    const userId = await knownAccount(apiKey || undefined, token || undefined);
 
     // Get latest release from GitHub
     const release = await getLatestRelease(platform as Platform);
@@ -146,7 +138,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    await saveDownload(userId, platform, asset.name, release.tag_name, searchParams.get('source'));
+    await saveDownload(request, userId, platform, asset.name, release.tag_name);
 
     // Return download URL (redirect or JSON)
     const returnUrl = searchParams.get('redirect') === 'true';

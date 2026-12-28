@@ -3,10 +3,11 @@
 import { useState, useEffect } from 'react';
 import {
   Download, Loader2, CheckCircle2, XCircle, ArrowRight, AlertTriangle, Apple,
-  AppWindow, Monitor, KeyRound, ListOrdered, PlayCircle, Smartphone, Mail, ChevronDown,
+  AppWindow, Monitor, ListOrdered, PlayCircle, Smartphone, Mail, ChevronDown,
 } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
+import { GUEST_KEY } from '@/lib/start-progress';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ClaudeDirectoryLink } from '@/components/mcp/ClaudeDirectoryLink';
@@ -54,13 +55,12 @@ export default function DownloadPage() {
   // Installationsseite nicht auseinanderlaufen.
   const tReq = useTranslations('Install.systemRequirements');
   const locale = useLocale();
+  const router = useRouter();
   const { user, isAuthenticated, loading: authLoading } = useAuth();
 
   const [platform, setPlatform] = useState<Platform>('windows');
   const [detected, setDetected] = useState<PlatformInfo | null>(null);
   const [showDesktopOnMobile, setShowDesktopOnMobile] = useState(false);
-  const [showKeyField, setShowKeyField] = useState(false);
-  const [apiKey, setApiKey] = useState('');
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadInfo, setDownloadInfo] = useState<DownloadInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,29 +82,27 @@ export default function DownloadPage() {
   const intelMac = platform === 'mac' && detected?.os === 'mac' && detected.macChip === 'intel';
 
   const handleDownload = async () => {
-    const useKey = !hasAccess;
-    if (useKey && !apiKey.trim()) {
-      setError(t('missingKeyError'));
-      return;
-    }
-
     setIsDownloading(true);
     setError(null);
     setSuccessMessage(null);
     setDownloadInfo(null);
 
     try {
-      // Angemeldet: das Login-Cookie reicht. Sonst über den API-Key.
-      const keyParam = useKey ? `&key=${encodeURIComponent(apiKey.trim())}` : '';
-      const response = await fetch(`/api/download-app?platform=${platform}${keyParam}&source=download`, { credentials: 'include' });
+      // Frei für alle; das Login-Cookie ordnet den Download nur dem Konto zu.
+      const response = await fetch(`/api/download-app?platform=${platform}&source=download`, { credentials: 'include' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || data.error || t('downloadFailedError'));
 
       setDownloadInfo(data);
       setSuccessMessage(t('startingDownload'));
-      trackEvent('download_start', { platform, via: useKey ? 'api_key' : 'account' });
+      trackEvent('download_start', { platform, via: isAuthenticated ? 'account' : 'guest' });
       try { window.localStorage.setItem('ft_app_downloaded', '1') } catch {}
       window.location.href = data.download_url;
+      // Gäste begleitet der Startweg durch Installation und Einrichtung
+      if (!isAuthenticated) {
+        try { window.localStorage.setItem(GUEST_KEY, JSON.stringify({ step: 'install', at: Date.now() })) } catch {}
+        setTimeout(() => router.push('/start'), 2500);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : t('genericError'));
     } finally {
@@ -182,11 +180,11 @@ export default function DownloadPage() {
                 ) : (
                   <>
                     <Link
-                      href="/register"
+                      href="/start"
                       onClick={() => trackEvent('trial_click', { from: 'download_mobile' })}
                       className="ft-btn ft-btn--accent w-full"
                     >
-                      {t('account.trial')}
+                      {t('mobile.guestButton')}
                     </Link>
                     <p className="mt-3 mb-0 text-[14px] leading-[22px] text-ink-muted">{t('mobile.guestText')}</p>
                   </>
@@ -277,69 +275,15 @@ export default function DownloadPage() {
                   <div className="mb-6 rounded-md border border-line bg-bg p-4">
                     <p className="m-0 text-[15px] font-semibold text-ink">{t('account.guestTitle')}</p>
                     <p className="m-0 mt-1 text-[14px] leading-[22px] text-ink-muted">{t('account.guestText')}</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Link
-                        href="/register"
-                        onClick={() => trackEvent('trial_click', { from: 'download' })}
-                        className="ft-btn ft-btn--accent ft-btn--sm"
-                      >
-                        {t('account.trial')}
-                      </Link>
-                      <Link href="/login" className="ft-btn ft-btn--ghost ft-btn--sm">
-                        {t('account.login')}
-                      </Link>
-                    </div>
-                    {!showKeyField && (
-                      <button
-                        type="button"
-                        onClick={() => setShowKeyField(true)}
-                        className="mt-4 inline-flex items-center gap-1.5 text-[14px] text-ink-faint hover:text-ink transition-colors duration-150"
-                      >
-                        {t('account.haveKey')}
-                        <ChevronDown className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                    )}
                   </div>
                 )}
 
-                {/* API-Key nur für Gäste, die schon einen haben (z. B. vom Dashboard eines anderen Geräts) */}
-                {!authLoading && !isAuthenticated && showKeyField && (
-                  <div className="mb-6">
-                    <label htmlFor="api-key" className={labelCls}>
-                      {t('apiKeyLabel')}
-                    </label>
-                    <div className="relative">
-                      <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
-                      <input
-                        id="api-key"
-                        type="text"
-                        value={apiKey}
-                        onChange={(e) => setApiKey(e.target.value)}
-                        placeholder={t('apiKeyPlaceholder')}
-                        spellCheck={false}
-                        autoComplete="off"
-                        className="ft-input !pl-10 font-mono !text-[14px]"
-                      />
-                    </div>
-                    <p className="mt-2.5 mb-0 text-[14px] text-ink-faint">
-                      {t.rich('apiKeyHint', {
-                        link: (chunks) => (
-                          <Link href="/dashboard" className="ft-link">
-                            {chunks}
-                          </Link>
-                        ),
-                      })}
-                    </p>
-                  </div>
-                )}
-
-                {/* Download-Button: angemeldet mit Zugang oder mit eingegebenem Key */}
-                {(hasAccess || (!isAuthenticated && showKeyField)) && (
+                {!authLoading && (
                   <button
                     type="button"
                     onClick={handleDownload}
-                    disabled={isDownloading || (!hasAccess && !apiKey.trim())}
-                    className="ft-btn ft-btn--primary w-full"
+                    disabled={isDownloading}
+                    className="ft-btn ft-btn--accent w-full"
                   >
                     {isDownloading ? (
                       <>

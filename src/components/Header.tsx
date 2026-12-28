@@ -321,7 +321,7 @@ export function Header() {
 
             {!loading && !isAuthenticated && (
               <Link
-                href="/register"
+                href="/start"
                 onClick={onTrialClick}
                 className="hidden md:inline-flex ft-btn ft-btn--accent ft-btn--sm ml-1"
               >
@@ -437,7 +437,7 @@ export function Header() {
                 </>
               ) : (
                 <div className="flex flex-col gap-2">
-                  <Link href="/register" onClick={() => { onTrialClick(); closeMenu() }} className="ft-btn ft-btn--accent w-full">
+                  <Link href="/start" onClick={() => { onTrialClick(); closeMenu() }} className="ft-btn ft-btn--accent w-full">
                     {t('trial')}
                   </Link>
                   <Link href="/login" onClick={closeMenu} className="ft-btn ft-btn--ghost w-full">

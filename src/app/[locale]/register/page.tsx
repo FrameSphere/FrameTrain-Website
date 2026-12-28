@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from '@/i18n/navigation'
-import { oauthReturnPath, pendingVerificationHref, safeNextPath } from '@/lib/post-login'
+import { isAppReturn, oauthReturnPath, pendingVerificationHref, safeNextPath } from '@/lib/post-login'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { Check, Ticket } from 'lucide-react'
@@ -75,7 +75,8 @@ export default function RegisterPage() {
   const [diagnosticsConsent, setDiagnosticsConsent] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const points = t.raw('trialPoints') as string[]
+  const [fromApp, setFromApp] = useState(false)
+  const points = t.raw(fromApp ? 'app.points' : 'trialPoints') as string[]
   // Ruecksprung (z. B. /payment?plan=yearly), falls doch schon ein Konto da ist
   const [loginHref, setLoginHref] = useState('/login')
   // Aus Claude/ChatGPT gekommen: nach der Registrierung zurueck zur Freigabe
@@ -84,6 +85,7 @@ export default function RegisterPage() {
     const next = safeNextPath(new URLSearchParams(window.location.search).get('next'))
     if (next) setLoginHref(`/login?next=${encodeURIComponent(next)}`)
     setOauthReturn(oauthReturnPath(next))
+    setFromApp(isAppReturn(next))
   }, [])
 
   // Kanal-Code (?code=… in dieser URL oder vorher auf einer anderen Seite)
@@ -156,10 +158,10 @@ export default function RegisterPage() {
           <div className="lg:pt-6">
             <p className="ft-label m-0 !text-output-text flex items-center gap-2.5">
               <span className="ft-dot" aria-hidden="true" />
-              {t('trialEyebrow')}
+              {t(fromApp ? 'app.eyebrow' : 'trialEyebrow')}
             </p>
-            <h1 className="ft-display-l mt-5 mb-0">{t('trialHeading')}</h1>
-            <p className="ft-lead mt-5 mb-0 max-w-[520px]">{t('trialSubtitle')}</p>
+            <h1 className="ft-display-l mt-5 mb-0">{t(fromApp ? 'app.heading' : 'trialHeading')}</h1>
+            <p className="ft-lead mt-5 mb-0 max-w-[520px]">{t(fromApp ? 'app.subtitle' : 'trialSubtitle')}</p>
             <ul className="mt-8 p-0 list-none flex flex-col gap-3.5">
               {points.map((p) => (
                 <li key={p} className="flex items-center gap-3 text-[16px] text-ink">

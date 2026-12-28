@@ -122,16 +122,26 @@ export function funnel(users: ReturnType<typeof userProgress>[]) {
 const perPlatform = (n: (p: Platform) => number) =>
   Object.fromEntries(PLATFORMS.map((p) => [p, n(p)])) as Record<Platform, number>
 
-export function downloadStats(rows: StatsDownload[], nowMs: number) {
+export interface GuestDownloads {
+  day: Date
+  platform: string
+  count: number
+}
+
+export function downloadStats(rows: StatsDownload[], guests: GuestDownloads[], nowMs: number) {
   const d = new Date(nowMs)
   const today = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+  // Ohne Konto gibt es nur Tagessummen, mit Konto einzelne Einträge
+  const all = [...rows.map((r) => ({ at: r.createdAt, platform: r.platform, n: 1 })), ...guests.map((g) => ({ at: g.day, platform: g.platform, n: g.count }))]
+  const sum = (f: (d: (typeof all)[number]) => boolean) => all.reduce((s, d) => s + (f(d) ? d.n : 0), 0)
   return {
-    trackedSince: iso(first(rows.map((r) => r.createdAt))),
-    total: rows.length,
-    today: rows.filter((r) => +r.createdAt >= today).length,
-    last7: rows.filter((r) => +r.createdAt >= today - 6 * DAY).length,
+    trackedSince: iso(first(all.map((d) => d.at))),
+    total: sum(() => true),
+    today: sum((d) => +d.at >= today),
+    last7: sum((d) => +d.at >= today - 6 * DAY),
+    guests: guests.reduce((s, g) => s + g.count, 0),
     users: new Set(rows.map((r) => r.userId)).size,
-    byPlatform: perPlatform((p) => rows.filter((r) => r.platform === p).length),
+    byPlatform: perPlatform((p) => sum((d) => d.platform === p)),
   }
 }
 

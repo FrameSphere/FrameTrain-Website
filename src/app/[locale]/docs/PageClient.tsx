@@ -281,7 +281,7 @@ function InstallationSection() {
         <div>
           <h2 className="text-2xl font-semibold text-ink mb-4">{t('step1.heading')}</h2>
           <p className="text-ink-muted mb-4" dangerouslySetInnerHTML={{ __html: t.raw('step1.text') }} />
-          <Link href="/register" className="ft-btn ft-btn--accent">
+          <Link href="/start" className="ft-btn ft-btn--accent">
             <Rocket className="w-4 h-4" aria-hidden="true" />
             {t('step1.cta')}
           </Link>

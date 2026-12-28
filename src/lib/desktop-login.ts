@@ -5,7 +5,8 @@ import { cleanDeviceName, teamHasAccess } from '@/lib/team'
 
 // Browser-Login der Desktop-App. Vertrag: docs/desktop-login-contract.md
 
-export const LOGIN_TTL_SECONDS = 15 * 60
+// 45 Minuten: Wer sein Konto erst jetzt anlegt, muss dazwischen noch die Bestätigungsmail öffnen
+export const LOGIN_TTL_SECONDS = 45 * 60
 export const POLL_SECONDS = 3
 
 const OS_VALUES = ['mac', 'windows', 'linux'] as const

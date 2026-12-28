@@ -231,7 +231,7 @@ export default async function ScreenshotsPage({ params }: Props) {
               <h2 className="text-2xl sm:text-3xl font-semibold text-ink mb-4">{t('ctaHeading')}</h2>
               <p className="text-ink-muted mb-8 max-w-xl mx-auto leading-relaxed">{t('ctaText')}</p>
               <div className="flex gap-3 justify-center flex-wrap">
-                <Link href="/register" className="ft-btn ft-btn--accent">
+                <Link href="/start" className="ft-btn ft-btn--accent">
                   <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
                   {t('ctaStart')}
                   <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />

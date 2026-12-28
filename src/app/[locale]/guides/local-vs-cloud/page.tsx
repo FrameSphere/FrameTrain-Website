@@ -234,7 +234,7 @@ export default async function LocalVsCloudPage({ params }: Props) {
                 {t('cta.text')}
               </p>
               <div className="flex gap-4 justify-center flex-wrap">
-                <Link href="/register" className="ft-btn ft-btn--accent">
+                <Link href="/start" className="ft-btn ft-btn--accent">
                   <span>{t('cta.ctaStart')}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
