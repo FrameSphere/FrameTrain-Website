@@ -11952,6 +11952,8 @@
             "setupTitle": "Almost there",
             "setupText": "Keep FrameTrain open. The app sets itself up, there is nothing for you to do.",
             "stepDone": "done",
+            "ways": "Works with Google, GitHub or email",
+            "wayEmail": "Email",
             "steps": [
                 {
                     "title": "App downloaded",

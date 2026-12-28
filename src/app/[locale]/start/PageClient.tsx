@@ -604,7 +604,7 @@ export default function StartPage() {
                 {h1(t(guest ? 'guest.setupTitle' : 'login.title'))}
                 <p className="ft-lead mt-4 mb-0 text-center">{t(guest ? 'guest.setupText' : browserLogin ? 'login.browser.text' : 'login.text')}</p>
 
-                {guest && <SetupProgress steps={t.raw('guest.steps') as { title: string; text: string }[]} doneLabel={t('guest.stepDone')} />}
+                {guest && <SetupProgress steps={t.raw('guest.steps') as { title: string; text: string }[]} doneLabel={t('guest.stepDone')} ways={{ label: t('guest.ways'), email: t('guest.wayEmail') }} />}
 
                 {/* Fensterrahmen: Das hier tippst du in der App ein */}
                 {!guest && <section className="mt-8 rounded-lg border border-line bg-surface overflow-hidden" aria-label={t('login.window')}>

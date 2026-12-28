@@ -11955,6 +11955,8 @@
             "setupTitle": "Fast geschafft",
             "setupText": "Lass FrameTrain offen. Die App richtet sich selbst ein, du musst nichts tun.",
             "stepDone": "erledigt",
+            "ways": "Geht mit Google, GitHub oder E-Mail",
+            "wayEmail": "E-Mail",
             "steps": [
                 {
                     "title": "App geladen",
