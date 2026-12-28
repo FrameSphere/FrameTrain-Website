@@ -8,6 +8,12 @@ import type { CallToolResult, ManifestTool } from './types'
 
 export const STATUS_TOOL = 'system_status'
 
+/** Auftrag fuer Claude Code; die ausfuehrliche Fassung steht auf /start (Start.install.stuck.prompt). */
+export const INSTALL_REQUEST =
+  'Install the latest FrameTrain desktop app from https://github.com/FrameSphere/FrameTrain-Releases/releases/latest on this computer ' +
+  'and open it. FrameTrain needs Python 3.10 to 3.13, so install Python first if it is missing. If macOS or Windows blocks the app, ' +
+  'ask me before you lift the block, and lift it for FrameTrain only. Explain each step briefly.'
+
 export type SetupStep = 'confirm_email' | 'activate_access' | 'install_app' | 'enable_remote' | 'open_app' | 'ready'
 
 export interface SetupInput {
@@ -50,15 +56,19 @@ export function setupText(s: SetupInput, now = new Date()): string {
         'Next step: activate access at https://frame-train.com/payment. Models and datasets on the computer are kept.'
       )
     case 'install_app':
-      // Bewusst nur ein Schritt: /start fuehrt durch Laden, Installieren und Anmelden.
+      // Ohne App geht nichts. In Claude gibt es zwei Wege: selbst laden oder Claude Code machen lassen.
       return (
-        "FrameTrain is connected. Training runs in the FrameTrain app on the user's computer, and the app is not set up there yet. " +
-        `Next step: open https://frame-train.com/start on that computer and sign in with ${account}. The page guides through every step. ` +
-        'Tell the user only this one step.' +
+        "FrameTrain is connected. Training runs in the FrameTrain app on the user's computer, and no app is signed in to this account " +
+        'yet, so none of the FrameTrain tools can do anything before that. Tell the user this now, in their language. ' +
         (s.claude
-          ? ' Only if they get stuck with the installation: Claude Code can install the app for them (this chat cannot). ' +
-            'The request to copy is on the same page under "Stuck?".'
-          : '')
+          ? 'Offer both ways and let them choose: ' +
+            '(1) Do it themselves: open https://frame-train.com/start on that computer. The page guides through download and installation. ' +
+            '(2) Let Claude do it: if you can run commands on their computer (Claude Code), offer to install the app right here and start ' +
+            'only after they agree. If you cannot (a normal chat), say so and give them this request to paste into Claude Code: ' +
+            `"${INSTALL_REQUEST}" `
+          : 'Next step: open https://frame-train.com/start on that computer. The page guides through download and installation. ') +
+        `Afterwards, in the app: choose "I already have an account" and sign in with ${account}. The first setup there takes about ` +
+        '10 to 30 minutes. If the app is already installed, only this sign-in is missing.'
       )
     case 'enable_remote':
       return (

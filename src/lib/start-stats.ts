@@ -56,11 +56,13 @@ export function userProgress(u: StatsUser, internal: boolean) {
     .sort((a, b) => +(b.lastUsedAt ?? b.createdAt) - +(a.lastUsedAt ?? a.createdAt))[0]
 
   const verified = u.emailVerified ? u.emailVerifiedAt ?? u.createdAt : null
-  const downloaded = first(u.appDownloads.map((d) => d.createdAt))
   const appOnline = first(u.mcpDevices.map((d) => d.createdAt))
   // Geräteschlüssel entsteht beim Browser-Login, der Konto-Schlüssel wird bei
   // älteren App-Versionen benutzt. Fernzugriff setzt eine Anmeldung voraus.
   const appLogin = first([...u.apiKeys.map((k) => (k.kind === 'device' ? k.createdAt : k.lastUsedAt)), appOnline])
+  // Geladen wird meist vor der Registrierung, also ohne Konto. Wer in der App
+  // angemeldet war, hat sie sicher geladen; sonst bleibt der Download unbekannt.
+  const downloaded = first(u.appDownloads.map((d) => d.createdAt)) ?? appLogin
   const paid = u.lifetimeAccess || !!u.stripeSubscriptionId || u.payments.length > 0
 
   const stage: Stage = paid
@@ -112,7 +114,7 @@ export function funnel(users: ReturnType<typeof userProgress>[]) {
     registered: real.length,
     verified: count((u) => u.steps.verified),
     aiConnected: count((u) => u.steps.aiConnected),
-    downloaded: count((u) => u.steps.downloaded || u.steps.appLogin),
+    downloaded: count((u) => u.steps.downloaded),
     appLogin: count((u) => u.steps.appLogin),
     appOnline: count((u) => u.steps.appOnline),
     paid: count((u) => u.steps.paid),

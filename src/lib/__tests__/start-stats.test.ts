@@ -23,6 +23,7 @@ describe('start-stats', () => {
     expect(p.stage).toBe('verified')
     expect(p.steps.aiConnected).not.toBeNull()
     expect(p.steps.appLogin).toBeNull()
+    expect(p.steps.downloaded).toBeNull()
     expect(p.lastActivityAt).toBe(t(28).toISOString())
   })
 
@@ -30,6 +31,8 @@ describe('start-stats', () => {
     const dl = [{ platform: 'windows', version: 'v1.15.1', createdAt: t(27, 14) }]
     expect(userProgress(user({ appDownloads: dl }), false)).toMatchObject({ stage: 'downloaded', platform: 'windows' })
     expect(userProgress(user({ apiKeys: [device] }), false)).toMatchObject({ stage: 'appLogin', platform: 'mac', appVersion: '1.15.1' })
+    // Geladen ohne Konto: die App-Anmeldung belegt den Download
+    expect(userProgress(user({ apiKeys: [device] }), false).steps.downloaded).toBe(t(28).toISOString())
     expect(userProgress(user({ mcpDevices: [{ appVersion: '1.15.1', createdAt: t(28), lastSeenAt: t(28) }] }), false).stage).toBe('appOnline')
     expect(userProgress(user({ stripeSubscriptionId: 'sub' }), false).stage).toBe('paid')
   })

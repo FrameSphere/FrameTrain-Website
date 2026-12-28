@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { setupResult, setupStep, setupText, STATUS_TOOL_MANIFEST, type SetupInput } from '../setup-status'
+import { INSTALL_REQUEST, setupResult, setupStep, setupText, STATUS_TOOL_MANIFEST, type SetupInput } from '../setup-status'
 
 const now = new Date('2026-12-21T12:00:00Z')
 const device = { appVersion: '1.12.8', lastSeenAt: new Date('2026-12-21T09:00:00Z'), online: false, toolCount: 90 }
@@ -29,7 +29,12 @@ describe('setup status', () => {
     const chat = setupText(base, now)
     expect(chat).toContain('https://frame-train.com/start')
     expect(chat).not.toContain('Claude Code')
-    expect(setupText({ ...base, claude: true }, now)).toContain('Claude Code')
+    const claude = setupText({ ...base, claude: true }, now)
+    expect(claude).toContain('https://frame-train.com/start')
+    expect(claude).toContain(INSTALL_REQUEST)
+    expect(claude).toContain('only after they agree')
+    // Das Konto gibt es schon: in der App nicht noch eins anlegen
+    for (const text of [chat, claude]) expect(text).toContain('I already have an account')
   })
 
   it('does not ask to install an app that is already in use', () => {
