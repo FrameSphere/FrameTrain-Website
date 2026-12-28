@@ -155,6 +155,7 @@
                 "paragraphs": [
                     "For an account we process: email address, password (bcrypt hash only), where applicable a separate desktop password (also hashed), the sign-in method, your email verification status, your chosen email language, the time you accepted the terms and privacy policy, your optional community name, your API keys (licence keys) with the time of last use, the devices connected through the desktop app (device ID, device name, operating system, app version, last use), your app downloads (system, file type, version, time), and information about trial, vouchers and subscription status.",
                     "The legal basis is performance of the contract (Art. 6(1)(b) GDPR). Without this data we cannot provide an account or licence.",
+                    "From this information we can also see how far setup has progressed, for example whether the app was downloaded and signed in. We use this internally to improve getting started and to help with problems. We do not collect any additional data for this. The legal basis is our legitimate interest in a working setup process (Art. 6(1)(f) GDPR); you can object at any time.",
                     "The database is hosted by Supabase (Supabase Inc., USA) in a data centre in the EU (Ireland).",
                     "We keep the data as long as your account exists. You can delete your account at any time in the dashboard under “Delete account”. Payment records we are required to keep are excluded (see section 6)."
                 ]
