@@ -35,8 +35,13 @@ export async function POST(req: NextRequest) {
       where: { id: userId },
       data: { onboardingEmails: action === 'resubscribe' },
     })
-  } catch {
-    // Konto gelöscht: für den Nutzer ist das Ergebnis dasselbe
+  } catch (error) {
+    // P2025 = Konto gelöscht: für den Nutzer ist das Ergebnis dasselbe.
+    // Alles andere melden, sonst zeigt die Seite "abgemeldet", obwohl nichts gespeichert wurde.
+    if ((error as { code?: string } | null)?.code !== 'P2025') {
+      console.error('Unsubscribe fehlgeschlagen:', error)
+      return NextResponse.json({ error: 'server_error' }, { status: 500 })
+    }
   }
   return NextResponse.json({ ok: true, subscribed: action === 'resubscribe' })
 }
